@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kuleshov-agent/verdict@1",
+  "title": "Producer → Director 机器裁决",
+  "description": "对每个提案的确定性回应。violations 来自 validator 原样输出，Producer 不做解释性放行。",
+  "type": "object",
+  "required": ["proposal_type", "status"],
+  "properties": {
+    "proposal_type": { "type": "string" },
+    "status": { "enum": ["accepted", "accepted_with_amendments", "rejected", "executed", "needs_user"] },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string", "description": "如 STYLE_CONTRACT_VOICE_MISSING / RULE_ZERO / CAPABILITY_MISSING / AMEND_OUT_OF_BOUNDS" },
+          "gate": { "type": "string" },
+          "path": { "type": "string" },
+          "message": { "type": "string" },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "allowed_actions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "被拒后 Director 可走的合法出路（revise / amend_within_bounds / flag_contract_violation / request_user_decision）"
+    },
+    "evidence_files": { "type": "array", "items": { "type": "string" } },
+    "ledger_refs": { "type": "array", "items": { "type": "string" }, "description": "本裁决落的账目条 id" }
+  }
+}

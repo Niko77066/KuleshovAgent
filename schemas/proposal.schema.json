@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kuleshov-agent/proposal@1",
+  "title": "Director → Producer 结构化提案",
+  "description": "Director（及子导演）对 Producer 说话的唯一格式——不传自然语言长对话，Producer 只按合同裁决，不接受说服。",
+  "oneOf": [
+    { "$ref": "#/$defs/storyboard_proposal" },
+    { "$ref": "#/$defs/select_shot_provider" },
+    { "$ref": "#/$defs/amend_contract" },
+    { "$ref": "#/$defs/run_shot_qc" },
+    { "$ref": "#/$defs/submit_asset" }
+  ],
+  "$defs": {
+    "shot": {
+      "type": "object",
+      "required": ["id", "intent", "provider", "duration_s"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^s\\d{2,3}[a-z0-9_]*$" },
+        "intent": { "type": "string", "minLength": 4 },
+        "provider": { "enum": ["hyperframes", "seedance", "image_motion", "avatar", "footage", "collage_broll"] },
+        "voice": { "type": "string", "description": "风格合同声部（有 contract 的包必填）" },
+        "traits": { "type": "object", "description": "pixel_narrative / ai_stylized 等合同 trait 声明" },
+        "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+        "motion": { "type": "string" },
+        "anchor_refs": { "type": "array", "items": { "type": "string" } },
+        "reason": { "type": "string", "description": "路由理由——进 ledger，不进裁决逻辑" }
+      }
+    },
+    "storyboard_proposal": {
+      "type": "object",
+      "required": ["type", "film", "shots"],
+      "properties": {
+        "type": { "const": "storyboard_proposal" },
+        "film": { "type": "string" },
+        "shots": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/shot" } }
+      }
+    },
+    "select_shot_provider": {
+      "type": "object",
+      "required": ["type", "film", "shot_id", "provider", "reason"],
+      "properties": {
+        "type": { "const": "select_shot_provider" },
+        "film": { "type": "string" },
+        "shot_id": { "type": "string" },
+        "provider": { "type": "string" },
+        "candidates": {
+          "type": "array",
+          "description": "逐镜路由比较（来源平权的证据形态）",
+          "items": {
+            "type": "object",
+            "required": ["provider", "task_fit", "style_fit"],
+            "properties": {
+              "provider": { "type": "string" },
+              "task_fit": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "style_fit": { "type": "integer", "minimum": 0, "maximum": 5 }
+            }
+          }
+        },
+        "reason": { "type": "string" }
+      }
+    },
+    "amend_contract": {
+      "type": "object",
+      "required": ["type", "film", "amendments", "reason"],
+      "properties": {
+        "type": { "const": "amend_contract" },
+        "film": { "type": "string" },
+        "amendments": {
+          "type": "object",
+          "description": "dotted 合同路径 → 新值；Producer 按 amend_bounds 裁决，越界即拒",
+          "additionalProperties": { "type": "number" }
+        },
+        "reason": { "type": "string", "minLength": 8 }
+      }
+    },
+    "run_shot_qc": {
+      "type": "object",
+      "required": ["type", "film", "shot_id"],
+      "properties": {
+        "type": { "const": "run_shot_qc" },
+        "film": { "type": "string" },
+        "shot_id": { "type": "string" },
+        "note": { "type": "string", "description": "Director 不能自宣 qc_pass——只能请求 Producer 跑检并出证据" }
+      }
+    },
+    "submit_asset": {
+      "type": "object",
+      "required": ["type", "film", "task_id", "artifacts"],
+      "properties": {
+        "type": { "const": "submit_asset" },
+        "film": { "type": "string" },
+        "task_id": { "type": "string", "description": "如 motion:g03（子导演任务卡 id）" },
+        "artifacts": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "qc_claims": { "type": "object", "description": "子导演自查声明——参考值，Producer 核验后才入库" },
+        "gen": { "type": "object", "description": "生成留痕（model/prompt/seed/cost/request_id）" }
+      }
+    }
+  }
+}
