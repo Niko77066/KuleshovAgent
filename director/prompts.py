@@ -121,6 +121,8 @@ def storyboard_card(film: str, timeline_json: str, style_pack: str,
 风格包 {style_pack}：先读 ../../styles/ 下该包 contract.json（声部下限/占比是机器硬门）与 playbook.md。
 可用 provider（能力预检实测，路由到别的直接被拒）：{providers}。
 约束：镜头 id 语义命名（s01_hook 式）；每镜 duration_s 之和 = 音频总时长（±0.5s，Producer 硬校验）；
+seedance 镜头按**镜头价值**在 traits 里声明 seedance_tier：决定成片上限的镜头（hook/hero/
+情绪特写/产品质感）= "quality"，一般叙事镜头 = "fast"，普通过场 = "mini"——不要全片一个档；
 voice 字段填合同声部名；voice_ref 填所属节 id；seedance 镜头必须归组（≤15s、≤5 镜/组，组时长和=音频总长口径）
 并在 shot_groups 里声明接缝（continuous/hard_cut/transition）；static_class 如实标注（成片实测会反查，
 谎标是五片实验翻车根因）；连续静态镜 ≤2（防幻灯片化）；transitions 词汇 ≤4 种写进 edit；

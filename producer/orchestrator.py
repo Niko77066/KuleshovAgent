@@ -415,9 +415,11 @@ class Orchestrator:
                                 "image_url": {"url": self._cdn_url(ref)},
                                 "role": "reference_image"}
                                for ref in s["anchor_refs"][:9]]
+                tier = (s.get("source", {}).get("params") or {}).get("seedance_tier", "fast")
                 res = seedance.generate(
                     s.get("motion") or s["intent"], out, duration_s=int(dur),
-                    ratio=self.brief.aspect, content=content, dry_run=self.dry_run)
+                    ratio=self.brief.aspect, content=content, tier=tier,
+                    dry_run=self.dry_run)
                 self.ledger.cost("seedance", usd=res.cost_usd, request_id=res.request_id,
                                  oneapi_request_id=res.oneapi_request_id, target=s["id"])
             elif provider == "footage":

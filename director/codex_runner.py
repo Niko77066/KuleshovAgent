@@ -66,14 +66,20 @@ class TurnResult:
                                 kind="bad_output")
 
 
+_key_counter = 0
+
+
 def _env_allowlist() -> dict[str, str]:
-    from producer.util import env as _env
+    """env allowlist + key 池轮换：每次调用换下一把 gpt-5.6 渠道 key（中转站并发闸/坏窗口）。"""
+    global _key_counter
+    from producer.util import key_pool
     e = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
          "HOME": os.environ.get("HOME", str(Path.home())),
          "CODEX_HOME": str(CODEX_HOME)}
-    key = _env("NEW_API_KEY")
-    if key:
-        e["NEW_API_KEY"] = key
+    pool = key_pool("NEW_API_KEY")
+    if pool:
+        e["NEW_API_KEY"] = pool[_key_counter % len(pool)]
+        _key_counter += 1
     return e
 
 

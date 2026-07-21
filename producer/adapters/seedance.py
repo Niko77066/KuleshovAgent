@@ -20,14 +20,24 @@ from ..verify import verify_media
 from .base import GenResult, placeholder_video
 
 MODEL = "doubao-seedance-2-0-260128"
-COST_FULL_USD = 2.7   # 参考价，记账用
+
+# 三档同一能力底座，按镜头价值路由（2026-07-21 用户拍板）：
+# 普通过场用 mini，叙事镜头用 fast，决定成片上限的镜头（hook/hero/情绪特写/产品质感）用 quality。
+# 禁用不带日期的裸别名（503 model_not_found）。mini 不支持 1080p（我们本就 720p）。
+TIER_MODELS = {
+    "quality": "doubao-seedance-2-0-260128",       # 交卷档：最终成片上限镜头
+    "fast": "doubao-seedance-2-0-fast-260128",     # 试方案档：叙事镜头/迭代
+    "mini": "doubao-seedance-2-0-mini-260615",     # 产线档：过场/模板化批量
+}
+TIER_COST_USD = {"quality": 2.7, "fast": None, "mini": None}  # fast/mini 单价待 oneapi id 反查
 
 
 def generate(prompt: str, out_mp4: Path, *, duration_s: int,
              ratio: str | None = "9:16", resolution: str = "720p",
              content: list[dict] | None = None, generate_audio: bool = False,
-             dry_run: bool = False, poll_interval_s: int = 15,
+             tier: str = "fast", dry_run: bool = False, poll_interval_s: int = 15,
              timeout_s: int = 2400) -> GenResult:
+    model = TIER_MODELS.get(tier, TIER_MODELS["fast"])
     if not (isinstance(duration_s, int) and 4 <= duration_s <= 15):
         raise GatewayError(f"duration 必须整数 4–15，收到 {duration_s!r}"
                            "（范围外排队后才被拒且已计费——本地先拦）", retryable=False)
@@ -49,7 +59,7 @@ def generate(prompt: str, out_mp4: Path, *, duration_s: int,
         metadata["ratio"] = ratio
     if content:
         metadata["content"] = content
-    payload = {"model": MODEL, "prompt": prompt, "metadata": metadata}
+    payload = {"model": model, "prompt": prompt, "metadata": metadata}
     root = gateway_root()
     # submit 轮换 key 池；task 可能按 key 归属——poll 沿用 submit 成功的那把 key
     data = meta = token = None
@@ -88,6 +98,6 @@ def generate(prompt: str, out_mp4: Path, *, duration_s: int,
     ev = verify_media(out_mp4, expect_kind="video", min_duration_s=1.0)
     return GenResult(ok=True, file=str(out_mp4),
                      oneapi_request_id=meta.get("oneapi_request_id"),
-                     cost_usd=COST_FULL_USD, probe=ev,
-                     detail=f"{MODEL} {resolution} 请求{duration_s}s 实测{ev['duration_s']:.2f}s",
+                     cost_usd=TIER_COST_USD.get(tier), probe=ev,
+                     detail=f"{model} {resolution} 请求{duration_s}s 实测{ev['duration_s']:.2f}s",
                      extra={"task_id": task_id})
