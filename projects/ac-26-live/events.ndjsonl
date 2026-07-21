@@ -42,3 +42,6 @@
 {"at": "2026-07-21T13:35:42+00:00", "kind": "gate", "gate": "blackframe", "status": "pass", "tool": "ffmpeg blackdetect", "evidence_files": ["evidence/blackdetect.txt"], "detail": "0 段黑屏"}
 {"at": "2026-07-21T13:36:06+00:00", "kind": "gate", "gate": "judge.final", "status": "pass", "tool": "adapters/judge.py", "evidence_files": ["evidence/judge-report-final.json"], "detail": "verdict=pass overall=4.3"}
 {"at": "2026-07-21T13:36:06+00:00", "kind": "awaiting_human_score", "note": "deliver 的唯一门 = 人工评分入库（/video-score 后 record-score）"}
+{"at": "2026-07-21T13:53:09+00:00", "kind": "human_score", "score": 3.5, "note": "用户评分：Seedance 画面拉胯，未参照母仓 skill 沉淀（prompt 纪律缺失，归因实验进行中）"}
+{"at": "2026-07-21T13:53:09+00:00", "kind": "gate", "gate": "human_score.recorded", "status": "pass", "tool": "user", "evidence_files": ["events.ndjsonl"], "detail": "score=3.5"}
+{"at": "2026-07-21T13:53:10+00:00", "kind": "stage_advanced", "to": "deliver"}
