@@ -38,6 +38,10 @@ Director 提出结构化提案 → Producer 验证（合同/预算/能力）→ 
 | 生产 SOP（十阶段）与品味宪法 | 母仓 CLAUDE.md + produce skill——编译为本仓状态机与合同 |
 | 带人工分的片库（评委校准语料） | 母仓 projects/ + 视频调优工作簿 |
 
+## 沉淀收编状态
+
+母仓全部已验证通路的花名册见 **[producer/adapters/INVENTORY.md](producer/adapters/INVENTORY.md)**（Film IR API / 渲染机 HTTP / APIhub / TTS 双引擎 / Seedance / 拼贴 / 数字人 / BGM / 素材三层 / 评委双模型 / 实测层 / 预检——每行带 env 键、事故硬规、母仓知识包指针）。其中三条已有代码级接入：`producer/gates.py`（film-ir CLI JSON stdout 边界，实测 14 门含合同门全跑通）、`producer/adapters/render_http.py`、`producer/adapters/apihub.py`。
+
 ## 起点文档
 
 - [docs/architecture.md](docs/architecture.md) — 权力架构、角色边界、五片对照实验的教训如何变成结构
