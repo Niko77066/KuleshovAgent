@@ -60,8 +60,7 @@ def probe(project_dir: Path | None = None) -> dict:
     gw("gpt_image", "gpt-image-2")
     gw("tts_minimax", "speech-2.8-hd", prefer="mm")
     gw("bgm_minimax", "minimax/music-2.6", prefer="mm")
-    caps["tts_seed_audio"] = {"status": "missing", "env_key": None,
-                              "detail": "火山凭据不在 .env（母仓飞书 env 表）——短片 TTS 改走 tts_minimax，开工即声明非中途降级"}
+    # seed-audio 已退役（2026-07-21 用户拍板：TTS 只走 MiniMax）——不再探测
     # 素材层
     for prov, key in (("footage_pexels", "PEXELS_API_KEY"),
                       ("footage_pixabay", "PIXABAY_API_KEY"),
@@ -74,12 +73,7 @@ def probe(project_dir: Path | None = None) -> dict:
         "env_key": "FFMPEG_RENDER_HTTP_TOKEN",
         "detail": "端点与 token 在场（真渲染前另跑认证探针+出口 IP 自查）",
     }
-    r = subprocess.run(["npx", "--no-install", "hyperframes", "--version"],
-                       capture_output=True, text=True, cwd=Path.home() / "kuleshov")
-    caps["hyperframes_local"] = {
-        "status": "ok" if r.returncode == 0 else "missing",
-        "detail": f"npx hyperframes {'v' + r.stdout.strip() if r.returncode == 0 else '不可用（lint/本地兜底渲染不可用）'}",
-    }
+    # 本地 docker 渲染已退役（2026-07-21 用户拍板：只走渲染机，不可用=停点问人）
     # 门禁内核
     caps["film_ir_cli"] = {
         "status": "ok" if FILM_IR_CLI.is_file() else "missing",

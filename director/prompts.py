@@ -123,6 +123,12 @@ def storyboard_card(film: str, timeline_json: str, style_pack: str,
 约束：镜头 id 语义命名（s01_hook 式）；每镜 duration_s 之和 = 音频总时长（±0.5s，Producer 硬校验）；
 seedance 镜头按**镜头价值**在 traits 里声明 seedance_tier：决定成片上限的镜头（hook/hero/
 情绪特写/产品质感）= "quality"，一般叙事镜头 = "fast"，普通过场 = "mini"——不要全片一个档；
+**seedance/collage 镜头必须在 traits.engine_prompt 里写引擎提示词**——先读母仓知识包
+~/kuleshov/.claude/skills/produce/references/seedance.md 的"提示词纪律"节：英文、摄影术语
+（dolly/tracking/rack focus…）、每镜一个主动作+一个运镜、写"什么在动镜头怎么动"禁静态场景
+描述、组装类配 "PACED EVENLY ACROSS THE ENTIRE CLIP" 且 duration 要 10s、锚点用 @Image1 引用
+（顺序=anchor_refs 顺序）、外观描述禁与锚点冲突、禁文字数字 logo 入画。
+intent/motion 是给人读的中文意图，engine_prompt 是给引擎的英文指令——两者都要有，职责不同；
 voice 字段填合同声部名；voice_ref 填所属节 id；seedance 镜头必须归组（≤15s、≤5 镜/组，组时长和=音频总长口径）
 并在 shot_groups 里声明接缝（continuous/hard_cut/transition）；static_class 如实标注（成片实测会反查，
 谎标是五片实验翻车根因）；连续静态镜 ≤2（防幻灯片化）；transitions 词汇 ≤4 种写进 edit；

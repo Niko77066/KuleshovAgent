@@ -39,16 +39,8 @@ def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
     return GenResult(ok=True, file=str(out_mp4), probe=ev, detail="render_http remote")
 
 
-def render_local_docker(compose_dir: Path, out_mp4: Path) -> GenResult:
-    """兜底通路。调用方必须先落 contract_violation 标记再进来——这里再断言一次。"""
-    r = subprocess.run(["npx", "hyperframes", "render", "--docker",
-                        "--out", str(out_mp4)], capture_output=True, text=True,
-                       cwd=compose_dir)
-    if r.returncode != 0:
-        raise GatewayError(f"本地 docker 渲染失败: {(r.stderr or r.stdout)[-400:]}")
-    ev = verify_media(out_mp4, expect_kind="video", min_duration_s=1.0)
-    return GenResult(ok=True, file=str(out_mp4), probe=ev,
-                     detail="local_docker（复现性降级通路）")
+# 本地 docker 渲染通路已退役（2026-07-21 用户拍板）：渲染机是唯一渲染通路，
+# 不可用时停点问人，不做静默兜底。
 
 
 def render_stub(project_dir: Path, out_mp4: Path, *, shots: list[dict],

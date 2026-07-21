@@ -415,11 +415,17 @@ class Orchestrator:
                                 "image_url": {"url": self._cdn_url(ref)},
                                 "role": "reference_image"}
                                for ref in s["anchor_refs"][:9]]
-                tier = (s.get("source", {}).get("params") or {}).get("seedance_tier", "fast")
+                params = s.get("source", {}).get("params") or {}
+                tier = params.get("seedance_tier", "fast")
+                engine_prompt = params.get("engine_prompt")
+                if not engine_prompt and not self.dry_run:
+                    # 3.5 分片的根因：中文意图直喂引擎 = 跳过知识包纪律——结构上禁止
+                    raise NeedsUser(f"{s['id']} 缺 traits.engine_prompt（seedance.md 提示词纪律）"
+                                    "——打回 storyboard 补齐，不许拿中文意图直喂引擎")
                 res = seedance.generate(
-                    s.get("motion") or s["intent"], out, duration_s=int(dur),
-                    ratio=self.brief.aspect, content=content, tier=tier,
-                    dry_run=self.dry_run)
+                    engine_prompt or s.get("motion") or s["intent"], out,
+                    duration_s=int(dur), ratio=self.brief.aspect, content=content,
+                    tier=tier, dry_run=self.dry_run)
                 self.ledger.cost("seedance", usd=res.cost_usd, request_id=res.request_id,
                                  oneapi_request_id=res.oneapi_request_id, target=s["id"])
             elif provider == "footage":
