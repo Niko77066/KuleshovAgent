@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>空调 26 度之谜 · Pixel Chronicle</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Chronicle Sans";
+        src: url("assets/fonts/sans-sc-400-cn.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Chronicle Sans";
+        src: url("assets/fonts/sans-sc-700-cn.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "Chronicle Serif";
+        src: url("assets/fonts/serif-sc-700-cn.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+      }
+
+      :root {
+        --paper: #c9a876;
+        --paper-light: #ead8aa;
+        --paper-dark: #927044;
+        --ink: #2b2118;
+        --ink-soft: #5c4935;
+        --accent: #ffd21e;
+        --gilt: #c9932b;
+        --mark: #c0392b;
+        --cool: #a9d9df;
+        --cool-deep: #376b72;
+        --cream: #f1e5c4;
+      }
+
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        margin: 0;
+        overflow: hidden;
+        background: var(--ink);
+        color: var(--ink);
+        font-family: "Chronicle Sans", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      * { box-sizing: border-box; }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+
+      .clip { position: absolute; }
+
+      #paper-base {
+        inset: 0;
+        z-index: 0;
+        background:
+          radial-gradient(circle at 22% 15%, rgba(255, 235, 174, 0.42), transparent 28%),
+          radial-gradient(circle at 84% 72%, rgba(62, 38, 20, 0.2), transparent 35%),
+          linear-gradient(145deg, #d4b57e 0%, #bea06e 48%, #a88455 100%);
+      }
+
+      #paper-base::before,
+      #paper-base::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      #paper-base::before {
+        opacity: 0.22;
+        background-image:
+          repeating-linear-gradient(8deg, rgba(43, 33, 24, 0.2) 0 1px, transparent 1px 9px),
+          repeating-linear-gradient(97deg, rgba(255, 242, 201, 0.16) 0 1px, transparent 1px 13px);
+      }
+
+      #paper-base::after {
+        box-shadow: inset 0 0 170px rgba(36, 23, 14, 0.52);
+      }
+
+      .scene {
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        z-index: 10;
+        overflow: hidden;
+      }
+
+      video.media {
+        inset: 0;
+        width: 1080px;
+        height: 1920px;
+        object-fit: cover;
+        z-index: 10;
+        filter: saturate(0.72) sepia(0.2) contrast(1.05) brightness(0.9);
+      }
+
+      .video-overlay {
+        inset: 0;
+        z-index: 20;
+        width: 1080px;
+        height: 1920px;
+        padding: 112px 70px 300px;
+        background:
+          linear-gradient(180deg, rgba(35, 24, 16, 0.68) 0%, transparent 30%, transparent 70%, rgba(35, 24, 16, 0.48) 100%),
+          linear-gradient(90deg, rgba(201, 168, 118, 0.2), transparent 55%);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 8px 18px;
+        border: 2px solid rgba(241, 229, 196, 0.66);
+        background: rgba(43, 33, 24, 0.72);
+        color: var(--cream);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.13em;
+      }
+
+      .video-title {
+        width: 820px;
+        margin-top: 26px;
+        color: var(--cream);
+        font-family: "Chronicle Serif", serif;
+        font-size: 66px;
+        font-weight: 700;
+        line-height: 1.18;
+        text-shadow: 0 4px 18px rgba(30, 20, 13, 0.6);
+      }
+
+      .video-title strong { color: var(--accent); font-size: 1.2em; }
+
+      .source-note {
+        position: absolute;
+        top: 106px;
+        right: 66px;
+        color: rgba(241, 229, 196, 0.76);
+        font-size: 20px;
+        letter-spacing: 0.06em;
+        writing-mode: vertical-rl;
+      }
+
+      .paper-scene {
+        padding: 120px 72px 300px;
+        background:
+          linear-gradient(rgba(234, 216, 170, 0.85), rgba(190, 160, 110, 0.76)),
+          repeating-linear-gradient(5deg, rgba(43, 33, 24, 0.12) 0 1px, transparent 1px 12px);
+      }
+
+      .scene-kicker {
+        color: var(--mark);
+        font-size: 27px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+      }
+
+      .scene-head {
+        max-width: 900px;
+        margin-top: 18px;
+        font-family: "Chronicle Serif", serif;
+        font-size: 66px;
+        line-height: 1.18;
+      }
+
+      .scene-rule {
+        width: 210px;
+        height: 8px;
+        margin-top: 24px;
+        background: var(--mark);
+        transform-origin: left center;
+      }
+
+      .remote-card {
+        position: absolute;
+        left: 310px;
+        top: 470px;
+        width: 460px;
+        height: 800px;
+        border: 7px solid var(--ink);
+        border-radius: 78px;
+        background: linear-gradient(145deg, #efe2bd, #bda16d);
+        box-shadow: 22px 28px 0 rgba(43, 33, 24, 0.22);
+        transform: rotate(-2deg);
+      }
+
+      .remote-screen {
+        position: absolute;
+        left: 70px;
+        right: 70px;
+        top: 78px;
+        height: 190px;
+        display: grid;
+        place-items: center;
+        border: 6px solid var(--ink);
+        background: #2f342d;
+        color: var(--accent);
+        font-size: 104px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .remote-pad {
+        position: absolute;
+        left: 124px;
+        top: 350px;
+        width: 210px;
+        height: 210px;
+        border: 6px solid var(--ink);
+        border-radius: 50%;
+        background:
+          radial-gradient(circle, var(--gilt) 0 17%, transparent 18%),
+          conic-gradient(from 45deg, #d5bd88 0 21%, var(--ink) 22% 24%, #d5bd88 25% 46%, var(--ink) 47% 49%, #d5bd88 50% 71%, var(--ink) 72% 74%, #d5bd88 75% 96%, var(--ink) 97% 100%);
+      }
+
+      .claim {
+        position: absolute;
+        width: 390px;
+        padding: 34px 30px;
+        border: 4px solid var(--ink);
+        background: var(--cream);
+        box-shadow: 12px 14px 0 rgba(43, 33, 24, 0.18);
+        color: var(--ink);
+        font-family: "Chronicle Serif", serif;
+        font-size: 48px;
+        text-align: center;
+      }
+
+      #s02-claim-world { left: 70px; top: 680px; transform: rotate(-4deg); }
+      #s02-claim-comfort { right: 70px; top: 960px; transform: rotate(4deg); }
+
+      .claim-cut {
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        top: 50%;
+        height: 8px;
+        background: var(--mark);
+        transform-origin: left center;
+      }
+
+      .split-stage {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 34px;
+        margin-top: 90px;
+      }
+
+      .policy-card {
+        position: relative;
+        height: 950px;
+        padding: 48px 38px;
+        border: 5px solid var(--ink);
+        background: rgba(241, 229, 196, 0.84);
+        box-shadow: 14px 18px 0 rgba(43, 33, 24, 0.2);
+      }
+
+      .policy-card.left { transform: rotate(-1.5deg); }
+      .policy-card.right { transform: rotate(1.2deg); }
+      .policy-place { font-size: 35px; font-weight: 700; letter-spacing: 0.08em; }
+      .policy-kind { margin-top: 12px; color: var(--ink-soft); font-size: 25px; }
+      .policy-number {
+        margin-top: 70px;
+        color: var(--gilt);
+        font-size: 112px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .building-icon {
+        position: absolute;
+        left: 70px;
+        right: 70px;
+        bottom: 94px;
+        height: 410px;
+        border: 5px solid var(--ink);
+        background:
+          repeating-linear-gradient(90deg, transparent 0 48px, var(--ink) 49px 54px),
+          repeating-linear-gradient(0deg, transparent 0 62px, var(--ink) 63px 68px),
+          var(--cool-deep);
+      }
+
+      .box-icon {
+        position: absolute;
+        left: 60px;
+        right: 60px;
+        bottom: 120px;
+        height: 330px;
+        border: 6px solid var(--ink);
+        background: #d2bb85;
+      }
+
+      .box-icon::before {
+        content: "";
+        position: absolute;
+        left: 100px;
+        top: 80px;
+        width: 150px;
+        height: 150px;
+        border: 5px solid var(--ink);
+        border-radius: 50%;
+        background: conic-gradient(var(--ink) 0 7%, transparent 7% 18%, var(--ink) 18% 25%, transparent 25% 43%, var(--ink) 43% 50%, transparent 50% 68%, var(--ink) 68% 75%, transparent 75% 93%, var(--ink) 93%);
+      }
+
+      .rooms-stage {
+        display: grid;
+        grid-template-rows: 1fr 1fr;
+        gap: 38px;
+        margin-top: 60px;
+      }
+
+      .mini-room {
+        position: relative;
+        height: 540px;
+        overflow: hidden;
+        border: 6px solid var(--ink);
+        background: #806748;
+        box-shadow: 14px 18px 0 rgba(43, 33, 24, 0.2);
+      }
+
+      .mini-room.tropical { background: linear-gradient(135deg, #415b4a, #8d7650); }
+      .mini-room.city { background: linear-gradient(135deg, #3a4a4e, #88724e); }
+      .room-label { position: absolute; left: 34px; top: 30px; color: var(--cream); font-size: 32px; font-weight: 700; }
+      .room-temp { position: absolute; right: 34px; top: 20px; color: var(--accent); font-size: 78px; font-weight: 700; }
+      .room-window { position: absolute; left: 38px; top: 126px; width: 330px; height: 280px; border: 5px solid var(--ink); background: var(--cool); }
+      .room-person { position: absolute; right: 160px; bottom: 64px; width: 90px; height: 210px; border-radius: 45px 45px 20px 20px; background: var(--ink); }
+      .room-ac { position: absolute; right: 44px; top: 138px; width: 250px; height: 88px; border: 5px solid var(--ink); background: var(--cream); }
+      .air-stripe { position: absolute; right: 120px; top: 250px; width: 320px; height: 18px; border-radius: 18px; background: var(--cool); transform: rotate(18deg); }
+      .air-stripe.second { top: 300px; width: 260px; opacity: 0.72; }
+      .drop { position: absolute; width: 18px; height: 26px; border-radius: 60% 60% 70% 70%; background: var(--cool); }
+
+      .pmv-stage {
+        position: relative;
+        height: 1190px;
+        margin-top: 30px;
+      }
+
+      .gauge {
+        position: absolute;
+        left: 280px;
+        top: 310px;
+        width: 380px;
+        height: 190px;
+        overflow: hidden;
+        border: 7px solid var(--ink);
+        border-bottom: 0;
+        border-radius: 380px 380px 0 0;
+        background: conic-gradient(from 270deg at 50% 100%, var(--cool-deep), var(--paper-light), var(--mark));
+      }
+
+      .gauge-needle {
+        position: absolute;
+        left: 465px;
+        top: 470px;
+        width: 150px;
+        height: 8px;
+        background: var(--ink);
+        transform-origin: left center;
+        transform: rotate(-72deg);
+      }
+
+      .gauge-label {
+        position: absolute;
+        left: 390px;
+        top: 515px;
+        width: 300px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 50px;
+        font-weight: 700;
+      }
+
+      .person-dot {
+        position: absolute;
+        width: 72px;
+        height: 110px;
+        border: 4px solid var(--ink);
+        border-radius: 38px 38px 20px 20px;
+        background: var(--cream);
+      }
+
+      .person-dot::before {
+        content: "";
+        position: absolute;
+        left: 15px;
+        top: -38px;
+        width: 36px;
+        height: 36px;
+        border: 4px solid var(--ink);
+        border-radius: 50%;
+        background: var(--gilt);
+      }
+
+      .person-dot.cold { background: var(--cool); }
+      .person-dot.hot { background: #d78952; }
+      .person-dot.unhappy { border-color: var(--mark); box-shadow: 0 0 0 8px rgba(192, 57, 43, 0.22); }
+
+      .ppd-card {
+        position: absolute;
+        left: 250px;
+        right: 250px;
+        bottom: 110px;
+        padding: 32px;
+        border: 5px solid var(--ink);
+        background: var(--cream);
+        text-align: center;
+        font-size: 38px;
+        font-weight: 700;
+      }
+
+      .runtime-stage {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 34px;
+        margin-top: 92px;
+      }
+
+      .runtime-room {
+        position: relative;
+        height: 940px;
+        padding: 38px;
+        border: 5px solid var(--ink);
+        background: rgba(241, 229, 196, 0.84);
+      }
+
+      .runtime-target { color: var(--gilt); font-size: 112px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .runtime-copy { margin-top: 16px; color: var(--ink-soft); font-size: 28px; line-height: 1.4; }
+      .thermometer { position: absolute; left: 80px; top: 310px; width: 80px; height: 390px; border: 6px solid var(--ink); border-radius: 44px; background: var(--paper-light); overflow: hidden; }
+      .thermo-fill { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 330px; border-radius: 28px; background: var(--mark); transform-origin: bottom center; }
+      .compressor-mark { position: absolute; right: 60px; top: 360px; width: 170px; height: 170px; border: 6px solid var(--ink); border-radius: 50%; background: repeating-conic-gradient(var(--ink) 0 8deg, transparent 8deg 25deg); }
+      .runtime-strip { position: absolute; left: 50px; right: 50px; bottom: 82px; height: 74px; border: 5px solid var(--ink); background: rgba(43, 33, 24, 0.1); overflow: hidden; }
+      .runtime-fill { display: block; width: 100%; height: 100%; background: var(--gilt); transform-origin: left center; }
+      .stop-stamp { position: absolute; right: 34px; top: 650px; padding: 14px 24px; border: 7px solid var(--mark); color: var(--mark); font-size: 34px; font-weight: 700; transform: rotate(-9deg); }
+
+      .end-stage {
+        display: grid;
+        place-items: center;
+        height: 1440px;
+        text-align: center;
+      }
+
+      .end-dial {
+        position: relative;
+        width: 620px;
+        height: 620px;
+        display: grid;
+        place-items: center;
+        border: 12px solid var(--ink);
+        border-radius: 50%;
+        background: var(--cream);
+        box-shadow: 24px 28px 0 rgba(43, 33, 24, 0.22);
+      }
+
+      .end-number { color: var(--gilt); font-size: 190px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .answer-tag { position: absolute; left: 105px; right: 105px; bottom: 64px; padding: 18px; border: 5px solid var(--ink); background: var(--paper-light); font-family: "Chronicle Serif", serif; font-size: 50px; }
+      #tag-compromise { background: var(--accent); }
+      .end-line { position: absolute; left: 76px; right: 76px; bottom: 330px; font-family: "Chronicle Serif", serif; font-size: 64px; line-height: 1.28; }
+
+      .caption {
+        left: 80px;
+        right: 80px;
+        bottom: 118px;
+        z-index: 80;
+        min-height: 92px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px 28px 20px;
+        border: 3px solid rgba(241, 229, 196, 0.8);
+        background: rgba(43, 33, 24, 0.9);
+        box-shadow: 0 12px 28px rgba(28, 18, 12, 0.3);
+        color: #fffaf0;
+        font-size: 46px;
+        font-weight: 700;
+        line-height: 1.18;
+        text-align: center;
+        text-shadow: 0 3px 0 var(--ink);
+      }
+
+      .caption > span { display: block; }
+
+      #grain {
+        inset: 0;
+        z-index: 70;
+        pointer-events: none;
+        opacity: 0.12;
+        mix-blend-mode: multiply;
+        background-image:
+          repeating-radial-gradient(circle at 18% 23%, rgba(43, 33, 24, 0.6) 0 1px, transparent 1px 5px),
+          repeating-linear-gradient(91deg, transparent 0 7px, rgba(255, 245, 212, 0.14) 8px 9px);
+        background-size: 23px 19px, 37px 37px;
+      }
+
+      #progress {
+        left: 58px;
+        right: 58px;
+        top: 58px;
+        height: 6px;
+        z-index: 95;
+        background: rgba(43, 33, 24, 0.26);
+        overflow: hidden;
+      }
+
+      #progress-fill {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left center;
+      }
+
+      #pixel-morph {
+        inset: 0;
+        z-index: 60;
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        grid-template-rows: repeat(10, 1fr);
+        pointer-events: none;
+      }
+
+      #pixel-morph span { display: block; background: var(--paper-light); border: 1px solid rgba(43, 33, 24, 0.08); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="ac26-master" data-width="1080" data-height="1920" data-duration="54.072">
+      <div id="paper-base" class="clip" data-start="0" data-duration="54.072" data-track-index="0"></div>
+
+      <video id="v-s01" class="media clip" src="assets/media/s01_hook_remote.mp4" muted playsinline data-start="0" data-duration="3.4" data-media-start="0" data-track-index="10"></video>
+      <div id="ov-s01" class="video-overlay clip" data-start="0" data-duration="3.4" data-track-index="20">
+        <div class="eyebrow">你以为的标准答案</div>
+        <div class="video-title"><strong>26°C？</strong></div>
+      </div>
+
+      <div id="s02" class="scene paper-scene clip" data-start="3.4" data-duration="3.388" data-track-index="10">
+        <div class="scene-kicker">先拆掉两个前提</div>
+        <div class="scene-head">一个数字，不等于一个答案</div>
+        <div id="s02-rule" class="scene-rule"></div>
+        <div id="s02-remote" class="remote-card">
+          <div class="remote-screen">26°C</div>
+          <div class="remote-pad"></div>
+        </div>
+        <div id="s02-claim-world" class="claim">全球默认<div id="s02-cut-world" class="claim-cut"></div></div>
+        <div id="s02-claim-comfort" class="claim">舒适答案<div id="s02-cut-comfort" class="claim-cut"></div></div>
+      </div>
+
+      <video id="v-s03" class="media clip" src="assets/media/s03_china_public_building.mp4" muted playsinline data-start="6.788" data-duration="3.812" data-media-start="0" data-track-index="10"></video>
+      <div id="ov-s03" class="video-overlay clip" data-start="6.788" data-duration="3.812" data-track-index="20">
+        <div class="eyebrow">中国 · 公共建筑</div>
+        <div class="video-title">夏季制冷<br /><strong>不低于 26°C</strong></div>
+        <div class="source-note">政策对象：公共建筑</div>
+      </div>
+
+      <div id="s04" class="scene paper-scene clip" data-start="10.6" data-duration="4.615" data-track-index="10">
+        <div class="scene-kicker">同是政策，口径不同</div>
+        <div class="scene-head">限制下限 vs 出厂默认</div>
+        <div id="s04-rule" class="scene-rule"></div>
+        <div class="split-stage">
+          <div id="s04-china" class="policy-card left">
+            <div class="policy-place">中国</div>
+            <div class="policy-kind">公共建筑夏季制冷下限</div>
+            <div id="s04-cn-number" class="policy-number">≥26°C</div>
+            <div class="building-icon"></div>
+          </div>
+          <div id="s04-india" class="policy-card right">
+            <div class="policy-place">印度</div>
+            <div class="policy-kind">房间空调强制出厂默认</div>
+            <div id="s04-in-number" class="policy-number">24°C</div>
+            <div class="box-icon"></div>
+          </div>
+        </div>
+      </div>
+
+      <video id="v-s05" class="media clip" src="assets/media/s05_japan_summer_office.mp4" muted playsinline data-start="15.215" data-duration="3.985" data-media-start="0" data-track-index="10"></video>
+      <div id="ov-s05" class="video-overlay clip" data-start="15.215" data-duration="3.985" data-track-index="20">
+        <div class="eyebrow">日本 · COOL BIZ</div>
+        <div class="video-title">曾倡导<br /><strong>28°C 室温</strong></div>
+        <div class="source-note">轻装与节能倡议</div>
+      </div>
+
+      <div id="s06" class="scene paper-scene clip" data-start="19.2" data-duration="3.974" data-track-index="10">
+        <div class="scene-kicker">建议值继续分叉</div>
+        <div class="scene-head">气候不同，管理折中也不同</div>
+        <div id="s06-rule" class="scene-rule"></div>
+        <div class="rooms-stage">
+          <div id="s06-singapore" class="mini-room tropical">
+            <div class="room-label">新加坡 · 建议</div>
+            <div id="s06-temp-25" class="room-temp">25°C</div>
+            <div class="room-window"></div><div class="room-ac"></div><div class="room-person"></div>
+            <div id="s06-air-a" class="air-stripe"></div><div id="s06-air-b" class="air-stripe second"></div>
+            <i class="drop" style="left:410px;top:250px"></i><i class="drop" style="left:455px;top:315px"></i><i class="drop" style="left:520px;top:270px"></i>
+          </div>
+          <div id="s06-hongkong" class="mini-room city">
+            <div class="room-label">香港 · 建议区间</div>
+            <div id="s06-temp-range" class="room-temp">24–26°C</div>
+            <div class="room-window"></div><div class="room-ac"></div><div class="room-person"></div>
+            <div id="s06-air-c" class="air-stripe"></div><div id="s06-air-d" class="air-stripe second"></div>
+          </div>
+        </div>
+      </div>
+
+      <video id="v-s07" class="media clip" src="assets/media/s07_policy_tradeoff_balance.mp4" muted playsinline data-start="23.174" data-duration="5.149" data-media-start="0" data-track-index="10"></video>
+      <div id="ov-s07" class="video-overlay clip" data-start="23.174" data-duration="5.149" data-track-index="20">
+        <div class="eyebrow">数字首先服务于治理</div>
+        <div class="video-title"><strong>节能政策的取舍</strong><br />不是人体常数</div>
+      </div>
+
+      <div id="s08" class="scene paper-scene clip" data-start="28.323" data-duration="4.477" data-track-index="10">
+        <div class="scene-kicker">从政策数字，转向群体体感</div>
+        <div class="scene-head">PMV 看热感觉，PPD 看不满意比例</div>
+        <div id="s08-rule" class="scene-rule"></div>
+        <div class="pmv-stage">
+          <div class="gauge"></div><div id="s08-needle" class="gauge-needle"></div><div class="gauge-label">PMV</div>
+          <i class="person-dot cold" style="left:70px;top:270px"></i><i class="person-dot cold" style="left:120px;top:520px"></i>
+          <i class="person-dot" style="left:250px;top:690px"></i><i class="person-dot" style="left:410px;top:760px"></i>
+          <i class="person-dot" style="left:570px;top:720px"></i><i class="person-dot hot" style="left:760px;top:570px"></i>
+          <i class="person-dot hot" style="left:820px;top:300px"></i><i class="person-dot unhappy" style="left:770px;top:900px"></i>
+          <i class="person-dot cold" style="left:170px;top:930px"></i><i class="person-dot" style="left:360px;top:1010px"></i>
+          <i class="person-dot hot" style="left:570px;top:1010px"></i><i class="person-dot" style="left:850px;top:730px"></i>
+          <div id="s08-ppd" class="ppd-card">PPD · 仍有人不满意</div>
+        </div>
+      </div>
+
+      <video id="v-s09" class="media clip" src="assets/media/s09_comfort_forces_room.mp4" muted playsinline data-start="32.8" data-duration="5.121" data-media-start="0" data-track-index="10"></video>
+      <div id="ov-s09" class="video-overlay clip" data-start="32.8" data-duration="5.121" data-track-index="20">
+        <div class="eyebrow">体感发生在同一个身体上</div>
+        <div id="s09-title" class="video-title">热辐射 · 湿度 · 风速<br />活动量 · 衣着</div>
+      </div>
+
+      <video id="v-s10" class="media clip" src="assets/media/s10_compressor_running.mp4" muted playsinline data-start="37.921" data-duration="3.879" data-media-start="0" data-track-index="10"></video>
+      <div id="ov-s10" class="video-overlay clip" data-start="37.921" data-duration="3.879" data-track-index="20">
+        <div class="eyebrow">常见误区</div>
+        <div class="video-title">设定更低<br /><strong>≠ 制冷更快</strong></div>
+      </div>
+
+      <div id="s11" class="scene paper-scene clip" data-start="41.8" data-duration="3.845" data-track-index="10">
+        <div class="scene-kicker">同样的降温过程，不同的停止目标</div>
+        <div class="scene-head">18°C 只让机器运行更久</div>
+        <div id="s11-rule" class="scene-rule"></div>
+        <div class="runtime-stage">
+          <div id="s11-cold" class="runtime-room">
+            <div class="runtime-target">18°C</div><div class="runtime-copy">继续追逐更低目标</div>
+            <div class="thermometer"><i id="s11-fill-18" class="thermo-fill"></i></div><div id="s11-fan-18" class="compressor-mark"></div>
+            <div class="runtime-strip"><i id="s11-run-18" class="runtime-fill"></i></div>
+          </div>
+          <div id="s11-normal" class="runtime-room">
+            <div class="runtime-target">24°C</div><div class="runtime-copy">到达目标，先停下来</div>
+            <div class="thermometer"><i id="s11-fill-24" class="thermo-fill"></i></div><div id="s11-fan-24" class="compressor-mark"></div>
+            <div id="s11-stop" class="stop-stamp">停止</div>
+            <div class="runtime-strip"><i id="s11-run-24" class="runtime-fill"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <video id="v-s12" class="media clip" src="assets/media/s12_actual_room_airflow.mp4" muted playsinline data-start="45.645" data-duration="3.2" data-media-start="0" data-track-index="10"></video>
+      <div id="ov-s12" class="video-overlay clip" data-start="45.645" data-duration="3.2" data-track-index="20">
+        <div class="eyebrow">别守死一个刻度</div>
+        <div class="video-title">先看<strong>实际室温</strong><br />也看气流</div>
+      </div>
+
+      <video id="v-s13" class="media clip" src="assets/media/s13_clothing_person_state.mp4" muted playsinline data-start="48.845" data-duration="2.652" data-media-start="0" data-track-index="10"></video>
+      <div id="ov-s13" class="video-overlay clip" data-start="48.845" data-duration="2.652" data-track-index="20">
+        <div class="eyebrow">环境之外，还有人</div>
+        <div class="video-title">衣着<br /><strong>人的状态</strong></div>
+      </div>
+
+      <div id="s14" class="scene paper-scene clip" data-start="51.497" data-duration="2.575" data-track-index="10">
+        <div class="end-stage">
+          <div id="s14-dial" class="end-dial">
+            <div id="s14-number" class="end-number">26°C</div>
+            <div id="tag-answer" class="answer-tag">标准答案</div>
+            <div id="tag-compromise" class="answer-tag">折中</div>
+          </div>
+          <div id="s14-line" class="end-line">二十六度，是折中，不是答案。</div>
+        </div>
+      </div>
+
+      <div id="pixel-morph" class="clip" data-start="28.323" data-duration="0.42" data-track-index="60">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div id="cap01" class="caption clip" data-start="0" data-duration="1.873" data-track-index="80"><span>你以为空调都该开</span></div>
+      <div id="cap02" class="caption clip" data-start="1.873" data-duration="0.936" data-track-index="80"><span>二十六度？</span></div>
+      <div id="cap03" class="caption clip" data-start="2.809" data-duration="2.341" data-track-index="80"><span>其实，它既不是全球默认，</span></div>
+      <div id="cap04" class="caption clip" data-start="5.15" data-duration="1.638" data-track-index="80"><span>也不是舒适答案。</span></div>
+      <div id="cap05" class="caption clip" data-start="6.788" data-duration="1.873" data-track-index="80"><span>中国限制公共建筑</span></div>
+      <div id="cap06" class="caption clip" data-start="8.661" data-duration="2.106" data-track-index="80"><span>夏季不低于二十六度；</span></div>
+      <div id="cap07" class="caption clip" data-start="10.767" data-duration="1.873" data-track-index="80"><span>但印度房间空调的</span></div>
+      <div id="cap08" class="caption clip" data-start="12.64" data-duration="2.575" data-track-index="80"><span>强制出厂默认，是二十四度。</span></div>
+      <div id="cap09" class="caption clip" data-start="15.215" data-duration="1.405" data-track-index="80"><span>可日本曾倡导</span></div>
+      <div id="cap10" class="caption clip" data-start="16.62" data-duration="1.404" data-track-index="80"><span>二十八度室温，</span></div>
+      <div id="cap11" class="caption clip" data-start="18.024" data-duration="2.107" data-track-index="80"><span>新加坡建议二十五度，</span></div>
+      <div id="cap12" class="caption clip" data-start="20.131" data-duration="3.043" data-track-index="80"><span>香港给的是二十四到二十六度。</span></div>
+      <div id="cap13" class="caption clip" data-start="23.174" data-duration="2.106" data-track-index="80"><span>因此，这些数字首先是</span></div>
+      <div id="cap14" class="caption clip" data-start="25.28" data-duration="1.639" data-track-index="80"><span>节能政策的取舍，</span></div>
+      <div id="cap15" class="caption clip" data-start="26.919" data-duration="1.404" data-track-index="80"><span>不是人体常数。</span></div>
+      <div id="cap16" class="caption clip" data-start="28.323" data-duration="1.873" data-track-index="80"><span>但 PMV 和 PPD</span></div>
+      <div id="cap17" class="caption clip" data-start="30.196" data-duration="1.873" data-track-index="80"><span>看的是群体热感觉</span></div>
+      <div id="cap18" class="caption clip" data-start="32.069" data-duration="1.404" data-track-index="80"><span>与不满意比例；</span></div>
+      <div id="cap19" class="caption clip" data-start="33.473" data-duration="2.107" data-track-index="80"><span>体感还受热辐射、湿度、</span></div>
+      <div id="cap20" class="caption clip" data-start="35.58" data-duration="2.341" data-track-index="80"><span>风速、活动量和衣着影响。</span></div>
+      <div id="cap21" class="caption clip" data-start="37.921" data-duration="1.638" data-track-index="80"><span>因此，调到十八度</span></div>
+      <div id="cap22" class="caption clip" data-start="39.559" data-duration="2.575" data-track-index="80"><span>不会比二十四度更快制冷，</span></div>
+      <div id="cap23" class="caption clip" data-start="42.134" data-duration="1.404" data-track-index="80"><span>只会让压缩机</span></div>
+      <div id="cap24" class="caption clip" data-start="43.538" data-duration="2.107" data-track-index="80"><span>为更低目标运行更久。</span></div>
+      <div id="cap25" class="caption clip" data-start="45.645" data-duration="2.107" data-track-index="80"><span>所以别守死一个刻度：</span></div>
+      <div id="cap26" class="caption clip" data-start="47.752" data-duration="2.106" data-track-index="80"><span>看实际室温，也看气流、</span></div>
+      <div id="cap27" class="caption clip" data-start="49.858" data-duration="1.639" data-track-index="80"><span>衣着和人的状态。</span></div>
+      <div id="cap28" class="caption clip" data-start="51.497" data-duration="1.639" data-track-index="80"><span>二十六度，是折中，</span></div>
+      <div id="cap29" class="caption clip" data-start="53.136" data-duration="0.936" data-track-index="80"><span>不是答案。</span></div>
+
+      <div id="grain" class="clip" data-start="0" data-duration="54.072" data-track-index="70"></div>
+      <div id="progress" class="clip" data-start="0" data-duration="54.072" data-track-index="95"><i id="progress-fill"></i></div>
+      <audio id="voiceover" src="assets/media/voiceover.mp3" data-start="0" data-duration="54.072" data-track-index="100" data-volume="1"></audio>
+
+      <script>
+        window.__timelines = window.__timelines || {};
+        const tl = gsap.timeline({ paused: true });
+        const reveal = (selector, at, y = 28, duration = 0.42) =>
+          tl.fromTo(selector, { opacity: 0, y }, { opacity: 1, y: 0, duration, ease: "power3.out", immediateRender: false }, at);
+        const revealScale = (selector, at, duration = 0.42) =>
+          tl.fromTo(selector, { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration, ease: "power3.out", immediateRender: false }, at);
+
+        tl.set("#ov-s01 .eyebrow, #ov-s01 .video-title", { opacity: 0 }, 0);
+        tl.set("#s02 .scene-kicker, #s02 .scene-head, #s02-remote, #s02-claim-world, #s02-claim-comfort", { opacity: 0 }, 3.4);
+        tl.set("#s02-rule, #s02-cut-world, #s02-cut-comfort", { scaleX: 0 }, 3.4);
+        tl.set("#ov-s03 .eyebrow, #ov-s03 .video-title", { opacity: 0 }, 6.788);
+        tl.set("#s04 .scene-kicker, #s04 .scene-head, #s04-china, #s04-india, #s04-cn-number, #s04-in-number", { opacity: 0 }, 10.6);
+        tl.set("#s04-rule", { scaleX: 0 }, 10.6);
+        tl.set("#ov-s05 .eyebrow, #ov-s05 .video-title", { opacity: 0 }, 15.215);
+        tl.set("#s06 .scene-kicker, #s06 .scene-head, #s06-singapore, #s06-hongkong, #s06-temp-25, #s06-temp-range, #s06-air-a, #s06-air-b, #s06-air-c, #s06-air-d", { opacity: 0 }, 19.2);
+        tl.set("#s06-rule", { scaleX: 0 }, 19.2);
+        tl.set("#ov-s07 .eyebrow, #ov-s07 .video-title", { opacity: 0 }, 23.174);
+        tl.set("#s08 .scene-kicker, #s08 .scene-head, #s08 .person-dot, #s08 .gauge, #s08 .gauge-label, #s08-needle, #s08-ppd", { opacity: 0 }, 28.323);
+        tl.set("#s08-rule", { scaleX: 0 }, 28.323);
+        tl.set("#ov-s09 .eyebrow, #s09-title", { opacity: 0 }, 32.8);
+        tl.set("#ov-s10 .eyebrow, #ov-s10 .video-title", { opacity: 0 }, 37.921);
+        tl.set("#s11 .scene-kicker, #s11 .scene-head, #s11-cold, #s11-normal, #s11-stop", { opacity: 0 }, 41.8);
+        tl.set("#s11-rule", { scaleX: 0 }, 41.8);
+        tl.set("#ov-s12 .eyebrow, #ov-s12 .video-title", { opacity: 0 }, 45.645);
+        tl.set("#ov-s13 .eyebrow, #ov-s13 .video-title", { opacity: 0 }, 48.845);
+        tl.set("#s14-dial, #s14-number, #tag-answer, #tag-compromise, #s14-line", { opacity: 0 }, 51.497);
+
+        tl.fromTo("#progress-fill", { scaleX: 0 }, { scaleX: 1, duration: 54.072, ease: "none", immediateRender: false }, 0);
+
+        reveal("#ov-s01 .eyebrow", 0.15, -24, 0.38);
+        revealScale("#ov-s01 .video-title", 1.55, 0.4);
+
+        reveal("#s02 .scene-kicker", 3.52, 24);
+        reveal("#s02 .scene-head", 3.75, 34);
+        tl.fromTo("#s02-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power3.out", immediateRender: false }, 4.05);
+        revealScale("#s02-remote", 3.66, 0.52);
+        reveal("#s02-claim-world", 4.2, 34);
+        tl.fromTo("#s02-cut-world", { scaleX: 0 }, { scaleX: 1, duration: 0.32, ease: "power4.out", immediateRender: false }, 4.78);
+        reveal("#s02-claim-comfort", 5.12, 34);
+        tl.fromTo("#s02-cut-comfort", { scaleX: 0 }, { scaleX: 1, duration: 0.32, ease: "power4.out", immediateRender: false }, 5.68);
+
+        reveal("#ov-s03 .eyebrow", 6.92, -20);
+        reveal("#ov-s03 .video-title", 7.35, 30);
+
+        reveal("#s04 .scene-kicker", 10.72, 22);
+        reveal("#s04 .scene-head", 10.94, 30);
+        tl.fromTo("#s04-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.42, ease: "power3.out", immediateRender: false }, 11.18);
+        tl.fromTo("#s04-china", { opacity: 0, x: -90, rotation: -5 }, { opacity: 1, x: 0, rotation: -1.5, duration: 0.52, ease: "power3.out", immediateRender: false }, 11.2);
+        revealScale("#s04-cn-number", 11.65, 0.38);
+        tl.fromTo("#s04-india", { opacity: 0, x: 90, rotation: 5 }, { opacity: 1, x: 0, rotation: 1.2, duration: 0.52, ease: "power3.out", immediateRender: false }, 12.75);
+        revealScale("#s04-in-number", 13.15, 0.38);
+
+        reveal("#ov-s05 .eyebrow", 15.35, -20);
+        reveal("#ov-s05 .video-title", 15.85, 30);
+
+        reveal("#s06 .scene-kicker", 19.32, 22);
+        reveal("#s06 .scene-head", 19.5, 30);
+        tl.fromTo("#s06-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.38, ease: "power3.out", immediateRender: false }, 19.72);
+        tl.fromTo("#s06-singapore", { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 0.48, ease: "power3.out", immediateRender: false }, 19.7);
+        revealScale("#s06-temp-25", 20.1, 0.32);
+        tl.fromTo("#s06-hongkong", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.48, ease: "power3.out", immediateRender: false }, 20.72);
+        revealScale("#s06-temp-range", 21.18, 0.34);
+        tl.fromTo("#s06-air-a, #s06-air-b, #s06-air-c, #s06-air-d", { x: -110, opacity: 0.15 }, { x: 80, opacity: 0.9, duration: 2.8, ease: "power2.inOut", stagger: 0.08, immediateRender: false }, 20.05);
+
+        reveal("#ov-s07 .eyebrow", 23.32, -20);
+        reveal("#ov-s07 .video-title", 24.1, 34);
+
+        tl.fromTo("#pixel-morph span", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power3.in", stagger: 0.003, immediateRender: false }, 28.323);
+        tl.to("#pixel-morph span", { opacity: 0, scale: 0.3, duration: 0.2, ease: "power3.out", stagger: 0.002 }, 28.503);
+
+        reveal("#s08 .scene-kicker", 28.42, 20);
+        reveal("#s08 .scene-head", 28.6, 28);
+        tl.fromTo("#s08-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.38, ease: "power3.out", immediateRender: false }, 28.88);
+        tl.fromTo("#s08 .person-dot", { opacity: 0, x: 465, y: 620, scale: 0.25 }, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.72, ease: "power3.out", stagger: 0.09, immediateRender: false }, 29.0);
+        tl.fromTo("#s08 .gauge, #s08 .gauge-label, #s08-needle", { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out", stagger: 0.08, immediateRender: false }, 29.55);
+        tl.fromTo("#s08-needle", { rotation: -72 }, { rotation: -8, duration: 1.45, ease: "power2.inOut", immediateRender: false }, 30.1);
+        reveal("#s08-ppd", 31.42, 28, 0.4);
+
+        reveal("#ov-s09 .eyebrow", 32.94, -20);
+        reveal("#s09-title", 33.8, 30, 0.48);
+
+        reveal("#ov-s10 .eyebrow", 38.06, -20);
+        reveal("#ov-s10 .video-title", 38.62, 30);
+
+        reveal("#s11 .scene-kicker", 41.92, 20);
+        reveal("#s11 .scene-head", 42.1, 28);
+        tl.fromTo("#s11-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.34, ease: "power3.out", immediateRender: false }, 42.32);
+        tl.fromTo("#s11-cold", { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out", immediateRender: false }, 42.22);
+        tl.fromTo("#s11-normal", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out", immediateRender: false }, 42.38);
+        tl.fromTo("#s11-fill-18, #s11-fill-24", { scaleY: 1 }, { scaleY: 0.32, duration: 1.35, ease: "power2.inOut", immediateRender: false }, 42.65);
+        tl.fromTo("#s11-run-18, #s11-run-24", { scaleX: 0 }, { scaleX: 0.72, duration: 1.25, ease: "none", immediateRender: false }, 42.65);
+        tl.to("#s11-run-18", { scaleX: 1, duration: 1.05, ease: "none" }, 43.9);
+        revealScale("#s11-stop", 43.92, 0.3);
+        tl.to("#s11-fan-18", { rotation: 230, duration: 2.55, ease: "none" }, 42.55);
+        tl.to("#s11-fan-24", { rotation: 125, duration: 1.38, ease: "none" }, 42.55);
+
+        reveal("#ov-s12 .eyebrow", 45.78, -20);
+        reveal("#ov-s12 .video-title", 46.12, 28);
+        reveal("#ov-s13 .eyebrow", 48.95, -20);
+        reveal("#ov-s13 .video-title", 49.2, 28);
+
+        revealScale("#s14-dial", 51.62, 0.38);
+        revealScale("#s14-number", 51.82, 0.32);
+        tl.fromTo("#tag-answer", { opacity: 0, rotation: -5, scale: 0.85 }, { opacity: 1, rotation: 0, scale: 1, duration: 0.3, ease: "power3.out", immediateRender: false }, 51.9);
+        tl.to("#tag-answer", { opacity: 0, rotation: -10, scale: 0.75, duration: 0.24, ease: "power3.in" }, 52.32);
+        tl.fromTo("#tag-compromise", { opacity: 0, rotation: 8, scale: 1.2 }, { opacity: 1, rotation: 0, scale: 1, duration: 0.34, ease: "power3.out", immediateRender: false }, 52.42);
+        reveal("#s14-line", 52.72, 24, 0.38);
+
+        document.querySelectorAll(".caption").forEach((caption) => {
+          const at = Number(caption.dataset.start);
+          tl.fromTo(caption.firstElementChild, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.16, ease: "power3.out", immediateRender: false }, at);
+        });
+
+        window.__timelines["ac26-master"] = tl;
+      </script>
+    </div>
+  </body>
+</html>

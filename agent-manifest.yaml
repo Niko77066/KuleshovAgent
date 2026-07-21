@@ -34,8 +34,8 @@ roles:
 
 render_policy:
   default: remote_http        # 母仓 2026-07-20 双跑验收
-  fallback: local_docker
-  fallback_requires: contract_violation_flag   # 换执行环境=复现性降级，端到端时带标记出厂候审
+  fallback: none              # 2026-07-21 用户拍板：本地 docker 退役，渲染机不可用=停点问人
+                              # （同日拍板：TTS 只走 MiniMax，seed-audio 退役）
 
 delegation:                   # 端到端授权的显式留痕（防"EP 代决"写成"用户已批准"）
   record_in: meta.approval_policy

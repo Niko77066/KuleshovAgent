@@ -1,0 +1,38 @@
+# KuleshovAgent Director 运行时（隔离 CODEX_HOME，不碰 ~/.codex）
+# 认证：NEW_API_KEY 从母仓 .env 注入（公开仓不落凭据）
+model = "gpt-5.6-sol"
+model_provider = "newapi"
+model_reasoning_effort = "high"
+
+[model_providers.newapi]
+name = "new-api gateway"
+base_url = "https://new-api.neodrop.ai/v1"
+env_key = "NEW_API_KEY"
+wire_api = "responses"
+# 网关并发闸很紧（"Concurrency limit exceeded"实测）——重试放宽、退避拉长
+request_max_retries = 10
+stream_max_retries = 10
+stream_idle_timeout_ms = 300000
+
+# 2026-07-21 实测教训：
+# 1. multi_agent 特性注入带 namespace 的 exec 自定义工具——网关 Responses 实现
+#    在流断重试回放时报 "Unknown parameter: input[N].namespace"，必须关；
+# 2. 工具最小化 + 权力边界：image_generation/browser/computer_use 会让 Director
+#    绕过 Producer 直接花钱/出图，全部关掉——生成只走 Producer adapter。
+[features]
+multi_agent = false
+image_generation = false
+browser_use = false
+browser_use_external = false
+computer_use = false
+apps = false
+in_app_browser = false
+
+[projects."/Users/admin/KuleshovAgent"]
+trust_level = "trusted"
+
+[projects."/private/tmp/claude-501/-Users-admin-KuleshovAgent--claude-worktrees-agent-development-e2e-testing-1bcb8e/e87c98bd-6e70-4a27-98a4-46e8abafa87a/scratchpad/codex-probe"]
+trust_level = "trusted"
+
+[projects."/private/tmp/claude-501/-Users-admin-KuleshovAgent--claude-worktrees-agent-development-e2e-testing-1bcb8e/e87c98bd-6e70-4a27-98a4-46e8abafa87a/scratchpad/codex-probe2"]
+trust_level = "trusted"

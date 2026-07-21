@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "stage": "anchors",
+  "gates_ran": [
+    "refs_integrity",
+    "budget_guard",
+    "gen_traceability",
+    "commitment_duration",
+    "timeline_coverage",
+    "groups_arithmetic",
+    "slides_risk",
+    "visual_change",
+    "framing_repeat",
+    "motion_word",
+    "style_contract_plan"
+  ],
+  "errors": 0,
+  "warnings": 0,
+  "violations": []
+}

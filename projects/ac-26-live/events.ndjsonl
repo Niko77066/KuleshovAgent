@@ -1,0 +1,47 @@
+{"at": "2026-07-21T11:56:38+00:00", "kind": "decision", "what": "项目初始化", "by": "producer", "reason": "brief 落盘；dry_run=False", "approval_policy": {"mode": "delegated", "delegate": "ep", "ask_on": ["taste_constitution", "contract_out_of_bounds"]}}
+{"at": "2026-07-21T11:56:38+00:00", "kind": "gate", "gate": "capability.preflight", "status": "pass", "tool": "producer/capabilities.py", "evidence_files": ["capabilities.json"], "detail": ""}
+{"at": "2026-07-21T11:56:39+00:00", "kind": "stage_advanced", "to": "research"}
+{"at": "2026-07-21T12:01:31+00:00", "kind": "director_turn", "thread": "019f8489-03ec-7ea2-bf07-5f94837f0713", "wallclock_s": 292.2, "usage": {"input_tokens": 1416170, "cached_input_tokens": 1298432, "output_tokens": 10091, "reasoning_output_tokens": 3229}}
+{"at": "2026-07-21T12:01:31+00:00", "kind": "gate", "gate": "research.facts", "status": "pass", "tool": "producer/orchestrator", "evidence_files": ["research.md"], "detail": "9 条编号事实"}
+{"at": "2026-07-21T12:01:32+00:00", "kind": "stage_advanced", "to": "blueprint"}
+{"at": "2026-07-21T12:05:41+00:00", "kind": "director_turn", "thread": "019f8489-03ec-7ea2-bf07-5f94837f0713", "wallclock_s": 249.4, "usage": {"input_tokens": 3306218, "cached_input_tokens": 3131392, "output_tokens": 18856, "reasoning_output_tokens": 7306}}
+{"at": "2026-07-21T12:05:41+00:00", "kind": "gate", "gate": "narration.selfcheck", "status": "pass", "tool": "producer/orchestrator", "evidence_files": ["script/narration.json", "script.md"], "detail": "8 节 / 231 字 / 231 字每分钟"}
+{"at": "2026-07-21T12:05:42+00:00", "kind": "stage_advanced", "to": "script"}
+{"at": "2026-07-21T12:07:00+00:00", "kind": "director_turn", "thread": "019f8489-03ec-7ea2-bf07-5f94837f0713", "wallclock_s": 78.0, "usage": {"input_tokens": 3791863, "cached_input_tokens": 3596800, "output_tokens": 22095, "reasoning_output_tokens": 9217}}
+{"at": "2026-07-21T12:07:00+00:00", "kind": "verdict", "proposal_type": "patch_ir", "status": "executed", "violations": [], "applied": 4}
+{"at": "2026-07-21T12:18:09+00:00", "kind": "cost", "provider": "gpt_image", "usd": null, "request_id": "a2f2feacf61b", "oneapi_request_id": "202607211217087614831988268d9d6KiJzCGR5", "target": "hero01"}
+{"at": "2026-07-21T12:36:19+00:00", "kind": "cost", "provider": "gpt_image", "usd": null, "request_id": "d0f7cfd01107", "oneapi_request_id": "202607211235099665818948268d9d6Hg6YNHLy", "target": "hero02"}
+{"at": "2026-07-21T12:37:24+00:00", "kind": "cost", "provider": "gpt_image", "usd": null, "request_id": "2870a99dd5f3", "oneapi_request_id": "202607211236207150022968268d9d6ksER2gzu", "target": "hero03"}
+{"at": "2026-07-21T12:37:39+00:00", "kind": "gate", "gate": "judge.hero_frames", "status": "pass", "tool": "adapters/judge.py", "evidence_files": ["evidence/judge-report-hero_frames.json"], "detail": "verdict=pass 校准期不否决"}
+{"at": "2026-07-21T12:37:40+00:00", "kind": "stage_advanced", "to": "audio"}
+{"at": "2026-07-21T12:37:45+00:00", "kind": "cost", "provider": "tts_minimax", "usd": null, "request_id": "b7f5392d868a", "oneapi_request_id": "202607211237412112548018268d9d6lrGjppsa"}
+{"at": "2026-07-21T12:37:46+00:00", "kind": "gate", "gate": "audio.transcript_check", "status": "pass", "tool": "debt", "evidence_files": ["evidence/transcript-check.json"], "detail": "标 DEBT 放行（dry-run/冒烟口径）"}
+{"at": "2026-07-21T12:37:46+00:00", "kind": "stage_advanced", "to": "storyboard"}
+{"at": "2026-07-21T12:46:55+00:00", "kind": "director_turn", "thread": "019f84ae-aaa0-74f0-8ea0-b870f1eff00c", "wallclock_s": 548.7, "usage": {"input_tokens": 1864851, "cached_input_tokens": 1736704, "output_tokens": 21148, "reasoning_output_tokens": 5997}}
+{"at": "2026-07-21T12:46:55+00:00", "kind": "verdict", "proposal_type": "storyboard_proposal", "status": "executed", "violations": []}
+{"at": "2026-07-21T12:46:56+00:00", "kind": "gate", "gate": "capability.preflight", "status": "pass", "tool": "producer/capabilities.py", "evidence_files": ["capabilities.json"], "detail": "路由集 ⊆ 可用集 ['hyperframes', 'collage_broll', 'seedance', 'footage']"}
+{"at": "2026-07-21T12:46:56+00:00", "kind": "stage_advanced", "to": "anchors"}
+{"at": "2026-07-21T12:48:27+00:00", "kind": "director_turn", "thread": "019f84ae-aaa0-74f0-8ea0-b870f1eff00c", "wallclock_s": 90.6, "usage": {"input_tokens": 2368420, "cached_input_tokens": 2102784, "output_tokens": 22535, "reasoning_output_tokens": 6530}}
+{"at": "2026-07-21T12:48:27+00:00", "kind": "verdict", "proposal_type": "patch_ir", "status": "executed", "violations": [], "applied": 1}
+{"at": "2026-07-21T12:48:27+00:00", "kind": "decision", "what": "锚点验收", "by": "ep(delegated)", "reason": "端到端授权模式：approval_policy 见 ledger 首条"}
+{"at": "2026-07-21T12:48:27+00:00", "kind": "gate", "gate": "anchors.selected", "status": "pass", "tool": "producer/orchestrator", "evidence_files": ["anchors/hero01.png", "anchors/hero02.png", "anchors/hero03.png"], "detail": "3 锚点全部 generated"}
+{"at": "2026-07-21T12:48:28+00:00", "kind": "stage_advanced", "to": "motion"}
+{"at": "2026-07-21T12:52:01+00:00", "kind": "cost", "provider": "seedance", "usd": 2.7, "request_id": "33cffca24434", "oneapi_request_id": "202607211248329485518178268d9d69rYdY70c", "target": "s01_hook_remote"}
+{"at": "2026-07-21T12:55:58+00:00", "kind": "cost", "provider": "seedance", "usd": 2.7, "request_id": "c3a6793b689e", "oneapi_request_id": "202607211252178199962708268d9d6jvQCuBZJ", "target": "s07_policy_tradeoff_balance"}
+{"at": "2026-07-21T13:00:29+00:00", "kind": "cost", "provider": "seedance", "usd": 2.7, "request_id": "531fff7fcb15", "oneapi_request_id": "202607211256022095318778268d9d6OnNJRzjS", "target": "s09_comfort_forces_room"}
+{"at": "2026-07-21T13:00:45+00:00", "kind": "stage_advanced", "to": "compose"}
+{"at": "2026-07-21T13:23:19+00:00", "kind": "director_turn", "thread": "019f84ae-aaa0-74f0-8ea0-b870f1eff00c", "wallclock_s": 1354.2, "usage": {"input_tokens": 7740210, "cached_input_tokens": 7207936, "output_tokens": 59050, "reasoning_output_tokens": 16920}}
+{"at": "2026-07-21T13:23:19+00:00", "kind": "gate", "gate": "compose.lint", "status": "pass", "tool": "kuleshov-lint", "evidence_files": ["evidence/lint.txt"], "detail": ""}
+{"at": "2026-07-21T13:34:05+00:00", "kind": "stage_advanced", "to": "review", "note": "compose 产物已在+lint 已过账，Producer 按门推进（跳过重复 Director 回合）"}
+{"at": "2026-07-21T13:34:07+00:00", "kind": "gate", "gate": "render.metrics", "status": "pass", "tool": "measure-render.py", "evidence_files": ["evidence/render-metrics.json"], "detail": ""}
+{"at": "2026-07-21T13:34:10+00:00", "kind": "gate", "gate": "loudness", "status": "fail", "tool": "ffmpeg loudnorm", "evidence_files": ["evidence/loudnorm.json"], "detail": "I=-22.81 TP=-10.85"}
+{"at": "2026-07-21T13:34:11+00:00", "kind": "gate", "gate": "blackframe", "status": "pass", "tool": "ffmpeg blackdetect", "evidence_files": ["evidence/blackdetect.txt"], "detail": "0 段黑屏"}
+{"at": "2026-07-21T13:34:57+00:00", "kind": "gate", "gate": "judge.final", "status": "pass", "tool": "adapters/judge.py", "evidence_files": ["evidence/judge-report-final.json"], "detail": "verdict=pass overall=4.44"}
+{"at": "2026-07-21T13:35:39+00:00", "kind": "gate", "gate": "render.metrics", "status": "pass", "tool": "measure-render.py", "evidence_files": ["evidence/render-metrics.json"], "detail": ""}
+{"at": "2026-07-21T13:35:41+00:00", "kind": "gate", "gate": "loudness", "status": "pass", "tool": "ffmpeg loudnorm", "evidence_files": ["evidence/loudnorm.json"], "detail": "I=-13.79 TP=-1.82"}
+{"at": "2026-07-21T13:35:42+00:00", "kind": "gate", "gate": "blackframe", "status": "pass", "tool": "ffmpeg blackdetect", "evidence_files": ["evidence/blackdetect.txt"], "detail": "0 段黑屏"}
+{"at": "2026-07-21T13:36:06+00:00", "kind": "gate", "gate": "judge.final", "status": "pass", "tool": "adapters/judge.py", "evidence_files": ["evidence/judge-report-final.json"], "detail": "verdict=pass overall=4.3"}
+{"at": "2026-07-21T13:36:06+00:00", "kind": "awaiting_human_score", "note": "deliver 的唯一门 = 人工评分入库（/video-score 后 record-score）"}
+{"at": "2026-07-21T13:53:09+00:00", "kind": "human_score", "score": 3.5, "note": "用户评分：Seedance 画面拉胯，未参照母仓 skill 沉淀（prompt 纪律缺失，归因实验进行中）"}
+{"at": "2026-07-21T13:53:09+00:00", "kind": "gate", "gate": "human_score.recorded", "status": "pass", "tool": "user", "evidence_files": ["events.ndjsonl"], "detail": "score=3.5"}
+{"at": "2026-07-21T13:53:10+00:00", "kind": "stage_advanced", "to": "deliver"}

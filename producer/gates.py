@@ -71,3 +71,55 @@ def execute(project: str, targets: list[str], *, dry_run: bool = False) -> dict:
 
 def read(project: str, selector: str):
     return _run(["read", str(project), selector])
+
+
+# ---------------------------------------------------------------- 直写防护与门禁汇总
+
+def lock_film(project: str | Path) -> None:
+    """film.json 常态 0444——Director 沙箱内直写直接 EACCES（结构性执法，不靠提示词）。"""
+    f = Path(project) / "film.json"
+    if f.is_file():
+        f.chmod(0o444)
+
+
+def guarded_patch(project: str | Path, ops: list[dict], revision: str | None = None) -> dict:
+    """Producer 唯一写入口：解锁 → kuleshov-ir patch（乐观锁+不变量）→ 回锁。"""
+    f = Path(project) / "film.json"
+    if f.is_file():
+        f.chmod(0o644)
+    try:
+        return patch(str(project), ops, revision)
+    finally:
+        lock_film(project)
+
+
+# validate 的 gates_ran 用函数名，violations 用点分 gate id——两套词表的显式映射
+_GATE_FN_TO_ID = {
+    "refs_integrity": "refs",
+    "timeline_coverage": "timeline.coverage",
+    "commitment_duration": "timeline.commitment",
+    "groups_arithmetic": "groups.arithmetic",
+    "slides_risk": "slides.risk",
+    "edit_transitions": "edit.transitions",
+    "baked_evidence": "baked.evidence",
+    "budget_guard": "budget",
+    "visual_change": "visual.change",
+    "framing_repeat": "framing.repeat",
+    "motion_word": "intent.motion",
+    "gen_traceability": "gen.trace",
+    "style_contract_plan": "style.contract.plan",
+    "style_contract_render": "style.contract.render",
+    "style_contract_amend": "style.contract.amend",
+}
+
+
+def green_film_ir_gates(project: str | Path, stage: str | None = None) -> tuple[set[str], list[dict]]:
+    """跑 validate，返回（无 error 的 gate id 集合, error 级违规列表）。
+
+    warn 不挡门（与母仓口径一致）；报告本身由调用方存证据。
+    """
+    report = validate(str(project), stage)
+    bad = [v for v in report.get("violations", []) if v.get("severity") == "error"]
+    bad_gates = {v.get("gate") for v in bad}
+    green = {_GATE_FN_TO_ID.get(g, g) for g in report.get("gates_ran", [])}
+    return green - bad_gates, bad

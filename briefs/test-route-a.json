@@ -1,0 +1,12 @@
+{
+  "film": "REPLACE-片名-a",
+  "title": "REPLACE 标题",
+  "topic": "REPLACE 选题（路由层会按这个推荐风格包）",
+  "audience": "REPLACE 受众",
+  "format": "faceless_explainer",
+  "style_pack": "",
+  "duration_s": 60,
+  "aspect": "9:16",
+  "notes": "",
+  "budget_cap_usd": 20.0
+}

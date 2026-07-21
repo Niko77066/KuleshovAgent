@@ -1,0 +1,571 @@
+{
+  "meta": {
+    "title": "空调26度之谜（agent 冒烟复刻）",
+    "format": "faceless_explainer",
+    "style_pack": "pixel-chronicle",
+    "commitment": {
+      "type": "",
+      "duration_s": 60.0,
+      "tolerance_pct": 20.0
+    },
+    "aspect": "9:16",
+    "budget": {
+      "cap_usd": 15.0,
+      "spent_usd": 0.0
+    },
+    "pipeline_version": "m0-v1",
+    "schema_version": "m1-v1",
+    "status": "deliver",
+    "contract_amendments": {}
+  },
+  "audio": {
+    "voiceover": {
+      "file": "audio/voiceover.mp3",
+      "status": "generated",
+      "text_prompt_file": "script/narration.json",
+      "voice_profile": "沉稳温和的普通话中性音色，以近距离纪录片口吻平实陈述，重音克制并保留自然呼吸与短暂停顿。",
+      "gen": {
+        "model": "speech-2.8-hd",
+        "prompt": "narration.json 全文",
+        "params": {},
+        "refs": [],
+        "request_id": "18d6b7d14342",
+        "cost_usd": 0.0,
+        "duration_actual_s": 48.888889,
+        "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-smoke/audio/voiceover.mp3",
+        "dry_run": true
+      }
+    },
+    "timeline": {
+      "file": "audio/voiceover.mp3",
+      "source": "tts_minimax + section-estimate（DEBT：词级对齐出厂前补）",
+      "duration_s": 48.889,
+      "sections": [
+        {
+          "id": "sec01",
+          "t": [
+            0.0,
+            7.556
+          ],
+          "text": "空调调到二十六度，不代表你会舒服。它不是人体密码，而是政策、能耗与体感的折中。"
+        },
+        {
+          "id": "sec02",
+          "t": [
+            7.556,
+            14.889
+          ],
+          "text": "在中国，二十六度先是公共建筑夏季空调的节能下限，管能耗，不保证每个人舒服。"
+        },
+        {
+          "id": "sec03",
+          "t": [
+            14.889,
+            22.0
+          ],
+          "text": "否则各国不会各有答案：日本倡导约二十八度和轻装，印度新机默认二十四度。"
+        },
+        {
+          "id": "sec04",
+          "t": [
+            22.0,
+            28.444
+          ],
+          "text": "但同一个人也会忽冷忽热，因为热舒适还要看辐射、风、湿度、穿衣和活动。"
+        },
+        {
+          "id": "sec05",
+          "t": [
+            28.444,
+            34.444
+          ],
+          "text": "所以晒热的窗、偏冷的墙都会改写体感；合适的风速，也能缓解偏暖。"
+        },
+        {
+          "id": "sec06",
+          "t": [
+            34.444,
+            41.111
+          ],
+          "text": "但模型算的是群体平均：即使热中性，理论上仍约有百分之五的人不满意。"
+        },
+        {
+          "id": "sec07",
+          "t": [
+            41.111,
+            48.889
+          ],
+          "text": "因此，二十六度该当起点，不该当答案。省电看温差，舒服还得一起调风、湿度、遮阳和穿衣。"
+        }
+      ]
+    }
+  },
+  "anchors": [
+    {
+      "id": "hero01",
+      "type": "style_frame",
+      "intent": "Vertical portrait style frame for a faceless explainer about the myth of a universal air-conditioner setting. A tactile cutaway room: a blank-faced wall-mounted air conditioner above, one anonymous seated silhouette held between a sun-heated window and a cold shaded wall, with airflow visible as chunky pixel ribbons so comfort and discomfort coexist in one image. Pixel Chronicle visual language: a worn atlas illustration printed on aged ochre paper, deep brown ink outlines, muted faded documentary color, restrained bright-yellow accents, one tiny red directional accent, deliberate pixel edges, analog film grain, and a unified weathered texture across every element. Editorial, materially layered, quiet rather than cute, no glossy 3D and no synthetic plastic finish. Absolutely no text, letters, numerals, captions, labels, logos, signage, interface glyphs, readable displays, or watermarks.",
+      "status": "generated",
+      "file": "anchors/hero01.png",
+      "used_by": [],
+      "candidates": [],
+      "gen": {
+        "model": "gpt-image-2",
+        "prompt": "Vertical portrait style frame for a faceless explainer about the myth of a universal air-conditioner setting. A tactile cutaway room: a blank-faced wall-mounted air conditioner above, one anonymous seated silhouette held between a sun-heated window and a cold shaded wall, with airflow visible as chunky pixel ribbons so comfort and discomfort coexist in one image. Pixel Chronicle visual language: a worn atlas illustration printed on aged ochre paper, deep brown ink outlines, muted faded documentary color, restrained bright-yellow accents, one tiny red directional accent, deliberate pixel edges, analog film grain, and a unified weathered texture across every element. Editorial, materially layered, quiet rather than cute, no glossy 3D and no synthetic plastic finish. Absolutely no text, letters, numerals, captions, labels, logos, signage, interface glyphs, readable displays, or watermarks.",
+        "params": {},
+        "refs": [],
+        "request_id": "ee61cf65b7b4",
+        "cost_usd": 0.0,
+        "duration_actual_s": 0.0,
+        "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-smoke/anchors/hero01.png",
+        "dry_run": true
+      },
+      "note": "reused as global style anchor"
+    },
+    {
+      "id": "hero02",
+      "type": "style_frame",
+      "intent": "Vertical portrait style frame exploring climate policy as a comparative archival chronicle. Three adjoining summer interiors occupy one continuous worn-paper world: a formal public office with sealed windows, a light-dress workplace shaped by open airflow, and a compact modern room centered on a blank rotary climate control; the differences are told only through clothing, architecture, light, and air, never through flags or labels. Pixel Chronicle hybrid language: softly faded documentary-photo fragments sit inside rough pixel-cut windows, while blocky illustrated edges, aged ochre paper, deep brown ink, sparse bright yellow, restrained red marks, desaturated color, dust, scratches, and film grain stitch every source into one old atlas spread. Thoughtful evidence collage, not a slide deck, not a chart. Absolutely no text, letters, numerals, captions, labels, flags, logos, signage, interface glyphs, readable displays, or watermarks.",
+      "status": "generated",
+      "file": "anchors/hero02.png",
+      "used_by": [],
+      "candidates": [],
+      "gen": {
+        "model": "gpt-image-2",
+        "prompt": "Vertical portrait style frame exploring climate policy as a comparative archival chronicle. Three adjoining summer interiors occupy one continuous worn-paper world: a formal public office with sealed windows, a light-dress workplace shaped by open airflow, and a compact modern room centered on a blank rotary climate control; the differences are told only through clothing, architecture, light, and air, never through flags or labels. Pixel Chronicle hybrid language: softly faded documentary-photo fragments sit inside rough pixel-cut windows, while blocky illustrated edges, aged ochre paper, deep brown ink, sparse bright yellow, restrained red marks, desaturated color, dust, scratches, and film grain stitch every source into one old atlas spread. Thoughtful evidence collage, not a slide deck, not a chart. Absolutely no text, letters, numerals, captions, labels, flags, logos, signage, interface glyphs, readable displays, or watermarks.",
+        "params": {},
+        "refs": [],
+        "request_id": "d437ec1c3d22",
+        "cost_usd": 0.0,
+        "duration_actual_s": 0.0,
+        "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-smoke/anchors/hero02.png",
+        "dry_run": true
+      }
+    },
+    {
+      "id": "hero03",
+      "type": "style_frame",
+      "intent": "Vertical portrait style frame that physicalizes thermal comfort instead of drawing a chart. An anonymous person stands inside a compact cutaway room while tangible forces shape the body: hard sunlight warms a window, a shaded wall radiates coolness, blocky airflow curls across the skin, humidity gathers as suspended droplets, layered clothing adds weight, and an active posture releases small heat motes. Arrange these forces as one coherent lived environment rather than separate icons or an axis-based infographic. Pixel Chronicle visual language: intentional pixel narrative as the subject, worn ochre paper ground, deep brown outlines, faded low-saturation palette, weathered golden highlights, sparse bright-yellow emphasis, a single restrained red directional mark, tactile print misregistration, film grain, and a unifying aged LUT. Precise, humane, editorial, with no glossy 3D or generic AI polish. Absolutely no text, letters, numerals, captions, labels, logos, signage, axes, charts, interface glyphs, readable displays, or watermarks.",
+      "status": "generated",
+      "file": "anchors/hero03.png",
+      "used_by": [],
+      "candidates": [],
+      "gen": {
+        "model": "gpt-image-2",
+        "prompt": "Vertical portrait style frame that physicalizes thermal comfort instead of drawing a chart. An anonymous person stands inside a compact cutaway room while tangible forces shape the body: hard sunlight warms a window, a shaded wall radiates coolness, blocky airflow curls across the skin, humidity gathers as suspended droplets, layered clothing adds weight, and an active posture releases small heat motes. Arrange these forces as one coherent lived environment rather than separate icons or an axis-based infographic. Pixel Chronicle visual language: intentional pixel narrative as the subject, worn ochre paper ground, deep brown outlines, faded low-saturation palette, weathered golden highlights, sparse bright-yellow emphasis, a single restrained red directional mark, tactile print misregistration, film grain, and a unifying aged LUT. Precise, humane, editorial, with no glossy 3D or generic AI polish. Absolutely no text, letters, numerals, captions, labels, logos, signage, axes, charts, interface glyphs, readable displays, or watermarks.",
+        "params": {},
+        "refs": [],
+        "request_id": "ce6bad172aed",
+        "cost_usd": 0.0,
+        "duration_actual_s": 0.0,
+        "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-smoke/anchors/hero03.png",
+        "dry_run": true
+      }
+    }
+  ],
+  "shot_groups": [
+    {
+      "id": "g01_hook",
+      "shots": [
+        "s01_hook_dial"
+      ],
+      "provider": "seedance",
+      "duration_planned_s": 4.0,
+      "seam_out": "hard_cut"
+    },
+    {
+      "id": "g02_forces",
+      "shots": [
+        "s06_comfort_forces"
+      ],
+      "provider": "seedance",
+      "duration_planned_s": 6.444,
+      "seam_out": "hard_cut"
+    }
+  ],
+  "shots": [
+    {
+      "id": "s01_hook_dial",
+      "t": [
+        0.0,
+        4.0
+      ],
+      "voice_ref": "sec01",
+      "intent": "0.000-4.000s：磨旧纸面上的像素空调、无名人物与温控圆盘依次成形；圆盘停在26，人物却同时被热浪和冷风拉扯。数字由HTML角标给出，生成画面禁文字。",
+      "framing": "竖屏中近景；温控圆盘居中，人物与冷热源分占左右",
+      "motion": "主体逐层慢组装，镜头极轻推近",
+      "source": {
+        "provider": "seedance",
+        "params": {
+          "voice": "Seedance 生成视频",
+          "pixel_narrative": true,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero01"
+      ],
+      "group_ref": "g01_hook",
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "主体逐层慢组装，镜头极轻推近",
+        "params": {},
+        "refs": [],
+        "request_id": "5442f4588636",
+        "cost_usd": 0.0,
+        "duration_actual_s": 5.0,
+        "file": "shots/s01_hook_dial.mp4",
+        "dry_run": true
+      },
+      "qc": {
+        "technical": "ffprobe 5.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      }
+    },
+    {
+      "id": "s02_tradeoff_body",
+      "t": [
+        4.0,
+        7.556
+      ],
+      "voice_ref": "sec01",
+      "intent": "4.000-7.556s：同一匿名像素人物被政策印章形块、能耗电表齿轮和体感冷热布片围住；三者推挤出不稳定平衡，落在“折中”而非舒适。",
+      "framing": "俯视纸面中景；人物在中央，三股力量形成不对称三角",
+      "motion": "三组拼贴块分拍推入并轻微挤压，尾帧持续微动",
+      "source": {
+        "provider": "collage_broll",
+        "params": {
+          "voice": "图片动效",
+          "pixel_narrative": true,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero01"
+      ],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "collage_broll",
+        "prompt": "三组拼贴块分拍推入并轻微挤压，尾帧持续微动",
+        "params": {},
+        "refs": [],
+        "request_id": "5f3420c91a4f",
+        "cost_usd": 0.0,
+        "duration_actual_s": 5.0,
+        "file": "shots/s02_tradeoff_body.mp4",
+        "dry_run": true
+      },
+      "qc": {
+        "technical": "ffprobe 5.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      }
+    },
+    {
+      "id": "s03_public_building",
+      "t": [
+        7.556,
+        11.156
+      ],
+      "voice_ref": "sec02",
+      "intent": "7.556-11.156s：检索现代办公楼或公共服务大厅的空调送风口、工位和夏季室内活动，避开品牌与人脸特写；不用家庭客厅冒充政策适用对象。",
+      "framing": "竖屏广角；建筑秩序线纵向延伸，送风口位于上三分之一",
+      "motion": "稳定横移或慢推，保留真实人流与环境运动",
+      "source": {
+        "provider": "footage",
+        "params": {
+          "voice": "实拍 / 检索素材",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "footage",
+        "prompt": "稳定横移或慢推，保留真实人流与环境运动",
+        "params": {},
+        "refs": [],
+        "request_id": "94c6b756afe8",
+        "cost_usd": 0.0,
+        "duration_actual_s": 6.0,
+        "file": "shots/s03_public_building.mp4",
+        "dry_run": true
+      },
+      "qc": {
+        "technical": "ffprobe 6.0s 1080x1920",
+        "semantic": "dry-run 占位跳过语义 QC"
+      }
+    },
+    {
+      "id": "s04_policy_floor",
+      "t": [
+        11.156,
+        14.889
+      ],
+      "voice_ref": "sec02",
+      "intent": "11.156-14.889s：磨旧通知纸片落下，楼宇剖面与空调风带展开；金色26卡像门槛卡住向下移动的温标，能耗砝码落下，而人物剪影仍呈现不同冷热反应。法规出处由HTML叠层呈现，禁坐标轴。",
+      "framing": "通知纸片、26门槛、公共建筑剖面的纵向三层构图",
+      "motion": "纸片落入、门槛锁止、能耗砝码压下，三次揭示卡旁白重音",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero02"
+      ],
+      "static_class": true,
+      "status": "planned"
+    },
+    {
+      "id": "s05_country_counterexample",
+      "t": [
+        14.889,
+        22.0
+      ],
+      "voice_ref": "sec03",
+      "intent": "14.889-22.000s：在一张连续旧图册上完成跨国反证。日本夏季办公室人物脱去外套，金色28与轻装布片出现；纸页翻折到印度新空调旋钮停在24。中央26印记被两端拉开。国家、政策性质和数字由HTML字层控制，禁旗帜堆砌和坐标轴。",
+      "framing": "贯通竖屏的旧图册；上半日本轻装、下半印度旋钮，以纸折连接",
+      "motion": "人物减衣、纸页折叠、旋钮落位依次发生，末尾28与24同屏",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero02"
+      ],
+      "static_class": true,
+      "status": "planned"
+    },
+    {
+      "id": "s06_comfort_forces",
+      "t": [
+        22.0,
+        28.444
+      ],
+      "voice_ref": "sec04",
+      "intent": "22.000-28.444s：匿名人物站在房间剖面中央，热窗辐射块、冷墙波纹、风带、湿度水滴、衣物层和活动热粒子按旁白顺序进入并改变人物姿态；六种力量在同一空间互相作用，不排成图标清单。",
+      "framing": "竖屏全身中景；人物居中，窗与墙形成左右空间压力",
+      "motion": "环境力逐层进入并改变姿态，镜头固定",
+      "source": {
+        "provider": "seedance",
+        "params": {
+          "voice": "Seedance 生成视频",
+          "pixel_narrative": true,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero03"
+      ],
+      "group_ref": "g02_forces",
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "环境力逐层进入并改变姿态，镜头固定",
+        "params": {},
+        "refs": [],
+        "request_id": "e06ae7bafa44",
+        "cost_usd": 0.0,
+        "duration_actual_s": 7.0,
+        "file": "shots/s06_comfort_forces.mp4",
+        "dry_run": true
+      },
+      "qc": {
+        "technical": "ffprobe 7.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      }
+    },
+    {
+      "id": "s07_window_wall",
+      "t": [
+        28.444,
+        31.444
+      ],
+      "voice_ref": "sec05",
+      "intent": "28.444-31.444s：选择强日照落在窗边、人物或家具靠近冷色阴影墙面的真实室内空镜，使明暗温差同时存在；应用统一褪色LUT和颗粒，但不加生成特效。",
+      "framing": "窗占左上、阴影墙占右侧，人物或家具只作尺度参照",
+      "motion": "自然光尘与窗帘微动，镜头慢移",
+      "source": {
+        "provider": "footage",
+        "params": {
+          "voice": "实拍 / 检索素材",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "footage",
+        "prompt": "自然光尘与窗帘微动，镜头慢移",
+        "params": {},
+        "refs": [],
+        "request_id": "0129541358bf",
+        "cost_usd": 0.0,
+        "duration_actual_s": 6.0,
+        "file": "shots/s07_window_wall.mp4",
+        "dry_run": true
+      },
+      "qc": {
+        "technical": "ffprobe 6.0s 1080x1920",
+        "semantic": "dry-run 占位跳过语义 QC"
+      }
+    },
+    {
+      "id": "s08_airflow_relief",
+      "t": [
+        31.444,
+        34.444
+      ],
+      "voice_ref": "sec05",
+      "intent": "31.444-34.444s：延续同一房间几何，热窗发出金色热块，风带从空调出口绕过人物皮肤并带走热粒子，人物肩颈由紧缩转为放松。禁舒适区曲线，禁把风速表现成万能降温。",
+      "framing": "人物半身侧面，空调出口在上方，风带沿对角线贯穿",
+      "motion": "风带连续流动并带走热粒子，人物姿态克制变化一次",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": true,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero03"
+      ],
+      "static_class": true,
+      "status": "planned"
+    },
+    {
+      "id": "s09_average_five",
+      "t": [
+        34.444,
+        41.111
+      ],
+      "voice_ref": "sec06",
+      "intent": "34.444-41.111s：二十个像素人物围成不规则环，中央天平归于热中性；十九人颜色收敛，一人仍抱臂或扇风，金色5%字层在其旁出现。最后保留这个不满意者，不让平均值将其抹掉。",
+      "framing": "二十人环绕中央天平；偏离者位于右下视觉落点",
+      "motion": "人群颜色收敛、天平归中、单人逆向动作，三阶段揭示",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero03"
+      ],
+      "static_class": true,
+      "status": "planned"
+    },
+    {
+      "id": "s10_start_not_answer",
+      "t": [
+        41.111,
+        44.911
+      ],
+      "voice_ref": "sec07",
+      "intent": "41.111-44.911s：纸质遥控器碎片与金色26圆盘从中央被手工揭下，露出仍在呼吸的房间与人物；圆盘缩到边缘，成为起点标记而非中心答案。准确文案由HTML叠层完成。",
+      "framing": "圆盘先居中后退到左下，房间与人物从撕开处显露",
+      "motion": "手工揭纸与尺度退让构成单一主动作，尾帧保留纸边轻颤",
+      "source": {
+        "provider": "collage_broll",
+        "params": {
+          "voice": "图片动效",
+          "pixel_narrative": false,
+          "ai_stylized": true
+        }
+      },
+      "anchor_refs": [
+        "hero01"
+      ],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "collage_broll",
+        "prompt": "手工揭纸与尺度退让构成单一主动作，尾帧保留纸边轻颤",
+        "params": {},
+        "refs": [],
+        "request_id": "a0887f8e115e",
+        "cost_usd": 0.0,
+        "duration_actual_s": 5.0,
+        "file": "shots/s10_start_not_answer.mp4",
+        "dry_run": true
+      },
+      "qc": {
+        "technical": "ffprobe 5.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      }
+    },
+    {
+      "id": "s11_control_mix",
+      "t": [
+        44.911,
+        48.889
+      ],
+      "voice_ref": "sec07",
+      "intent": "44.911-48.889s：在同一房间中收束行动。温控圆盘留在左下起点位，窗帘合上一半、风向向上、湿度水滴减少、人物脱下一层外套；最后人物姿态稳定，26仍在但不再支配画面。只上“起点，不是答案”一句金色字层，零CTA。",
+      "framing": "竖屏房间全景；控制动作分布四角，人物保持中央视觉锚",
+      "motion": "遮阳、风向、湿度、穿衣按旁白逐项接力，结尾整体停稳",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero01",
+        "hero03"
+      ],
+      "static_class": true,
+      "status": "planned"
+    }
+  ],
+  "overlays": [],
+  "edit": {
+    "transitions": [
+      "hard_cut",
+      "pixel_morph"
+    ],
+    "lut": "统一褪色做旧：低饱和暖纸色贯穿，footage只做色温与黑位匹配，不抹除真实材质",
+    "grain": "全片同一磨旧纸纹与细胶片颗粒；强度克制，文字叠层保持清晰",
+    "loudness_lufs": -14.0
+  },
+  "ledger": {
+    "decisions": [
+      {
+        "id": "d01",
+        "date": "2026-07-21",
+        "decision": "修订门控字段: meta.budget.cap_usd",
+        "stage": "brief",
+        "why": "开工设定预算上限 $15.0（brief 指定）"
+      },
+      {
+        "id": "d02",
+        "date": "2026-07-21",
+        "decision": "修订门控字段: meta.commitment",
+        "stage": "audio",
+        "why": "时长不设硬门（2026-07-16 用户拍板）——公差放宽为规划参考"
+      }
+    ],
+    "costs": [],
+    "gates": []
+  }
+}

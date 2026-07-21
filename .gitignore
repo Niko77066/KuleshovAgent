@@ -4,3 +4,15 @@ __pycache__/
 .venv/
 .DS_Store
 node_modules/
+styles
+projects/*/out/
+projects/*/audio/*.mp3
+projects/*/audio/*.wav
+projects/*/shots/*.mp4
+projects/*/anchors/*.png
+runtime/codex-home/sessions/
+runtime/codex-home/history.jsonl
+runtime/codex-home/*.json
+runtime/codex-home/log/
+runtime/codex-home/*
+!runtime/codex-home/config.toml

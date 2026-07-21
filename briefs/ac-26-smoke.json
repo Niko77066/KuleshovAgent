@@ -1,0 +1,12 @@
+{
+  "film": "ac-26-smoke",
+  "title": "空调26度之谜（agent 冒烟复刻）",
+  "topic": "为什么全世界的空调默认建议都是 26 度？——热舒适模型 PMV、节能政策与体感的三方博弈",
+  "audience": "泛知识短视频观众（小红书/抖音）",
+  "format": "faceless_explainer",
+  "style_pack": "pixel-chronicle",
+  "duration_s": 60,
+  "aspect": "9:16",
+  "notes": "roadmap 验收实验指定的空调 brief 复刻（对照母仓 dont-set-ac-26）。冒烟口径 ~60s。",
+  "budget_cap_usd": 15.0
+}
