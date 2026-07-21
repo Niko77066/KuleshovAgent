@@ -406,9 +406,15 @@ class Orchestrator:
             out = self.project / "shots" / f"{s['id']}.mp4"
             if provider in ("seedance", "collage_broll", "image_motion"):
                 dur = max(4, min(15, round(slot + 1)))
+                content = None
+                if not self.dry_run and s.get("anchor_refs"):
+                    content = [{"type": "image_url",
+                                "image_url": {"url": self._cdn_url(ref)},
+                                "role": "reference_image"}
+                               for ref in s["anchor_refs"][:9]]
                 res = seedance.generate(
                     s.get("motion") or s["intent"], out, duration_s=int(dur),
-                    ratio=self.brief.aspect, dry_run=self.dry_run)
+                    ratio=self.brief.aspect, content=content, dry_run=self.dry_run)
                 self.ledger.cost("seedance", usd=res.cost_usd, request_id=res.request_id,
                                  oneapi_request_id=res.oneapi_request_id, target=s["id"])
             elif provider == "footage":
@@ -458,6 +464,21 @@ class Orchestrator:
                              evidence_files=[str(out.relative_to(self.project))],
                              detail="dry-run stub 渲染，未走 HyperFrames（harness 贯通口径）")
         else:
+            # 机械准备（Producer 做，不占 Director 上下文）：媒体与 woff2 字体进 compose/
+            # ——渲染机 tar 只带 compose 目录，外部相对路径会 404（server-render.md）
+            media_dir = self.project / "compose" / "assets" / "media"
+            media_dir.mkdir(parents=True, exist_ok=True)
+            if vo.is_file():
+                shutil.copyfile(vo, media_dir / vo.name)
+            for s in shots:
+                f = (s.get("gen") or {}).get("file")
+                if f and (self.project / f).is_file():
+                    shutil.copyfile(self.project / f, media_dir / Path(f).name)
+            fonts_src = (Path.home() / "kuleshov" / "projects" / "uk-argentina-feud"
+                         / "compose" / "assets" / "fonts")
+            fonts_dst = self.project / "compose" / "assets" / "fonts"
+            if fonts_src.is_dir() and not fonts_dst.is_dir():
+                shutil.copytree(fonts_src, fonts_dst)
             timeline = gates.read(str(self.project), "audio.timeline")
             self._director(prompts.compose_card(self.brief.film, prompts.dumps(timeline),
                                                 prompts.dumps(shots)),
@@ -558,6 +579,25 @@ class Orchestrator:
             handlers[status]()
             if status == "review":
                 return   # review 完成即停：deliver 只等人工分
+
+    def _cdn_url(self, anchor_id: str) -> str:
+        """锚点上 CDN（Seedance @ref 必须公网 URL）——tools/oss-upload.sh，URL 回填 IR 留痕。"""
+        a = next((x for x in gates.read(str(self.project), "anchors")
+                  if x["id"] == anchor_id), None)
+        if not a or not a.get("file"):
+            raise NeedsUser(f"锚点 {anchor_id} 无产物文件——禁无锚点生成")
+        if a.get("cdn_url"):
+            return a["cdn_url"]
+        r = subprocess.run(["bash", str(Path.home() / "kuleshov" / "tools" / "oss-upload.sh"),
+                            str(self.project / a["file"])],
+                           capture_output=True, text=True, cwd=Path.home() / "kuleshov")
+        url = next((ln.strip() for ln in r.stdout.splitlines()
+                    if ln.strip().startswith("http")), None)
+        if r.returncode != 0 or not url:
+            raise NeedsUser(f"oss-upload 失败: {(r.stderr or r.stdout)[-200:]}")
+        gates.guarded_patch(self.project, [
+            {"op": "set", "path": f"anchors[{anchor_id}].cdn_url", "value": url}])
+        return url
 
     def _caps(self) -> dict:
         f = self.project / "capabilities.json"

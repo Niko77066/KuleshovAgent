@@ -35,16 +35,16 @@ def generate(prompt: str, out_png: Path, *, size: str = "1024x1536",
     payload = {"model": MODEL, "prompt": prompt, "quality": quality,
                "output_format": "png", "size": size, "n": 1}
     last = None
-    for attempt in range(3):
+    for attempt in range(4):        # 网关 524 是负载性偶发（实测同参数复调 62s 过）
         try:
             data, meta = curl_json(gateway_root() + "/v1/images/generations",
                                    token=token, payload=payload, timeout=300)
             break
         except GatewayError as e:
             last = e
-            if not e.retryable or attempt == 2:
+            if not e.retryable or attempt == 3:
                 raise
-            time.sleep(4 * (attempt + 1))
+            time.sleep(15 * (attempt + 1))
     else:
         raise last  # pragma: no cover
     item = (data.get("data") or [{}])[0]

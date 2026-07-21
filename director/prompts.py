@@ -140,13 +140,21 @@ def anchors_card(film: str, shots_brief: str) -> str:
 
 
 def compose_card(film: str, timeline_json: str, shots_json: str) -> str:
-    return f"""目标：写 HyperFrames composition（compose/index.html），把已烘焙 clip、旁白、字幕、角标组装成片。
-上下文：时间线：{timeline_json}
-镜头与产物（gen.file 是相对项目根的 clip 路径）：{shots_json}
-约束：一切挂载时间从 timeline 派生禁手写魔法秒数；自带 woff2 字体禁 local() 系统字体（渲染机字宽漂移）；
-<video> 必须 muted；转场词汇 ≤4；字幕 ≤16 字/行。
-完成条件：compose/index.html + 所需 assets 落盘；最终回复输出 submit_asset JSON
-（task_id="compose"，artifacts=["compose/index.html"]）。"""
+    return f"""目标：写 HyperFrames composition（compose/index.html），把已烘焙 clip、旁白、字幕组装成片。
+上下文：
+- 时间线（真实时钟）：{timeline_json}
+- 镜头与产物：{shots_json}
+- 素材已由制片预置到 compose/assets/media/（旁白 voiceover.mp3 + 各镜 clip），
+  woff2 字体在 compose/assets/fonts/——一律用相对路径引用；
+- **先读框架契约**：~/kuleshov/.claude/skills/produce/references/hyperframes.md（组成结构、
+  data-* 时序属性、确定性渲染规则）；
+- **参考样例**（已出厂真片的 composition，抄结构不抄内容）：
+  ~/kuleshov/projects/openai-78m-logs/compose/index.html（9:16 竖屏）。
+约束：一切挂载时间从 timeline 派生禁手写魔法秒数；@font-face 只用 assets/fonts 的 woff2，
+禁 local() 系统字体承担正文/标题（渲染机字宽漂移）；<video> 必须 muted；转场词汇 ≤4；
+字幕 ≤16 字/行、按句读切分挂 timeline 节区间。
+完成条件：compose/index.html 落盘且引用的每个资产文件真实存在（逐一自查）；
+最终回复输出 submit_asset JSON（task_id="compose"，artifacts=["compose/index.html"]）。"""
 
 
 def triage_card(film: str, failures: str) -> str:
