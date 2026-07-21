@@ -5,7 +5,7 @@ Producer 的 adapter 花名册：每行 = 一条验证过的通路。**知识本
 | 通路 | 状态 | env 键 | 硬规（违者出过事故） | 母仓知识包 |
 |---|---|---|---|---|
 | **Film IR API** | ✅ 61 测试 + 六片回归 | — | 一切写走 patch（守卫钩拦直写）；Rule Zero 查无条目即拒；合同门双点校验 | `film-ir/`（`producer/gates.py` 已接） |
-| **渲染机 HTTP**（默认渲染） | ✅ 2026-07-21 token 活体验证 | `FFMPEG_RENDER_HTTP_TOKEN` | 出口 IP=13.158.136.168；compose 自带 woff2 禁 local()；503 退避/422 看 logTail；切本地 docker=复现性降级走违约流程 | `references/server-render.md` + `tools/render-remote.sh`（`render_http.py` 已固化契约） |
+| **渲染机 HTTP**（默认渲染） | ✅ 2026-07-21 token 活体验证 | `FFMPEG_RENDER_HTTP_TOKEN` | 出口 IP 白名单（值见母仓运维配置）；compose 自带 woff2 禁 local()；503 退避/422 看 logTail；切本地 docker=复现性降级走违约流程 | `references/server-render.md` + `tools/render-remote.sh`（`render_http.py` 已固化契约） |
 | **APIhub 新闻素材** | ✅ 英阿片实测闭环 | `API_HUB_TOKEN` | 只做时事新闻位；broadcast-risk ≤3s；provenance/license 必登记；≠ new-api 网关 | `references/footage-sourcing.md`（`apihub.py` 已固化契约） |
 | Pexels / Pixabay | ✅ | `PEXELS_API_KEY` `PIXABAY_API_KEY` | **只做纯空镜**；空镜池五铁律（一素材一次/RESERVE/时代过滤/防暗尾/零缝隙） | `references/footage-sourcing.md` |
 | archive.org / Commons 公域 | ✅ | —（公域） | 叙事/证据位专用；license 层级登记 | `references/footage-sourcing.md` |

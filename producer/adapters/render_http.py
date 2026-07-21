@@ -4,10 +4,10 @@
 API 契约：docs/render-http-api.md。本 stub 固化不可失传的硬契约：
 
 端点与认证
-- POST http://34.212.107.38:7300/render/hyperframes
+- POST $RENDER_URL（具体端点在母仓 tools/render-remote.sh / 飞书环境变量表，公开仓不落 IP）
 - Authorization: Bearer $FFMPEG_RENDER_HTTP_TOKEN（.env；2026-07-21 活体验证：
   真 token 空负载→400、假 token→401——认证层探针写法，别用整片渲染试凭据）
-- 出口 IP 必须 13.158.136.168（VPN 东京节点，安全组只放行该源）——开工预检查
+- 出口 IP 必须 = $RENDER_EGRESS_IP（VPN 指定节点，安全组只放行该源）——开工预检查
 
 请求与响应
 - 负载 {"hyperframesVersion": "0.7.3|0.7.57|0.7.60 实测均可", "projectTar": {"url": <tar CDN url>},
@@ -23,7 +23,8 @@ API 契约：docs/render-http-api.md。本 stub 固化不可失传的硬契约�
   走合同违约流程（不许"同版本所以不算降级"的语义缩窄——Codex 空调片反面教材）
 """
 
-RENDER_URL = "http://34.212.107.38:7300/render/hyperframes"
-REQUIRED_EGRESS_IP = "13.158.136.168"
+# 具体端点/出口 IP 属运维信息，从母仓 .env / render-remote.sh 读取，公开仓不硬编码
+ENV_RENDER_URL = "RENDER_URL"
+ENV_EGRESS_IP = "RENDER_EGRESS_IP"
 ENV_TOKEN = "FFMPEG_RENDER_HTTP_TOKEN"
 MOTHER_SCRIPT = "~/kuleshov/tools/render-remote.sh"
