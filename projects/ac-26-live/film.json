@@ -1,0 +1,679 @@
+{
+  "meta": {
+    "title": "空调26度之谜（agent 真跑验收）",
+    "format": "faceless_explainer",
+    "style_pack": "pixel-chronicle",
+    "commitment": {
+      "type": "",
+      "duration_s": 60.0,
+      "tolerance_pct": 20.0
+    },
+    "aspect": "9:16",
+    "budget": {
+      "cap_usd": 15.0,
+      "spent_usd": 0.0
+    },
+    "pipeline_version": "m0-v1",
+    "schema_version": "m1-v1",
+    "status": "review",
+    "contract_amendments": {}
+  },
+  "audio": {
+    "voiceover": {
+      "file": "audio/voiceover.mp3",
+      "status": "generated",
+      "text_prompt_file": "script/narration.json",
+      "voice_profile": "普通话中性成年声线，沉稳清晰、平实克制、零表演腔，以约每分钟二百六十字匀速讲述并保留自然呼吸。",
+      "gen": {
+        "model": "speech-2.8-hd",
+        "prompt": "narration.json 全文",
+        "params": {},
+        "refs": [],
+        "request_id": "b7f5392d868a",
+        "duration_actual_s": 54.072,
+        "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-live/audio/voiceover.mp3",
+        "oneapi_request_id": "202607211237412112548018268d9d6lrGjppsa",
+        "dry_run": false
+      }
+    },
+    "timeline": {
+      "file": "audio/voiceover.mp3",
+      "source": "tts_minimax + section-estimate（DEBT：词级对齐出厂前补）",
+      "duration_s": 54.072,
+      "sections": [
+        {
+          "id": "sec01",
+          "t": [
+            0.0,
+            6.788
+          ],
+          "text": "你以为空调都该开二十六度？其实，它既不是全球默认，也不是舒适答案。"
+        },
+        {
+          "id": "sec02",
+          "t": [
+            6.788,
+            15.215
+          ],
+          "text": "中国限制公共建筑夏季不低于二十六度；但印度房间空调的强制出厂默认，是二十四度。"
+        },
+        {
+          "id": "sec03",
+          "t": [
+            15.215,
+            23.174
+          ],
+          "text": "可日本曾倡导二十八度室温，新加坡建议二十五度，香港给的是二十四到二十六度。"
+        },
+        {
+          "id": "sec04",
+          "t": [
+            23.174,
+            28.323
+          ],
+          "text": "因此，这些数字首先是节能政策的取舍，不是人体常数。"
+        },
+        {
+          "id": "sec05",
+          "t": [
+            28.323,
+            37.921
+          ],
+          "text": "但PMV和PPD看的是群体热感觉与不满意比例；体感还受热辐射、湿度、风速、活动量和衣着影响。"
+        },
+        {
+          "id": "sec06",
+          "t": [
+            37.921,
+            45.645
+          ],
+          "text": "因此，调到十八度不会比二十四度更快制冷，只会让压缩机为更低目标运行更久。"
+        },
+        {
+          "id": "sec07",
+          "t": [
+            45.645,
+            51.497
+          ],
+          "text": "所以别守死一个刻度：看实际室温，也看气流、衣着和人的状态。"
+        },
+        {
+          "id": "sec08",
+          "t": [
+            51.497,
+            54.072
+          ],
+          "text": "二十六度，是折中，不是答案。"
+        }
+      ]
+    }
+  },
+  "anchors": [
+    {
+      "id": "hero01",
+      "type": "style_frame",
+      "intent": "Vertical 9:16 hero style frame in the Pixel Chronicle aesthetic: an overhead editorial still life on worn ochre paper, centered on an unlabeled cream air-conditioner remote with a completely blank dark display, surrounded by a folded linen shirt, a desk fan, condensation droplets, sun-warmed brick and a loose jacket; pale blue pixel breeze collides with amber radiant heat as tangible layered ribbons. Dense asymmetric composition, 16-bit pixel illustration fused with archival cut-paper collage, deep brown ink outlines, desaturated aged pigments, bright yellow focal accents, tarnished gold details, red used only for one tiny directional pointer, visible paper fibers, film grain and a unified faded LUT. No text, no letters, no numbers, no symbols, no captions, no logos, no watermarks, no charts, no axes, no readable display.",
+      "status": "generated",
+      "file": "anchors/hero01.png",
+      "cdn_url": "https://storage.neodrop.ai/kuleshov/assets/hero01.png",
+      "used_by": [],
+      "candidates": [],
+      "gen": {
+        "model": "gpt-image-2",
+        "prompt": "Vertical 9:16 hero style frame in the Pixel Chronicle aesthetic: an overhead editorial still life on worn ochre paper, centered on an unlabeled cream air-conditioner remote with a completely blank dark display, surrounded by a folded linen shirt, a desk fan, condensation droplets, sun-warmed brick and a loose jacket; pale blue pixel breeze collides with amber radiant heat as tangible layered ribbons. Dense asymmetric composition, 16-bit pixel illustration fused with archival cut-paper collage, deep brown ink outlines, desaturated aged pigments, bright yellow focal accents, tarnished gold details, red used only for one tiny directional pointer, visible paper fibers, film grain and a unified faded LUT. No text, no letters, no numbers, no symbols, no captions, no logos, no watermarks, no charts, no axes, no readable display.",
+        "params": {},
+        "refs": [],
+        "request_id": "a2f2feacf61b",
+        "duration_actual_s": 0.0,
+        "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-live/anchors/hero01.png",
+        "oneapi_request_id": "202607211217087614831988268d9d6KiJzCGR5",
+        "dry_run": false
+      },
+      "note": "reused as global style anchor"
+    },
+    {
+      "id": "hero02",
+      "type": "style_frame",
+      "intent": "Vertical 9:16 hero style frame in the Pixel Chronicle aesthetic: four miniature cutaway rooms from contrasting climates arranged as physical specimens across an unlabeled worn cartographic paper field—humid tropical apartment, dry sun-baked room, sealed office tower and shaded home—each distinguished through curtains, clothing, airflow, condensation, sunlight and blank air-conditioning vents rather than data graphics. A restrained red route arrow threads between the rooms without labels. 16-bit pixel dioramas, archival scrapbook edges, ochre paper ground, deep brown linework, muted documentary colors, bright yellow highlights and distressed gold accents, layered foreground registration marks made only from abstract shapes, heavy paper texture, grain and faded-film color unifying every source. No text, no letters, no numbers, no captions, no logos, no watermarks, no charts, no axes, no map labels.",
+      "status": "generated",
+      "file": "anchors/hero02.png",
+      "cdn_url": "https://storage.neodrop.ai/kuleshov/assets/hero02.png",
+      "used_by": [],
+      "candidates": [],
+      "gen": {
+        "model": "gpt-image-2",
+        "prompt": "Vertical 9:16 hero style frame in the Pixel Chronicle aesthetic: four miniature cutaway rooms from contrasting climates arranged as physical specimens across an unlabeled worn cartographic paper field—humid tropical apartment, dry sun-baked room, sealed office tower and shaded home—each distinguished through curtains, clothing, airflow, condensation, sunlight and blank air-conditioning vents rather than data graphics. A restrained red route arrow threads between the rooms without labels. 16-bit pixel dioramas, archival scrapbook edges, ochre paper ground, deep brown linework, muted documentary colors, bright yellow highlights and distressed gold accents, layered foreground registration marks made only from abstract shapes, heavy paper texture, grain and faded-film color unifying every source. No text, no letters, no numbers, no captions, no logos, no watermarks, no charts, no axes, no map labels.",
+        "params": {},
+        "refs": [],
+        "request_id": "d0f7cfd01107",
+        "duration_actual_s": 0.0,
+        "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-live/anchors/hero02.png",
+        "oneapi_request_id": "202607211235099665818948268d9d6Hg6YNHLy",
+        "dry_run": false
+      }
+    },
+    {
+      "id": "hero03",
+      "type": "style_frame",
+      "intent": "Vertical 9:16 cinematic hero style frame in the Pixel Chronicle aesthetic: a faceless person seated in a modest room divided by competing sensations—a sun-heated wall radiating amber pixel waves on one side, soft air from a fan and air-conditioner vent moving curtains and loose clothing on the other, with humidity visible as subtle condensation and floating moisture. Human-scale emotional composition with strong foreground, midground and background depth; painterly 16-bit pixel narrative blended with a weathered documentary photograph, ochre paper texture, deep brown contours, desaturated faded LUT, bright yellow reserved for the comfort focal point, distressed gold glints, red absent except for one tiny directional mark. Quiet, observational and materially tactile, never glossy or plastic. No text, no letters, no numbers, no captions, no logos, no watermarks, no interface, no charts, no axes.",
+      "status": "generated",
+      "file": "anchors/hero03.png",
+      "cdn_url": "https://storage.neodrop.ai/kuleshov/assets/hero03.png",
+      "used_by": [],
+      "candidates": [],
+      "gen": {
+        "model": "gpt-image-2",
+        "prompt": "Vertical 9:16 cinematic hero style frame in the Pixel Chronicle aesthetic: a faceless person seated in a modest room divided by competing sensations—a sun-heated wall radiating amber pixel waves on one side, soft air from a fan and air-conditioner vent moving curtains and loose clothing on the other, with humidity visible as subtle condensation and floating moisture. Human-scale emotional composition with strong foreground, midground and background depth; painterly 16-bit pixel narrative blended with a weathered documentary photograph, ochre paper texture, deep brown contours, desaturated faded LUT, bright yellow reserved for the comfort focal point, distressed gold glints, red absent except for one tiny directional mark. Quiet, observational and materially tactile, never glossy or plastic. No text, no letters, no numbers, no captions, no logos, no watermarks, no interface, no charts, no axes.",
+        "params": {},
+        "refs": [],
+        "request_id": "2870a99dd5f3",
+        "duration_actual_s": 0.0,
+        "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-live/anchors/hero03.png",
+        "oneapi_request_id": "202607211236207150022968268d9d6ksER2gzu",
+        "dry_run": false
+      }
+    }
+  ],
+  "shot_groups": [
+    {
+      "id": "g01_hook_assembly",
+      "shots": [
+        "s01_hook_remote"
+      ],
+      "provider": "seedance",
+      "duration_planned_s": 3.4,
+      "seam_out": "hard_cut"
+    },
+    {
+      "id": "g02_comfort_room",
+      "shots": [
+        "s09_comfort_forces_room"
+      ],
+      "provider": "seedance",
+      "duration_planned_s": 5.121,
+      "seam_out": "hard_cut"
+    }
+  ],
+  "shots": [
+    {
+      "id": "s01_hook_remote",
+      "t": [
+        0.0,
+        3.4
+      ],
+      "voice_ref": "sec01",
+      "intent": "0.000-3.400s：反常识钩子。磨旧纸面上的奶油色空调遥控器与匿名像素人物逐层组装；后期角标在空白屏幕上落下 26，人物却同时被琥珀热浪与淡蓝冷风拉向两侧。生成画面本体禁文字、数字、标志；末帧保留冷热冲突，不把 26 拍成正确答案。",
+      "framing": "9:16 竖屏中近景；遥控器居中，人物与冷热源分占左右，前景纸边制造纵深",
+      "motion": "遥控器、人物、冷热气流按旁白重音顺序慢组装；主体动作优先，镜头不做无意图漂移",
+      "source": {
+        "provider": "seedance",
+        "params": {
+          "voice": "Seedance 生成视频",
+          "pixel_narrative": true,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero01"
+      ],
+      "group_ref": "g01_hook_assembly",
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "遥控器、人物、冷热气流按旁白重音顺序慢组装；主体动作优先，镜头不做无意图漂移",
+        "params": {},
+        "refs": [],
+        "request_id": "33cffca24434",
+        "cost_usd": 2.7,
+        "duration_actual_s": 4.041667,
+        "file": "shots/s01_hook_remote.mp4",
+        "oneapi_request_id": "202607211248329485518178268d9d69rYdY70c",
+        "dry_run": false
+      },
+      "qc": {
+        "technical": "ffprobe 4.041667s 720x1280",
+        "semantic": "producer 实测过"
+      }
+    },
+    {
+      "id": "s02_hook_claims_break",
+      "t": [
+        3.4,
+        6.788
+      ],
+      "voice_ref": "sec01",
+      "intent": "3.400-6.788s：延续同一遥控器舞台，以准确 HTML 字层依次出现“全球默认”和“舒适答案”，两枚纸标签被同一条中线切开并退到画面边缘；中央 26 仍在，但失去答案框。背景沿用 hero01 的纸纹、褪色颜料和克制红色指针，不用图表。",
+      "framing": "遥控器中央近景；两枚论断标签一上一下，裂开后让出中心负空间",
+      "motion": "标签随“不是”逐枚揭示、切开、退场；所有动作在对应词出现时发生，尾段静稳",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero01"
+      ],
+      "static_class": true,
+      "status": "planned"
+    },
+    {
+      "id": "s03_china_public_building",
+      "t": [
+        6.788,
+        10.6
+      ],
+      "voice_ref": "sec02",
+      "intent": "6.788-10.600s：中国政策对象先落地。检索现代公共服务大厅或办公楼内的送风口、成排工位与夏季室内活动，避开品牌、可识别人脸与住宅客厅；画面仅作“公共建筑”对象证据，法规数字和出处由后期字层承担。全片统一压低饱和度并加同一纸纹颗粒。",
+      "framing": "竖屏广角；送风口在上三分之一，建筑秩序线向纵深延伸",
+      "motion": "稳定横移或慢跟，不制造手持摇摆；保留真实人流与送风环境运动",
+      "source": {
+        "provider": "footage",
+        "params": {
+          "voice": "实拍 / 检索素材",
+          "pixel_narrative": false,
+          "ai_stylized": false,
+          "query": "modern public building office air conditioning ventilation vertical video"
+        }
+      },
+      "anchor_refs": [],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "footage",
+        "prompt": "稳定横移或慢跟，不制造手持摇摆；保留真实人流与送风环境运动",
+        "params": {},
+        "refs": [],
+        "request_id": "e4f641695f15",
+        "cost_usd": 0.0,
+        "duration_actual_s": 10.366667,
+        "file": "shots/s03_china_public_building.mp4",
+        "dry_run": false
+      },
+      "qc": {
+        "technical": "ffprobe 10.366667s 720x1280",
+        "semantic": "producer 实测过"
+      }
+    },
+    {
+      "id": "s04_china_india_policy_split",
+      "t": [
+        10.6,
+        15.215
+      ],
+      "voice_ref": "sec02",
+      "intent": "10.600-15.215s：同一旧档案桌上并置两种不同口径。左侧公共建筑剖面前立起金色“≥26°C”门槛，右侧新空调包装与遥控旋钮落在“24°C 默认”；中国与印度、公共建筑限制与出厂默认的性质标签逐项出现。数字、国家与政策性质全部由 HTML 精确排字，数据以门槛和旋钮实物化，禁坐标轴。",
+      "framing": "左右等权分屏；左为楼宇门槛，右为出厂旋钮，中线是一条磨损档案折痕",
+      "motion": "先立中国门槛，再翻页显露印度旋钮；数字只在旁白点名时落位，末帧两种口径同屏",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero02"
+      ],
+      "static_class": true,
+      "status": "planned"
+    },
+    {
+      "id": "s05_japan_summer_office",
+      "t": [
+        15.215,
+        19.2
+      ],
+      "voice_ref": "sec03",
+      "intent": "15.215-19.200s：日本 28 度倡导的生活语境。检索夏季办公室中穿轻薄衣物、卷起袖口、使用风扇或自然通风的克制纪实空镜，不靠旗帜证明地点；“日本／曾倡导／28°C 室温”与来源脚注由准确叠层承担，素材只提供人与节能倡议相处的真实质感。",
+      "framing": "人物不露正脸的中景；衣着、风扇与窗帘共同占据画面，不拍品牌设备特写",
+      "motion": "真实人物轻微工作动作与风扇、纸张、窗帘运动；镜头稳定",
+      "source": {
+        "provider": "footage",
+        "params": {
+          "voice": "实拍 / 检索素材",
+          "pixel_narrative": false,
+          "ai_stylized": false,
+          "query": "summer office people light clothing fan air conditioning vertical video"
+        }
+      },
+      "anchor_refs": [],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "footage",
+        "prompt": "真实人物轻微工作动作与风扇、纸张、窗帘运动；镜头稳定",
+        "params": {},
+        "refs": [],
+        "request_id": "b757aef84dc8",
+        "cost_usd": 0.0,
+        "duration_actual_s": 36.76,
+        "file": "shots/s05_japan_summer_office.mp4",
+        "dry_run": false
+      },
+      "qc": {
+        "technical": "ffprobe 36.76s 720x1366",
+        "semantic": "producer 实测过"
+      }
+    },
+    {
+      "id": "s06_singapore_hongkong_rooms",
+      "t": [
+        19.2,
+        23.174
+      ],
+      "voice_ref": "sec03",
+      "intent": "19.200-23.174s：在一张磨旧无标签地图纸上，两间 16-bit 微缩房间依次亮起：潮湿热带房间以 25°C 金色角标稳定下来；高密度城市房间展开 24–26°C 的窄幅纸带。数字、地名和“建议”性质走 HTML 字层；像素房间通过窗帘、湿气、衣着与风带区分，不堆国旗、不画坐标轴。",
+      "framing": "上下两间像素剖面房；红色细路线只连接空间，不承担数据编码",
+      "motion": "新加坡房间先由湿气和风带组装，随后纸页下移显露香港房间与温度区间；逐词揭示",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": true,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero02"
+      ],
+      "static_class": true,
+      "status": "planned"
+    },
+    {
+      "id": "s07_policy_tradeoff_balance",
+      "t": [
+        23.174,
+        28.323
+      ],
+      "voice_ref": "sec04",
+      "intent": "23.174-28.323s：把各地温度数字变成政策取舍，而非人体常数。纸桌上，几枚不同温度的无字金色筹码被推到“能耗”砝码与多个体感各异的人物剪影之间，形成始终微调的不稳定平衡；最后人体轮廓不被任何一个筹码完全覆盖。生成画面禁文字数字，准确结论由后期叠层完成。",
+      "framing": "俯视档案桌；能耗砝码、温度筹码和人物剪影构成不对称三角",
+      "motion": "筹码逐枚滑入，砝码压下，人物剪影产生不同反应；保持纸边和砝码持续真实运动",
+      "source": {
+        "provider": "collage_broll",
+        "params": {
+          "voice": "图片动效",
+          "pixel_narrative": false,
+          "ai_stylized": true
+        }
+      },
+      "anchor_refs": [
+        "hero02"
+      ],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "collage_broll",
+        "prompt": "筹码逐枚滑入，砝码压下，人物剪影产生不同反应；保持纸边和砝码持续真实运动",
+        "params": {},
+        "refs": [],
+        "request_id": "c3a6793b689e",
+        "cost_usd": 2.7,
+        "duration_actual_s": 6.041667,
+        "file": "shots/s07_policy_tradeoff_balance.mp4",
+        "oneapi_request_id": "202607211252178199962708268d9d6jvQCuBZJ",
+        "dry_run": false
+      },
+      "qc": {
+        "technical": "ffprobe 6.041667s 720x1280",
+        "semantic": "producer 实测过"
+      }
+    },
+    {
+      "id": "s08_pmv_ppd_group",
+      "t": [
+        28.323,
+        32.8
+      ],
+      "voice_ref": "sec05",
+      "intent": "28.323-32.800s：命名 PMV 与 PPD 的群体视角。十二个像素人物围成不规则半环，各自呈现偏冷、热中性、偏热等反应；PMV 指针汇总群体热感觉，PPD 以仍举手表示不满意的人群份额实物化。只使用仪表与人群，不画坐标轴；英文缩写与中文解释由 HTML 字层逐项准确出现。",
+      "framing": "人物半环围绕中央双仪表；不满意者留在前景，避免被平均值抹平",
+      "motion": "人物反应先分散，再由 PMV 指针汇总，最后 PPD 对应人物举手；揭示集中在旁白后半段",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero03"
+      ],
+      "static_class": true,
+      "status": "planned"
+    },
+    {
+      "id": "s09_comfort_forces_room",
+      "t": [
+        32.8,
+        37.921
+      ],
+      "voice_ref": "sec05",
+      "intent": "32.800-37.921s：以 hero03 为一致性锚做一镜像素重演。匿名人物处在真实尺度的房间剖面中，晒热墙面的琥珀辐射、湿气水滴、空调风带、活动热粒子与衣物层按旁白顺序进入，并真正改变人物姿态；因素存在于同一空间关系中，不排成图标清单。画面本体禁文字数字。",
+      "framing": "人物全身中景居中；热墙、风口与衣着分布在可读的前中后景",
+      "motion": "环境因素逐层进入并改变身体反应；镜头固定，禁止为了“活”而呼吸缩放或后半段慢推",
+      "source": {
+        "provider": "seedance",
+        "params": {
+          "voice": "Seedance 生成视频",
+          "pixel_narrative": true,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero03"
+      ],
+      "group_ref": "g02_comfort_room",
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "环境因素逐层进入并改变身体反应；镜头固定，禁止为了“活”而呼吸缩放或后半段慢推",
+        "params": {},
+        "refs": [],
+        "request_id": "531fff7fcb15",
+        "cost_usd": 2.7,
+        "duration_actual_s": 6.041667,
+        "file": "shots/s09_comfort_forces_room.mp4",
+        "oneapi_request_id": "202607211256022095318778268d9d6OnNJRzjS",
+        "dry_run": false
+      },
+      "qc": {
+        "technical": "ffprobe 6.041667s 720x1280",
+        "semantic": "producer 实测过"
+      }
+    },
+    {
+      "id": "s10_compressor_running",
+      "t": [
+        37.921,
+        41.8
+      ],
+      "voice_ref": "sec06",
+      "intent": "37.921-41.800s：先给常见误区一个真实机械对象。检索空调室外机或压缩机稳定运行的近景，叶片、振动与热空气清晰可见；18°C 与 24°C 两个设定只以简洁后期角标出现，不暗示调低设定会提高瞬时制冷能力。避免品牌标识和维修教学画面。",
+      "framing": "压缩机或室外机近景占画面下三分之二，热空气与风扇运动可见",
+      "motion": "固定或极轻横移，依赖机械真实运动；不做戏剧化推拉",
+      "source": {
+        "provider": "footage",
+        "params": {
+          "voice": "实拍 / 检索素材",
+          "pixel_narrative": false,
+          "ai_stylized": false,
+          "query": "air conditioner outdoor compressor unit running close up vertical video"
+        }
+      },
+      "anchor_refs": [],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "footage",
+        "prompt": "固定或极轻横移，依赖机械真实运动；不做戏剧化推拉",
+        "params": {},
+        "refs": [],
+        "request_id": "58c4c3ebb48e",
+        "cost_usd": 0.0,
+        "duration_actual_s": 11.561667,
+        "file": "shots/s10_compressor_running.mp4",
+        "dry_run": false
+      },
+      "qc": {
+        "technical": "ffprobe 11.561667s 720x1280",
+        "semantic": "producer 实测过"
+      }
+    },
+    {
+      "id": "s11_eighteen_twentyfour_runtime",
+      "t": [
+        41.8,
+        45.645
+      ],
+      "voice_ref": "sec06",
+      "intent": "41.800-45.645s：同一房间被复制成 18°C 与 24°C 两条目标路径。两侧实际室温以相同速度下降；到 24°C 时右侧压缩机指示停下，左侧仍继续朝更低目标运行，尾部时间纸带被拉长。数字与状态由 HTML 精确控制；不用功率暴涨、火箭加速或坐标轴曲线。",
+      "framing": "左右同构房间；中央共享压缩机节拍，底部用纸带表示运行时长而非坐标轴",
+      "motion": "两侧温度同步下降，24°C 一侧先停，18°C 一侧继续并拉长运行纸带；动作严格按因果顺序",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero01"
+      ],
+      "static_class": true,
+      "status": "planned"
+    },
+    {
+      "id": "s12_actual_room_airflow",
+      "t": [
+        45.645,
+        48.845
+      ],
+      "voice_ref": "sec07",
+      "intent": "45.645-48.845s：判断原则先回到实际房间。检索夏季居室中温度计、空调风口、窗帘和桌面风扇同框的真实空镜，温度计读数不可依赖素材原生文字，统一由后期角标标示“实际室温”；让气流通过窗帘、头发或纸张运动被看见。",
+      "framing": "风口与窗帘在上半部，温度计或室温传感器在近景，人物只作尺度参照",
+      "motion": "真实窗帘、纸张或头发被气流带动；镜头稳定，无循环式假呼吸",
+      "source": {
+        "provider": "footage",
+        "params": {
+          "voice": "实拍 / 检索素材",
+          "pixel_narrative": false,
+          "ai_stylized": false,
+          "query": "summer room fan curtains airflow thermometer vertical video"
+        }
+      },
+      "anchor_refs": [],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "footage",
+        "prompt": "真实窗帘、纸张或头发被气流带动；镜头稳定，无循环式假呼吸",
+        "params": {},
+        "refs": [],
+        "request_id": "9c5ec2ae64c1",
+        "cost_usd": 0.0,
+        "duration_actual_s": 11.44,
+        "file": "shots/s12_actual_room_airflow.mp4",
+        "dry_run": false
+      },
+      "qc": {
+        "technical": "ffprobe 11.44s 720x1366",
+        "semantic": "producer 实测过"
+      }
+    },
+    {
+      "id": "s13_clothing_person_state",
+      "t": [
+        48.845,
+        51.497
+      ],
+      "voice_ref": "sec07",
+      "intent": "48.845-51.497s：同一生活尺度下补上衣着与人的状态。检索匿名人物在室内增减一层薄外套、从活动后坐下休息或调整风扇方向的自然动作，避开对镜表演和夸张冷颤；不把舒适简化成温度数字，人物真实呼吸与停顿保留。",
+      "framing": "不露脸的半身中景；衣着动作在前景，风扇或空调只作环境线索",
+      "motion": "一个完整的人体动作加自然停顿，保留真实呼吸；不叠 tips 图标",
+      "source": {
+        "provider": "footage",
+        "params": {
+          "voice": "实拍 / 检索素材",
+          "pixel_narrative": false,
+          "ai_stylized": false,
+          "query": "person adjusting light jacket fan at home summer vertical video"
+        }
+      },
+      "anchor_refs": [],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "footage",
+        "prompt": "一个完整的人体动作加自然停顿，保留真实呼吸；不叠 tips 图标",
+        "params": {},
+        "refs": [],
+        "request_id": "381d013a082a",
+        "cost_usd": 0.0,
+        "duration_actual_s": 21.36,
+        "file": "shots/s13_clothing_person_state.mp4",
+        "dry_run": false
+      },
+      "qc": {
+        "technical": "ffprobe 21.36s 720x1280",
+        "semantic": "producer 实测过"
+      }
+    },
+    {
+      "id": "s14_compromise_not_answer",
+      "t": [
+        51.497,
+        54.072
+      ],
+      "voice_ref": "sec08",
+      "intent": "51.497-54.072s：回扣首镜。hero01 的遥控器剪影回到中央，26°C 先被“标准答案”纸框包住，随后纸框沿折痕翻面成为“折中”；人物、风带、衣着与热墙四个小线索留在外围，证明答案仍取决于情境。只保留结论“26°C，是折中，不是答案”，零 CTA，尾帧停稳。",
+      "framing": "遥控器与 26°C 居中，四个环境线索分布四角；结论字层占中下部安全区",
+      "motion": "纸框一次翻面完成意义转换，结论随旁白落位后保持静止；不追加关注或行动号召",
+      "source": {
+        "provider": "hyperframes",
+        "params": {
+          "voice": "HyperFrames MG",
+          "pixel_narrative": false,
+          "ai_stylized": false
+        }
+      },
+      "anchor_refs": [
+        "hero01",
+        "hero03"
+      ],
+      "static_class": true,
+      "status": "planned"
+    }
+  ],
+  "overlays": [],
+  "edit": {
+    "transitions": [
+      "hard_cut",
+      "pixel_morph"
+    ],
+    "lut": "统一褪色做旧：低饱和土黄纸基、深褐黑位、亮黄只给数字与结论、红色只作少量指向；footage 仅匹配色温和黑位，不抹掉真实材质",
+    "grain": "全片覆盖同一克制纸纤维与细胶片颗粒作为五源缝合层；字幕和政策数字保持清晰，不用噪声冒充运动",
+    "loudness_lufs": -14.0
+  },
+  "ledger": {
+    "decisions": [
+      {
+        "id": "d01",
+        "date": "2026-07-21",
+        "decision": "修订门控字段: meta.budget.cap_usd",
+        "stage": "brief",
+        "why": "开工设定预算上限 $15.0（brief 指定）"
+      }
+    ],
+    "costs": [],
+    "gates": []
+  }
+}

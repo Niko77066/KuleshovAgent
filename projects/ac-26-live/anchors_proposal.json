@@ -1,0 +1,12 @@
+{
+  "type": "patch_ir",
+  "film": "ac-26-live",
+  "ops": [
+    {
+      "op": "set",
+      "path": "anchors[hero01].note",
+      "value": "reused as global style anchor"
+    }
+  ],
+  "reason": "Existing hero01–03 already cover the remote, cross-climate room system, and human thermal-comfort scene required by every referenced shot; no additional anchor is necessary."
+}

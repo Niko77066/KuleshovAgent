@@ -28,6 +28,7 @@ RENDER_REMOTE_SH = Path.home() / "kuleshov" / "tools" / "render-remote.sh"
 def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
                   quality: str = "high") -> GenResult:
     assert_no_local_fonts(compose_dir)
+    Path(out_mp4).parent.mkdir(parents=True, exist_ok=True)   # curl -o 不建目录（rc=23 实教训）
     r = subprocess.run(["bash", str(RENDER_REMOTE_SH), str(compose_dir), str(out_mp4),
                         version, quality], capture_output=True, text=True,
                        cwd=Path.home() / "kuleshov")

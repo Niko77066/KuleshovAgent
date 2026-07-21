@@ -497,6 +497,7 @@ class Orchestrator:
             if lint.returncode != 0:
                 raise NeedsUser("compose lint 有 error（禁渲染）——见 evidence/lint.txt")
             res = render_http.render_remote(self.project / "compose", out)
+            _loudnorm_inplace(out)   # 出厂响度归一 -14 LUFS / TP≤-1（混音契约，视频流 copy）
         self.ledger.event("render", detail=res.detail, probe=res.probe)
         self._advance("review")
 
@@ -607,6 +608,18 @@ class Orchestrator:
     def _caps(self) -> dict:
         f = self.project / "capabilities.json"
         return json.loads(f.read_text()) if f.is_file() else {"capabilities": {}}
+
+
+def _loudnorm_inplace(video: Path) -> None:
+    """成片响度归一（tts-audio.md 混音契约：-14 LUFS / 真峰 ≤ -1dBTP）。视频流 copy。"""
+    tmp = video.with_suffix(".loudnorm.mp4")
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-y", "-i", str(video),
+                        "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1:LRA=11",
+                        "-c:a", "aac", "-b:a", "192k", str(tmp)],
+                       capture_output=True, text=True)
+    if r.returncode != 0 or not tmp.is_file():
+        raise GatewayError(f"loudnorm 归一失败: {r.stderr[-200:]}")
+    tmp.replace(video)
 
 
 def _thread_from_log(log: Path) -> str | None:

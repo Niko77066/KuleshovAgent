@@ -1,0 +1,177 @@
+{
+  "schema": "render-metrics@1",
+  "generated_at": "2026-07-21T13:35:38+00:00",
+  "video": {
+    "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-live/out/final.mp4",
+    "sha256": "18003771e2147060c5d8239929dd2b73d267de9b5b4a99a39e287ea2a29b15ca",
+    "duration_s": 54.2,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "bit_rate": 1994900
+  },
+  "loudness_i_lufs": -13.7,
+  "settings": {
+    "sample_fps": 4.0,
+    "width": 160,
+    "static_threshold": 0.0015,
+    "min_hold_s": 0.8,
+    "blur": "boxblur=2:1"
+  },
+  "static": {
+    "segments": [
+      {
+        "t0": 5.25,
+        "t1": 6.75,
+        "dur": 1.5
+      },
+      {
+        "t0": 11.75,
+        "t1": 12.75,
+        "dur": 1.0
+      },
+      {
+        "t0": 13.25,
+        "t1": 15.25,
+        "dur": 2.0
+      },
+      {
+        "t0": 22.0,
+        "t1": 23.25,
+        "dur": 1.25
+      },
+      {
+        "t0": 30.25,
+        "t1": 31.5,
+        "dur": 1.25
+      },
+      {
+        "t0": 44.0,
+        "t1": 45.75,
+        "dur": 1.75
+      },
+      {
+        "t0": 52.75,
+        "t1": 54.0,
+        "dur": 1.25
+      }
+    ],
+    "hold_total_s": 10.0,
+    "hold_ratio": 0.185,
+    "per_shot": [
+      {
+        "id": "s01_hook_remote",
+        "duration_s": 3.4,
+        "static_hold_s": 0.0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s02_hook_claims_break",
+        "duration_s": 3.39,
+        "static_hold_s": 1.5,
+        "static_hold_ratio": 0.443,
+        "measured_static": false
+      },
+      {
+        "id": "s03_china_public_building",
+        "duration_s": 3.81,
+        "static_hold_s": 0.0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s04_china_india_policy_split",
+        "duration_s": 4.62,
+        "static_hold_s": 2.96,
+        "static_hold_ratio": 0.642,
+        "measured_static": false
+      },
+      {
+        "id": "s05_japan_summer_office",
+        "duration_s": 3.98,
+        "static_hold_s": 0.04,
+        "static_hold_ratio": 0.009,
+        "measured_static": false
+      },
+      {
+        "id": "s06_singapore_hongkong_rooms",
+        "duration_s": 3.97,
+        "static_hold_s": 1.17,
+        "static_hold_ratio": 0.295,
+        "measured_static": false
+      },
+      {
+        "id": "s07_policy_tradeoff_balance",
+        "duration_s": 5.15,
+        "static_hold_s": 0.08,
+        "static_hold_ratio": 0.015,
+        "measured_static": false
+      },
+      {
+        "id": "s08_pmv_ppd_group",
+        "duration_s": 4.48,
+        "static_hold_s": 1.25,
+        "static_hold_ratio": 0.279,
+        "measured_static": false
+      },
+      {
+        "id": "s09_comfort_forces_room",
+        "duration_s": 5.12,
+        "static_hold_s": 0.0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s10_compressor_running",
+        "duration_s": 3.88,
+        "static_hold_s": 0.0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s11_eighteen_twentyfour_runtime",
+        "duration_s": 3.85,
+        "static_hold_s": 1.65,
+        "static_hold_ratio": 0.428,
+        "measured_static": false
+      },
+      {
+        "id": "s12_actual_room_airflow",
+        "duration_s": 3.2,
+        "static_hold_s": 0.1,
+        "static_hold_ratio": 0.033,
+        "measured_static": false
+      },
+      {
+        "id": "s13_clothing_person_state",
+        "duration_s": 2.65,
+        "static_hold_s": 0.0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s14_compromise_not_answer",
+        "duration_s": 2.58,
+        "static_hold_s": 1.25,
+        "static_hold_ratio": 0.485,
+        "measured_static": false
+      }
+    ],
+    "mislabeled": []
+  },
+  "compose": {
+    "video_elements": 8,
+    "clip_elements": 55
+  },
+  "providers_declared_share": {
+    "seedance": 0.158,
+    "hyperframes": 0.423,
+    "footage": 0.324,
+    "collage_broll": 0.095
+  },
+  "ir": {
+    "audio_duration_s": 54.072,
+    "duration_delta_s": 0.13
+  }
+}
