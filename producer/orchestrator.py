@@ -44,6 +44,36 @@ class Brief:
     budget_cap_usd: float = 30.0
 
 
+def list_style_packs() -> dict[str, str]:
+    """styles/ 下有 playbook.md 的包 → 摘要（头 40 行，给路由用）。"""
+    packs = {}
+    styles = REPO_ROOT / "styles"
+    if styles.is_dir():
+        for d in sorted(styles.iterdir()):
+            pb = d / "playbook.md"
+            if d.is_dir() and not d.name.startswith("_") and pb.is_file():
+                head = "\n".join(pb.read_text(errors="replace").splitlines()[:40])
+                packs[d.name] = head
+    return packs
+
+
+def route_style_pack(topic: str, audience: str, format_: str) -> dict:
+    """路由层：Director 按选题/受众推荐风格包。只推荐——确认权在用户（品味宪法）。"""
+    packs = list_style_packs()
+    if not packs:
+        raise NeedsUser("styles/ 下无可用风格包（软链断了？）")
+    digest = "\n\n".join(f"## {name}\n{head[:1200]}" for name, head in packs.items())
+    r = codex_runner.run_turn(
+        prompts.route_card(topic, audience, format_, digest),
+        cwd=REPO_ROOT, output_schema=None, with_role_card=False,
+        turn_timeout_s=300)
+    rec = r.final_json()
+    if rec.get("recommended") not in packs and rec.get("recommended") != "none":
+        raise NeedsUser(f"路由推荐了不存在的包 {rec.get('recommended')!r}——人工选择")
+    rec["available"] = sorted(packs)
+    return rec
+
+
 class Orchestrator:
     def __init__(self, brief: Brief, *, dry_run: bool):
         self.brief = brief

@@ -76,6 +76,19 @@ SCHEMA_STORYBOARD = {
 
 # ---------------------------------------------------------------- 任务卡
 
+def route_card(topic: str, audience: str, format_: str, packs_digest: str) -> str:
+    return f"""目标：为一个新片选题推荐风格包（你只推荐，最终选择权在用户）。
+选题：{topic}
+受众：{audience}
+片型：{format_}
+可用风格包（名称 + playbook 摘要）：
+{packs_digest}
+约束：从"这个选题的气质、受众的语境、片型的节奏"三个轴给判断；如果没有一个包合适，
+如实说 none 并给一句理由（宁缺毋滥——错配风格包的返工成本远高于新建一个包）。
+完成条件：最终回复只输出 JSON：
+{{"recommended": "<包名或 none>", "reason": "<两三句给用户看的推荐理由>",
+ "runner_up": "<次选包名或 none>", "runner_up_reason": "<一句话>"}}"""
+
 def research_card(film: str, dry_run: bool) -> str:
     debt = ("\n【dry-run 口径】当前沙箱无网络：允许用你的既有知识写事实，每条出处标 "
             "`[DEBT-unverified]` 前缀 + 你记忆中的来源；正式生产会重跑联网校验。"

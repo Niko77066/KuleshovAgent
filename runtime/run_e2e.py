@@ -27,6 +27,8 @@ def main() -> int:
     p1 = sub.add_parser("produce")
     p1.add_argument("brief", type=Path)
     p1.add_argument("--dry-run", action="store_true")
+    p1.add_argument("--accept-style", action="store_true",
+                    help="非交互环境接受路由推荐的风格包（预授权，留痕）")
     p2 = sub.add_parser("record-score")
     p2.add_argument("project", type=Path)
     p2.add_argument("--score", type=float, required=True)
@@ -42,6 +44,26 @@ def main() -> int:
         return 0
 
     cfg = json.loads(args.brief.read_text())
+    # 风格包路由层：brief 未指定 style_pack 时 Director 推荐、用户确认（确认权不可代理）
+    if not cfg.get("style_pack"):
+        from producer.orchestrator import route_style_pack
+        rec = route_style_pack(cfg["topic"], cfg["audience"], cfg["format"])
+        print(f"\n风格包路由推荐：{rec['recommended']}\n理由：{rec['reason']}")
+        if rec.get("runner_up") and rec["runner_up"] != "none":
+            print(f"次选：{rec['runner_up']}（{rec.get('runner_up_reason', '')}）")
+        print(f"可用包：{rec['available']}")
+        if rec["recommended"] == "none":
+            print("⏸ 路由认为没有合适的包——请人工指定或先建新包"); return 2
+        if sys.stdin.isatty():
+            ans = input(f"确认使用 {rec['recommended']}？[Y=确认 / 输入其他包名]: ").strip()
+            cfg["style_pack"] = ans if ans and ans.upper() != "Y" else rec["recommended"]
+        elif args.accept_style:
+            cfg["style_pack"] = rec["recommended"]
+            print("（--accept-style：非交互接受推荐，决策留痕为用户预授权）")
+        else:
+            print("⏸ 非交互环境需 --accept-style 或在 brief 里写死 style_pack"); return 2
+        args.brief.write_text(json.dumps(cfg, ensure_ascii=False, indent=2))
+        print(f"已选定 {cfg['style_pack']}（回写 brief 留痕）\n")
     brief = Brief(**cfg)
     orch = Orchestrator(brief, dry_run=args.dry_run)
     try:
