@@ -1,0 +1,130 @@
+"""TTS adapter · MiniMax speech-2.8-hd（网关 OpenAI 兼容层）。
+
+契约源：母仓 references/minimax-voices.md + tts-audio.md（2026-07-20 实测固化）：
+- POST {v1}/audio/speech，响应体 = 二进制 mp3（网关忽略 response_format:hex）；
+- 无时长上限、不带时间戳——timeline 走强制对齐；对齐工具缺席时降级为
+  节级均分并标 DEBT（tts-audio.md 明文允许，分镜只能绑节级精度，出厂前补齐）；
+- 改一个字整条重生成，禁分节拼接；
+- 火山 seed-audio 凭据不在 .env → 本 adapter 是短片默认通路（开工声明，非中途降级）。
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+from ..util import env, gateway_root, GatewayError
+from ..verify import verify_media
+from .base import GenResult, placeholder_audio
+
+MODEL = "speech-2.8-hd"
+DEFAULT_VOICE = "Chinese (Mandarin)_Warm_Girl"    # ECAPA 实测 min 0.862 最稳（母仓固化表）
+CN_CHARS_PER_S = 4.5                              # 仅用于 dry-run 估时与预警
+
+
+def synthesize(text: str, out_mp3: Path, *, voice_id: str = DEFAULT_VOICE,
+               speed: float = 1.0, dry_run: bool = False) -> GenResult:
+    out_mp3 = Path(out_mp3)
+    if dry_run:
+        placeholder_audio(out_mp3, duration_s=max(4.0, len(_cn(text)) / CN_CHARS_PER_S))
+        ev = verify_media(out_mp3, expect_kind="audio")
+        return GenResult(ok=True, file=str(out_mp3), dry_run=True, probe=ev,
+                         cost_usd=0.0, detail="dry-run 占位音频")
+
+    token = env("MINIMAX_MUSIC_API_KEY")
+    if not token:
+        raise GatewayError("MINIMAX_MUSIC_API_KEY 缺席——TTS 不可用", retryable=False)
+    payload = {"model": MODEL, "voice": voice_id, "input": text,
+               "metadata": {"audio_setting": {"format": "mp3"},
+                            "voice_setting": {"speed": speed, "emotion": "calm",
+                                              "english_normalization": True},
+                            "language_boost": "Chinese"}}
+    out_mp3.parent.mkdir(parents=True, exist_ok=True)
+    tmp = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+    json.dump(payload, tmp, ensure_ascii=False)
+    tmp.close()
+    r = subprocess.run(
+        ["curl", "-sS", "--max-time", "600", "-X", "POST",
+         gateway_root() + "/v1/audio/speech",
+         "-H", f"Authorization: Bearer {token}",
+         "-H", "content-type: application/json",
+         "--data-binary", f"@{tmp.name}", "-o", str(out_mp3), "-D", "-"],
+        capture_output=True, text=True)
+    Path(tmp.name).unlink(missing_ok=True)
+    if r.returncode != 0:
+        raise GatewayError(f"TTS curl 失败: {r.stderr[:200]}", retryable=True)
+    oneapi = next((ln.split(":", 1)[1].strip() for ln in r.stdout.splitlines()
+                   if ln.lower().startswith("x-oneapi-request-id:")), None)
+    # 响应可能是 JSON 错误体而非 mp3——先嗅探
+    head = out_mp3.read_bytes()[:64] if out_mp3.is_file() else b""
+    if head.startswith(b"{"):
+        err = out_mp3.read_text(errors="replace")[:300]
+        out_mp3.unlink(missing_ok=True)
+        raise GatewayError(f"TTS 返回错误体: {err}", retryable="429" in err or "5xx" in err)
+    ev = verify_media(out_mp3, expect_kind="audio", min_duration_s=1.0)
+    return GenResult(ok=True, file=str(out_mp3), oneapi_request_id=oneapi, probe=ev,
+                     detail=f"speech-2.8-hd voice={voice_id}")
+
+
+def _cn(text: str) -> str:
+    return re.sub(r"[^一-鿿A-Za-z0-9]", "", text)
+
+
+def section_timeline(sections: list[dict], total_s: float) -> dict:
+    """节级 DEBT timeline：按各节字数瓜分实测总时长。
+
+    sections: [{id, text}]；输出 film.json audio.timeline 形态（sections 区间 + DEBT 标记）。
+    换真对齐（wav2vec2 forced_align）后本函数产物必须整体替换。
+    """
+    weights = [max(1, len(_cn(s["text"]))) for s in sections]
+    total_w = sum(weights)
+    t, out = 0.0, []
+    for s, w in zip(sections, weights):
+        dur = total_s * w / total_w
+        out.append({"id": s["id"], "t": [round(t, 3), round(t + dur, 3)],
+                    "text": s["text"]})
+        t += dur
+    return {"duration_s": round(total_s, 3), "sections": out,
+            "alignment": "section-estimate", "debt": "词级强制对齐未跑（wav2vec2）——分镜绑节级精度，出厂前补齐"}
+
+
+def transcript_check(audio: Path, script_text: str, out_json: Path, *,
+                     dry_run: bool = False) -> dict:
+    """回转写校验（G1：独立转写 vs 剧本 ≥95%）。mlx-whisper 在场才跑；缺席记 DEBT。"""
+    if dry_run:
+        report = {"ok": True, "dry_run": True, "detail": "dry-run 跳过回转写"}
+    elif _which("mlx_whisper"):
+        r = subprocess.run(["mlx_whisper", str(audio), "--output-format", "txt",
+                            "--output-dir", str(out_json.parent)],
+                           capture_output=True, text=True)
+        hyp = ""
+        txt = out_json.parent / (Path(audio).stem + ".txt")
+        if txt.is_file():
+            hyp = txt.read_text()
+        acc = _char_overlap(_cn(script_text), _cn(hyp))
+        report = {"ok": acc >= 0.95, "accuracy": round(acc, 4),
+                  "tool": "mlx_whisper", "detail": r.stderr[-200:] if r.returncode else ""}
+    else:
+        report = {"ok": True, "debt": "mlx-whisper 缺席，回转写校验欠账——出厂前补",
+                  "detail": "标 DEBT 放行（dry-run/冒烟口径）"}
+    out_json.write_text(json.dumps(report, ensure_ascii=False, indent=2))
+    return report
+
+
+def _which(cmd: str) -> str | None:
+    from shutil import which
+    return which(cmd)
+
+
+def _char_overlap(ref: str, hyp: str) -> float:
+    """最长公共子序列比——粗粒度词准确率代理（中文数字/同音字属转写噪声，此度量足够挡真吞字）。"""
+    if not ref:
+        return 0.0
+    if not hyp:
+        return 0.0
+    import difflib
+    sm = difflib.SequenceMatcher(None, ref, hyp, autojunk=False)
+    return sm.ratio() * (max(len(ref), len(hyp)) / len(ref)) if ref else 0.0

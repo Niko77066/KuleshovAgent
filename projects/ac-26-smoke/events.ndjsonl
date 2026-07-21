@@ -1,0 +1,55 @@
+{"at": "2026-07-21T11:15:17+00:00", "kind": "decision", "what": "项目初始化", "by": "producer", "reason": "brief 落盘；dry_run=True", "approval_policy": {"mode": "delegated", "delegate": "ep", "ask_on": ["taste_constitution", "contract_out_of_bounds"]}}
+{"at": "2026-07-21T11:15:17+00:00", "kind": "gate", "gate": "capability.preflight", "status": "pass", "tool": "producer/capabilities.py", "evidence_files": ["capabilities.json"], "detail": ""}
+{"at": "2026-07-21T11:15:17+00:00", "kind": "stage_advanced", "to": "research"}
+{"at": "2026-07-21T11:16:41+00:00", "kind": "director_turn", "thread": "019f8463-25ea-7130-bad5-89ef89726d57", "wallclock_s": 83.2, "usage": {"input_tokens": 94851, "cached_input_tokens": 64000, "output_tokens": 3689, "reasoning_output_tokens": 1514}}
+{"at": "2026-07-21T11:16:41+00:00", "kind": "gate", "gate": "research.facts", "status": "pass", "tool": "producer/orchestrator", "evidence_files": ["research.md"], "detail": "9 条编号事实"}
+{"at": "2026-07-21T11:16:41+00:00", "kind": "stage_advanced", "to": "blueprint"}
+{"at": "2026-07-21T11:23:02+00:00", "kind": "director_turn", "thread": "019f8465-1ae0-70f3-a612-cead5e36afaf", "wallclock_s": 336.4, "usage": {"input_tokens": 668010, "cached_input_tokens": 600576, "output_tokens": 10920, "reasoning_output_tokens": 3393}}
+{"at": "2026-07-21T11:23:02+00:00", "kind": "gate", "gate": "narration.selfcheck", "status": "pass", "tool": "producer/orchestrator", "evidence_files": ["script/narration.json", "script.md"], "detail": "7 节 / 220 字 / 220 字每分钟"}
+{"at": "2026-07-21T11:23:02+00:00", "kind": "stage_advanced", "to": "script"}
+{"at": "2026-07-21T11:24:42+00:00", "kind": "director_turn", "thread": "019f8465-1ae0-70f3-a612-cead5e36afaf", "wallclock_s": 99.4, "usage": {"input_tokens": 915882, "cached_input_tokens": 829952, "output_tokens": 15464, "reasoning_output_tokens": 5104}}
+{"at": "2026-07-21T11:24:42+00:00", "kind": "verdict", "proposal_type": "patch_ir", "status": "executed", "violations": [], "applied": 4}
+{"at": "2026-07-21T11:25:45+00:00", "kind": "cost", "provider": "gpt_image", "usd": 0.0, "request_id": "ee61cf65b7b4", "oneapi_request_id": null, "target": "hero01"}
+{"at": "2026-07-21T11:25:46+00:00", "kind": "cost", "provider": "gpt_image", "usd": 0.0, "request_id": "d437ec1c3d22", "oneapi_request_id": null, "target": "hero02"}
+{"at": "2026-07-21T11:25:46+00:00", "kind": "cost", "provider": "gpt_image", "usd": 0.0, "request_id": "ce6bad172aed", "oneapi_request_id": null, "target": "hero03"}
+{"at": "2026-07-21T11:25:46+00:00", "kind": "gate", "gate": "judge.hero_frames", "status": "pass", "tool": "adapters/judge.py", "evidence_files": ["evidence/judge-report-hero_frames.json"], "detail": "verdict=pass 校准期不否决"}
+{"at": "2026-07-21T11:25:47+00:00", "kind": "stage_advanced", "to": "audio"}
+{"at": "2026-07-21T11:26:19+00:00", "kind": "cost", "provider": "tts_minimax", "usd": 0.0, "request_id": "67b774484768", "oneapi_request_id": null}
+{"at": "2026-07-21T11:26:19+00:00", "kind": "gate", "gate": "audio.transcript_check", "status": "pass", "tool": "mlx_whisper", "evidence_files": ["evidence/transcript-check.json"], "detail": "dry-run 跳过回转写"}
+{"at": "2026-07-21T11:27:04+00:00", "kind": "cost", "provider": "tts_minimax", "usd": 0.0, "request_id": "eb436a675415", "oneapi_request_id": null}
+{"at": "2026-07-21T11:27:04+00:00", "kind": "gate", "gate": "audio.transcript_check", "status": "pass", "tool": "mlx_whisper", "evidence_files": ["evidence/transcript-check.json"], "detail": "dry-run 跳过回转写"}
+{"at": "2026-07-21T11:28:05+00:00", "kind": "cost", "provider": "tts_minimax", "usd": 0.0, "request_id": "18d6b7d14342", "oneapi_request_id": null}
+{"at": "2026-07-21T11:28:05+00:00", "kind": "gate", "gate": "audio.transcript_check", "status": "pass", "tool": "mlx_whisper", "evidence_files": ["evidence/transcript-check.json"], "detail": "dry-run 跳过回转写"}
+{"at": "2026-07-21T11:28:06+00:00", "kind": "stage_advanced", "to": "storyboard"}
+{"at": "2026-07-21T11:35:50+00:00", "kind": "director_turn", "thread": "019f846e-e033-77a1-ae71-26e21c30e4a1", "wallclock_s": 464.0, "usage": {"input_tokens": 1258565, "cached_input_tokens": 1050368, "output_tokens": 19756, "reasoning_output_tokens": 5689}}
+{"at": "2026-07-21T11:35:50+00:00", "kind": "verdict", "proposal_type": "storyboard_proposal", "status": "executed", "violations": []}
+{"at": "2026-07-21T11:35:51+00:00", "kind": "gate", "gate": "capability.preflight", "status": "pass", "tool": "producer/capabilities.py", "evidence_files": ["capabilities.json"], "detail": "路由集 ⊆ 可用集 ['hyperframes', 'collage_broll', 'seedance', 'footage']"}
+{"at": "2026-07-21T11:35:51+00:00", "kind": "stage_advanced", "to": "anchors"}
+{"at": "2026-07-21T11:36:49+00:00", "kind": "director_turn", "thread": "019f846e-e033-77a1-ae71-26e21c30e4a1", "wallclock_s": 58.2, "usage": {"input_tokens": 1759692, "cached_input_tokens": 1538816, "output_tokens": 21553, "reasoning_output_tokens": 6282}}
+{"at": "2026-07-21T11:36:50+00:00", "kind": "verdict", "proposal_type": "patch_ir", "status": "executed", "violations": [], "applied": 1}
+{"at": "2026-07-21T11:36:50+00:00", "kind": "decision", "what": "锚点验收", "by": "ep(delegated)", "reason": "端到端授权模式：approval_policy 见 ledger 首条"}
+{"at": "2026-07-21T11:36:50+00:00", "kind": "gate", "gate": "anchors.selected", "status": "pass", "tool": "producer/orchestrator", "evidence_files": ["anchors/hero01.png", "anchors/hero02.png", "anchors/hero03.png"], "detail": "3 锚点全部 generated"}
+{"at": "2026-07-21T11:36:50+00:00", "kind": "stage_advanced", "to": "motion"}
+{"at": "2026-07-21T11:36:51+00:00", "kind": "cost", "provider": "seedance", "usd": 0.0, "request_id": "5442f4588636", "oneapi_request_id": null, "target": "s01_hook_dial"}
+{"at": "2026-07-21T11:36:51+00:00", "kind": "cost", "provider": "seedance", "usd": 0.0, "request_id": "5f3420c91a4f", "oneapi_request_id": null, "target": "s02_tradeoff_body"}
+{"at": "2026-07-21T11:36:53+00:00", "kind": "cost", "provider": "seedance", "usd": 0.0, "request_id": "e06ae7bafa44", "oneapi_request_id": null, "target": "s06_comfort_forces"}
+{"at": "2026-07-21T11:36:54+00:00", "kind": "cost", "provider": "seedance", "usd": 0.0, "request_id": "a0887f8e115e", "oneapi_request_id": null, "target": "s10_start_not_answer"}
+{"at": "2026-07-21T11:36:55+00:00", "kind": "stage_advanced", "to": "compose"}
+{"at": "2026-07-21T11:37:40+00:00", "kind": "gate", "gate": "compose.lint", "status": "pass", "tool": "dry-run-stub", "evidence_files": ["out/final.mp4"], "detail": "dry-run stub 渲染，未走 HyperFrames（harness 贯通口径）"}
+{"at": "2026-07-21T11:37:40+00:00", "kind": "render", "detail": "dry-run stub 渲染（非 HyperFrames，仅供 harness 贯通）", "probe": {"file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-smoke/out/final.mp4", "bytes": 613304, "sha256": "1f80db7b93fdc2c292b26e778d7ddbaaf14f5a606992fbbeb53aab241f1afc65", "duration_s": 48.875, "width": 1080, "height": 1920, "vcodec": "h264", "fps": 24.0, "acodec": "aac", "sample_rate": "96000"}}
+{"at": "2026-07-21T11:37:40+00:00", "kind": "stage_advanced", "to": "review"}
+{"at": "2026-07-21T11:37:41+00:00", "kind": "gate", "gate": "render.metrics", "status": "pass", "tool": "measure-render.py", "evidence_files": ["evidence/render-metrics.json"], "detail": ""}
+{"at": "2026-07-21T11:37:41+00:00", "kind": "flag_raised", "flag": "contract_violation", "violations": [{"gate": "style.contract.render", "severity": "error", "path": "evidence.static.hold_ratio", "message": "实测静态持有 100% > 上限 35%（幻灯片化，实测口径）", "evidence": "hold_total_s=49.0"}, {"gate": "style.contract.render", "severity": "error", "path": "shots[].static_class", "message": "6 镜自报 static_class=false 但实测判静——以实测为准", "evidence": "s01_hook_dial s02_tradeoff_body s03_public_building s06_comfort_forces s07_window_wall s10_start_not_answer"}]}
+{"at": "2026-07-21T11:39:36+00:00", "kind": "gate", "gate": "render.metrics", "status": "pass", "tool": "measure-render.py", "evidence_files": ["evidence/render-metrics.json"], "detail": "找不到成片: /Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-smoke/out/final.mp4\n"}
+{"at": "2026-07-21T11:39:36+00:00", "kind": "flag_raised", "flag": "contract_violation", "violations": [{"gate": "style.contract.render", "severity": "error", "path": "evidence.static.hold_ratio", "message": "实测静态持有 100% > 上限 35%（幻灯片化，实测口径）", "evidence": "hold_total_s=49.0"}, {"gate": "style.contract.render", "severity": "error", "path": "shots[].static_class", "message": "6 镜自报 static_class=false 但实测判静——以实测为准", "evidence": "s01_hook_dial s02_tradeoff_body s03_public_building s06_comfort_forces s07_window_wall s10_start_not_answer"}]}
+{"at": "2026-07-21T11:41:54+00:00", "kind": "gate", "gate": "render.metrics", "status": "pass", "tool": "measure-render.py", "evidence_files": ["evidence/render-metrics.json"], "detail": "找不到成片: /Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-smoke/out/final.mp4\n"}
+{"at": "2026-07-21T11:41:55+00:00", "kind": "flag_raised", "flag": "contract_violation", "violations": [{"gate": "style.contract.render", "severity": "error", "path": "evidence.static.hold_ratio", "message": "实测静态持有 100% > 上限 35%（幻灯片化，实测口径）", "evidence": "hold_total_s=49.0"}, {"gate": "style.contract.render", "severity": "error", "path": "shots[].static_class", "message": "6 镜自报 static_class=false 但实测判静——以实测为准", "evidence": "s01_hook_dial s02_tradeoff_body s03_public_building s06_comfort_forces s07_window_wall s10_start_not_answer"}]}
+{"at": "2026-07-21T11:42:40+00:00", "kind": "gate", "gate": "render.metrics", "status": "pass", "tool": "measure-render.py", "evidence_files": ["evidence/render-metrics.json"], "detail": ""}
+{"at": "2026-07-21T11:42:40+00:00", "kind": "flag_cleared", "flag": "contract_violation", "reason": "review 复检 style.contract.render 全绿（证据 validate-review.json）"}
+{"at": "2026-07-21T11:42:42+00:00", "kind": "gate", "gate": "loudness", "status": "pass", "tool": "ffmpeg loudnorm", "evidence_files": ["evidence/loudnorm.json"], "detail": "I=-14.03 TP=-7.25"}
+{"at": "2026-07-21T11:42:43+00:00", "kind": "gate", "gate": "blackframe", "status": "pass", "tool": "ffmpeg blackdetect", "evidence_files": ["evidence/blackdetect.txt"], "detail": "0 段黑屏"}
+{"at": "2026-07-21T11:42:43+00:00", "kind": "gate", "gate": "judge.final", "status": "pass", "tool": "adapters/judge.py", "evidence_files": ["evidence/judge-report-final.json"], "detail": "verdict=pass overall=None"}
+{"at": "2026-07-21T11:42:43+00:00", "kind": "awaiting_human_score", "note": "deliver 的唯一门 = 人工评分入库（/video-score 后 record-score）"}
+{"at": "2026-07-21T11:43:35+00:00", "kind": "human_score", "score": 3.0, "note": "dry-run harness 贯通片，占位素材不参与品味评估——分数仅作 deliver 门测试"}
+{"at": "2026-07-21T11:43:35+00:00", "kind": "gate", "gate": "human_score.recorded", "status": "pass", "tool": "user", "evidence_files": ["events.ndjsonl"], "detail": "score=3.0"}
+{"at": "2026-07-21T11:43:35+00:00", "kind": "stage_advanced", "to": "deliver"}

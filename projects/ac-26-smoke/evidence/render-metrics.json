@@ -1,0 +1,120 @@
+{
+  "schema": "render-metrics@1",
+  "generated_at": "2026-07-21T11:42:40+00:00",
+  "video": {
+    "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-smoke/out/final.mp4",
+    "sha256": "f9a8336fa44b533e8569a8c39898e21b7ddf80fc09ed1e711bb7a6a81c690fac",
+    "duration_s": 48.875,
+    "width": 1080,
+    "height": 1920,
+    "fps": 24.0,
+    "bit_rate": 1398637
+  },
+  "loudness_i_lufs": -14.0,
+  "settings": {
+    "sample_fps": 4.0,
+    "width": 160,
+    "static_threshold": 0.0015,
+    "min_hold_s": 0.8,
+    "blur": "boxblur=2:1"
+  },
+  "static": {
+    "segments": [],
+    "hold_total_s": 0,
+    "hold_ratio": 0.0,
+    "per_shot": [
+      {
+        "id": "s01_hook_dial",
+        "duration_s": 4.0,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s02_tradeoff_body",
+        "duration_s": 3.56,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s03_public_building",
+        "duration_s": 3.6,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s04_policy_floor",
+        "duration_s": 3.73,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s05_country_counterexample",
+        "duration_s": 7.11,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s06_comfort_forces",
+        "duration_s": 6.44,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s07_window_wall",
+        "duration_s": 3.0,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s08_airflow_relief",
+        "duration_s": 3.0,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s09_average_five",
+        "duration_s": 6.67,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s10_start_not_answer",
+        "duration_s": 3.8,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      },
+      {
+        "id": "s11_control_mix",
+        "duration_s": 3.98,
+        "static_hold_s": 0,
+        "static_hold_ratio": 0.0,
+        "measured_static": false
+      }
+    ],
+    "mislabeled": []
+  },
+  "compose": {
+    "video_elements": null,
+    "clip_elements": null
+  },
+  "providers_declared_share": {
+    "seedance": 0.214,
+    "collage_broll": 0.15,
+    "footage": 0.135,
+    "hyperframes": 0.501
+  },
+  "ir": {
+    "audio_duration_s": 48.889,
+    "duration_delta_s": -0.01
+  }
+}

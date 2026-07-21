@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "title": "AI 隐私热点速览（agent 冒烟）",
+    "format": "faceless_news_recap",
+    "style_pack": "case-file",
+    "commitment": {
+      "type": "",
+      "duration_s": 60.0,
+      "tolerance_pct": 20.0
+    },
+    "aspect": "9:16",
+    "budget": {
+      "cap_usd": 15.0,
+      "spent_usd": 0.0
+    },
+    "pipeline_version": "m0-v1",
+    "schema_version": "m1-v1",
+    "status": "research",
+    "contract_amendments": {}
+  },
+  "audio": {},
+  "anchors": [],
+  "shot_groups": [],
+  "shots": [],
+  "overlays": [],
+  "edit": {
+    "transitions": [],
+    "loudness_lufs": -14.0
+  },
+  "ledger": {
+    "decisions": [
+      {
+        "id": "d01",
+        "date": "2026-07-21",
+        "decision": "修订门控字段: meta.budget.cap_usd",
+        "stage": "brief",
+        "why": "开工设定预算上限 $15.0（brief 指定）"
+      }
+    ],
+    "costs": [],
+    "gates": []
+  }
+}

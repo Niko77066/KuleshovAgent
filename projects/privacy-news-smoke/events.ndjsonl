@@ -1,0 +1,3 @@
+{"at": "2026-07-21T11:43:39+00:00", "kind": "decision", "what": "项目初始化", "by": "producer", "reason": "brief 落盘；dry_run=True", "approval_policy": {"mode": "delegated", "delegate": "ep", "ask_on": ["taste_constitution", "contract_out_of_bounds"]}}
+{"at": "2026-07-21T11:43:39+00:00", "kind": "gate", "gate": "capability.preflight", "status": "pass", "tool": "producer/capabilities.py", "evidence_files": ["capabilities.json"], "detail": ""}
+{"at": "2026-07-21T11:43:39+00:00", "kind": "stage_advanced", "to": "research"}

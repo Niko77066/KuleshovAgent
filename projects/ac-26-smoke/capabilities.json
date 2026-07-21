@@ -1,0 +1,84 @@
+{
+  "probed_at": "2026-07-21T11:15:17+00:00",
+  "capabilities": {
+    "director_llm": {
+      "status": "ok",
+      "model": "gpt-5.6-sol",
+      "env_key": "NEW_API_KEY",
+      "detail": "网关模型列表含 gpt-5.6-sol"
+    },
+    "judge_gemini": {
+      "status": "ok",
+      "model": "gemini-3.5-flash",
+      "env_key": "NEW_API_KEY",
+      "detail": "网关模型列表含 gemini-3.5-flash"
+    },
+    "judge_kimi": {
+      "status": "degraded",
+      "model": "kimi-k3",
+      "env_key": "KIMI_API_KEY",
+      "detail": "网关多图长推理超时（母仓三坑记）——评委默认走 gemini fallback"
+    },
+    "seedance": {
+      "status": "ok",
+      "model": "doubao-seedance-2-0-260128",
+      "env_key": "MINIMAX_MUSIC_API_KEY",
+      "detail": "网关模型列表含 doubao-seedance-2-0-260128"
+    },
+    "gpt_image": {
+      "status": "ok",
+      "model": "gpt-image-2",
+      "env_key": "NEW_API_KEY",
+      "detail": "网关模型列表含 gpt-image-2"
+    },
+    "tts_minimax": {
+      "status": "ok",
+      "model": "speech-2.8-hd",
+      "env_key": "MINIMAX_MUSIC_API_KEY",
+      "detail": "网关模型列表含 speech-2.8-hd"
+    },
+    "bgm_minimax": {
+      "status": "ok",
+      "model": "minimax/music-2.6",
+      "env_key": "MINIMAX_MUSIC_API_KEY",
+      "detail": "网关模型列表含 minimax/music-2.6"
+    },
+    "tts_seed_audio": {
+      "status": "missing",
+      "env_key": null,
+      "detail": "火山凭据不在 .env（母仓飞书 env 表）——短片 TTS 改走 tts_minimax，开工即声明非中途降级"
+    },
+    "footage_pexels": {
+      "status": "ok",
+      "env_key": "PEXELS_API_KEY",
+      "detail": "凭据在场"
+    },
+    "footage_pixabay": {
+      "status": "ok",
+      "env_key": "PIXABAY_API_KEY",
+      "detail": "凭据在场"
+    },
+    "footage_apihub": {
+      "status": "ok",
+      "env_key": "API_HUB_TOKEN",
+      "detail": "凭据在场"
+    },
+    "render_http": {
+      "status": "ok",
+      "env_key": "FFMPEG_RENDER_HTTP_TOKEN",
+      "detail": "端点与 token 在场（真渲染前另跑认证探针+出口 IP 自查）"
+    },
+    "hyperframes_local": {
+      "status": "missing",
+      "detail": "npx hyperframes 不可用（lint/本地兜底渲染不可用）"
+    },
+    "film_ir_cli": {
+      "status": "ok",
+      "detail": "/Users/admin/kuleshov/film-ir/.venv/bin/kuleshov-ir"
+    },
+    "style_contract_loadable": {
+      "status": "ok",
+      "detail": "styles/ 向上可达"
+    }
+  }
+}

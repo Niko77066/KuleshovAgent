@@ -1,0 +1,12 @@
+{
+  "type": "patch_ir",
+  "film": "ac-26-smoke",
+  "ops": [
+    {
+      "op": "set",
+      "path": "anchors[hero01].note",
+      "value": "reused as global style anchor"
+    }
+  ],
+  "reason": "hero01-03 already cover the room, comparative policy interiors, and thermal-comfort force system referenced by every designed shot; adding unreferenced anchors would create orphan assets."
+}
