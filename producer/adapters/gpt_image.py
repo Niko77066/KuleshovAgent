@@ -12,7 +12,7 @@ import base64
 import time
 from pathlib import Path
 
-from ..util import curl_json, curl_download, env, gateway_root, GatewayError
+from ..util import curl_json, curl_download, env, gateway_root, key_pool, GatewayError
 from ..verify import verify_media
 from .base import GenResult, placeholder_image
 
@@ -29,22 +29,23 @@ def generate(prompt: str, out_png: Path, *, size: str = "1024x1536",
         return GenResult(ok=True, file=str(out_png), dry_run=True, probe=ev,
                          cost_usd=0.0, detail="dry-run 占位静帧")
 
-    token = env("NEW_API_KEY", "MINIMAX_MUSIC_API_KEY")
-    if not token:
+    pool = key_pool("NEW_API_KEY", "MINIMAX_MUSIC_API_KEY")
+    if not pool:
         raise GatewayError("gpt-image-2 凭据缺席", retryable=False)
     payload = {"model": MODEL, "prompt": prompt, "quality": quality,
                "output_format": "png", "size": size, "n": 1}
     last = None
-    for attempt in range(4):        # 网关 524 是负载性偶发（实测同参数复调 62s 过）
+    for attempt in range(6):        # 网关 524 负载性偶发且会连片——退避 + 轮换 key 池熬过坏窗口
         try:
             data, meta = curl_json(gateway_root() + "/v1/images/generations",
-                                   token=token, payload=payload, timeout=300)
+                                   token=pool[attempt % len(pool)],
+                                   payload=payload, timeout=300)
             break
         except GatewayError as e:
             last = e
-            if not e.retryable or attempt == 3:
+            if not e.retryable or attempt == 5:
                 raise
-            time.sleep(15 * (attempt + 1))
+            time.sleep(min(30 * (attempt + 1), 90))
     else:
         raise last  # pragma: no cover
     item = (data.get("data") or [{}])[0]

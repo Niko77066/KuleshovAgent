@@ -15,7 +15,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from ..util import curl_json, curl_download, env, gateway_root, GatewayError
+from ..util import curl_json, curl_download, env, gateway_root, key_pool, GatewayError
 from ..verify import verify_media
 from .base import GenResult, placeholder_video
 
@@ -40,8 +40,8 @@ def generate(prompt: str, out_mp4: Path, *, duration_s: int,
         return GenResult(ok=True, file=str(out_mp4), dry_run=True, probe=ev,
                          cost_usd=0.0, detail="dry-run 占位 clip")
 
-    token = env("ARK_VIDEO_API_KEY", "MINIMAX_MUSIC_API_KEY")
-    if not token:
+    pool = key_pool("ARK_VIDEO_API_KEY", "MINIMAX_MUSIC_API_KEY")
+    if not pool:
         raise GatewayError("seedance 凭据缺席", retryable=False)
     metadata: dict = {"resolution": resolution, "generate_audio": generate_audio,
                       "duration": duration_s}
@@ -51,7 +51,17 @@ def generate(prompt: str, out_mp4: Path, *, duration_s: int,
         metadata["content"] = content
     payload = {"model": MODEL, "prompt": prompt, "metadata": metadata}
     root = gateway_root()
-    data, meta = curl_json(root + "/v1/videos", token=token, payload=payload, timeout=120)
+    # submit 轮换 key 池；task 可能按 key 归属——poll 沿用 submit 成功的那把 key
+    data = meta = token = None
+    for attempt, token in enumerate(pool * 2):
+        try:
+            data, meta = curl_json(root + "/v1/videos", token=token,
+                                   payload=payload, timeout=120)
+            break
+        except GatewayError as e:
+            if not e.retryable or attempt == len(pool) * 2 - 1:
+                raise
+            time.sleep(20 * (attempt + 1))
     task_id = data.get("id") or data.get("task_id")
     if not task_id:
         raise GatewayError(f"submit 无任务 id: {str(data)[:200]}", side_effects=True)

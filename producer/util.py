@@ -46,6 +46,21 @@ def env(key: str, *fallbacks: str, default: str | None = None) -> str | None:
     return default
 
 
+def key_pool(*names: str) -> list[str]:
+    """按命名约定收集同分组 key 池：NAME、NAME_2、NAME_3…（中转站不稳，坏窗口轮换用）。
+
+    返回去重有序列表；一个都没有返回空列表，调用方自己决定报缺。
+    """
+    e = load_env()
+    pool: list[str] = []
+    for name in names:
+        for k in (name, *(f"{name}_{i}" for i in range(2, 10))):
+            v = e.get(k)
+            if v and v not in pool:
+                pool.append(v)
+    return pool
+
+
 def gateway_root() -> str:
     """网关根（无 /v1）。"""
     base = env("NEW_API_BASE_URL", "MINIMAX_MUSIC_BASE_URL", default="https://new-api.neodrop.ai/v1")

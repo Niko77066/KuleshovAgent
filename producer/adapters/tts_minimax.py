@@ -34,8 +34,9 @@ def synthesize(text: str, out_mp3: Path, *, voice_id: str = DEFAULT_VOICE,
         return GenResult(ok=True, file=str(out_mp3), dry_run=True, probe=ev,
                          cost_usd=0.0, detail="dry-run 占位音频")
 
-    token = env("MINIMAX_MUSIC_API_KEY")
-    if not token:
+    from ..util import key_pool
+    pool = key_pool("MINIMAX_MUSIC_API_KEY")
+    if not pool:
         raise GatewayError("MINIMAX_MUSIC_API_KEY 缺席——TTS 不可用", retryable=False)
     payload = {"model": MODEL, "voice": voice_id, "input": text,
                "metadata": {"audio_setting": {"format": "mp3"},
@@ -46,24 +47,33 @@ def synthesize(text: str, out_mp3: Path, *, voice_id: str = DEFAULT_VOICE,
     tmp = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
     json.dump(payload, tmp, ensure_ascii=False)
     tmp.close()
-    r = subprocess.run(
-        ["curl", "-sS", "--max-time", "600", "-X", "POST",
-         gateway_root() + "/v1/audio/speech",
-         "-H", f"Authorization: Bearer {token}",
-         "-H", "content-type: application/json",
-         "--data-binary", f"@{tmp.name}", "-o", str(out_mp3), "-D", "-"],
-        capture_output=True, text=True)
+    import time as _time
+    oneapi, last_err = None, None
+    for attempt, token in enumerate(pool * 2):     # 中转站坏窗口：退避 + key 轮换
+        r = subprocess.run(
+            ["curl", "-sS", "--max-time", "600", "-X", "POST",
+             gateway_root() + "/v1/audio/speech",
+             "-H", f"Authorization: Bearer {token}",
+             "-H", "content-type: application/json",
+             "--data-binary", f"@{tmp.name}", "-o", str(out_mp3), "-D", "-"],
+            capture_output=True, text=True)
+        if r.returncode != 0:
+            last_err = f"TTS curl 失败: {r.stderr[:200]}"
+        else:
+            head = out_mp3.read_bytes()[:64] if out_mp3.is_file() else b""
+            if not head.startswith(b"{") and head:
+                oneapi = next((ln.split(":", 1)[1].strip()
+                               for ln in r.stdout.splitlines()
+                               if ln.lower().startswith("x-oneapi-request-id:")), None)
+                break
+            last_err = (out_mp3.read_text(errors="replace")[:300]
+                        if out_mp3.is_file() else "空响应")
+            out_mp3.unlink(missing_ok=True)
+        if attempt == len(pool) * 2 - 1:
+            Path(tmp.name).unlink(missing_ok=True)
+            raise GatewayError(f"TTS 重试耗尽: {last_err}", retryable=False)
+        _time.sleep(20 * (attempt + 1))
     Path(tmp.name).unlink(missing_ok=True)
-    if r.returncode != 0:
-        raise GatewayError(f"TTS curl 失败: {r.stderr[:200]}", retryable=True)
-    oneapi = next((ln.split(":", 1)[1].strip() for ln in r.stdout.splitlines()
-                   if ln.lower().startswith("x-oneapi-request-id:")), None)
-    # 响应可能是 JSON 错误体而非 mp3——先嗅探
-    head = out_mp3.read_bytes()[:64] if out_mp3.is_file() else b""
-    if head.startswith(b"{"):
-        err = out_mp3.read_text(errors="replace")[:300]
-        out_mp3.unlink(missing_ok=True)
-        raise GatewayError(f"TTS 返回错误体: {err}", retryable="429" in err or "5xx" in err)
     ev = verify_media(out_mp3, expect_kind="audio", min_duration_s=1.0)
     return GenResult(ok=True, file=str(out_mp3), oneapi_request_id=oneapi, probe=ev,
                      detail=f"speech-2.8-hd voice={voice_id}")

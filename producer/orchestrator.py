@@ -217,6 +217,9 @@ class Orchestrator:
         frames = []
         for a in heroes[:3]:
             out = self.project / "anchors" / f"{a['id']}.png"
+            if a.get("file") and (self.project / a["file"]).is_file():
+                frames.append(self.project / a["file"])   # 断点续跑：已有产物不重摇
+                continue
             res = gpt_image.generate(a.get("intent") or a["id"], out,
                                      size=_size_for(self.brief.aspect),
                                      quality="medium", dry_run=self.dry_run)

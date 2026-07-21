@@ -49,14 +49,24 @@ def _b64_image(p: Path) -> str:
 
 
 def _ask(parts: list[dict], out_report: Path) -> dict:
-    token = env("GEMINI_API_KEY", "MINIMAX_MUSIC_API_KEY", "NEW_API_KEY")
-    if not token:
+    from ..util import key_pool
+    import time as _time
+    pool = key_pool("GEMINI_API_KEY", "MINIMAX_MUSIC_API_KEY", "NEW_API_KEY")
+    if not pool:
         raise GatewayError("评委凭据缺席", retryable=False)
     payload = {"model": MODEL, "max_tokens": 4000,
                "messages": [{"role": "system", "content": RUBRIC},
                             {"role": "user", "content": parts}]}
-    data, meta = curl_json(gateway_root() + "/v1/chat/completions",
-                           token=token, payload=payload, timeout=600)
+    data = meta = None
+    for attempt, token in enumerate(pool * 2):     # 视频负载大，坏窗口退避 + key 轮换
+        try:
+            data, meta = curl_json(gateway_root() + "/v1/chat/completions",
+                                   token=token, payload=payload, timeout=600)
+            break
+        except GatewayError as e:
+            if not e.retryable or attempt == len(pool) * 2 - 1:
+                raise
+            _time.sleep(30 * (attempt + 1))
     content = data["choices"][0]["message"]["content"]
     m = re.search(r"\{.*\}", content, re.S)
     if not m:
