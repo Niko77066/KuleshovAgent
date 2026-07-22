@@ -66,7 +66,7 @@ SCHEMA_STORYBOARD = {
             "properties": {"id": {"type": "string"},
                            "shots": {"type": "array", "items": {"type": "string"}},
                            "duration_planned_s": {"type": "number"},
-                           "seam_out": {"type": "string", "enum": ["continuous", "hard_cut", "transition"]}}}},
+                           "seam_out": {"type": "string", "enum": ["tail_relay", "hard_cut", "transition", "none"]}}}},
         "overlays": {"type": "array", "items": {"type": "object",
                                                  "additionalProperties": True}},
         "edit": {"type": "object", "additionalProperties": True},
@@ -143,7 +143,7 @@ seedance 镜头按**镜头价值**在 traits 里声明 seedance_tier：决定成
 （顺序=anchor_refs 顺序）、外观描述禁与锚点冲突、禁文字数字 logo 入画。
 intent/motion 是给人读的中文意图，engine_prompt 是给引擎的英文指令——两者都要有，职责不同；
 voice 字段填合同声部名；voice_ref 填所属节 id；seedance 镜头必须归组（≤15s、≤5 镜/组，组时长和=音频总长口径）
-并在 shot_groups 里声明接缝（continuous/hard_cut/transition）；static_class 如实标注（成片实测会反查，
+并在 shot_groups 里声明接缝 seam_out（词表：tail_relay=尾帧接力续动作 / hard_cut / transition / none）；static_class 如实标注（成片实测会反查，
 谎标是五片实验翻车根因）；连续静态镜 ≤2（防幻灯片化）；transitions 词汇 ≤4 种写进 edit；
 每 8–10s 一次视觉变化。
 完成条件：最终回复输出 storyboard_proposal JSON（含 shots、需要时 shot_groups、edit）。{fb}"""
