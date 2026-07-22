@@ -146,16 +146,55 @@ class Orchestrator:
             v += proposals.check_patch_paths(stage, raw.get("ops", []))
         return v
 
-    def _apply_patch_proposal(self, raw: dict, *, stage: str) -> dict:
-        violations = self._adjudicate(raw, expect_type="patch_ir", stage=stage)
-        if violations:
-            verdict = proposals.verdict("patch_ir", "rejected", violations=violations)
-            self.ledger.event("verdict", **verdict)
-            raise NeedsUser(f"patch_ir 提案被拒：{json.dumps(violations, ensure_ascii=False)[:500]}")
-        result = gates.guarded_patch(self.project, raw["ops"])
-        verdict = proposals.verdict("patch_ir", "executed")
-        self.ledger.event("verdict", **verdict, applied=result.get("applied"))
-        return result
+    def _director_proposal(self, prompt: str, *, expect_type: str, stage: str,
+                           resume: bool = True, network: bool = False,
+                           max_rounds: int = 3) -> dict:
+        """有修订回路的提案征集：被拒 → verdict 回喂 → 限 max_rounds 轮重交。
+
+        兑现 verdict.allowed_actions 里的 revise_and_resubmit（夜跑教训：拒了不给改的
+        机会 = 每个小疏漏都变停点）。film 字段唯一无歧义，缺失时 Producer 代填并留痕。
+        """
+        cur_prompt, cur_resume = prompt, resume
+        for round_ in range(max_rounds):
+            r = self._director(cur_prompt, schema=None, resume=cur_resume, network=network)
+            raw = r.final_json()
+            if isinstance(raw, dict) and not raw.get("film"):
+                raw["film"] = self.brief.film
+                self.ledger.event("proposal_normalized", field="film", round=round_)
+            violations = self._adjudicate(raw, expect_type=expect_type, stage=stage)
+            if not violations:
+                return raw
+            verdict = proposals.verdict(expect_type, "rejected", violations=violations)
+            self.ledger.event("verdict", **verdict, round=round_)
+            cur_resume = True
+            cur_prompt = ("上一份提案被 Producer 裁决拒绝。violations（validator 原样输出，"
+                          "不读辩护文，修订后重交）：\n" + prompts.dumps(violations) +
+                          f"\n重交要求：完整的 {expect_type} JSON（含全部必填字段，"
+                          f'film="{self.brief.film}"），最终回复只输出 JSON。')
+        raise NeedsUser(f"{expect_type} 提案 {max_rounds} 轮仍未过裁决——停点问人")
+
+    def _apply_patch_proposal(self, prompt: str, *, stage: str,
+                              revision: str | None = None) -> dict:
+        """征集 patch_ir 提案并落盘。kuleshov-ir 的 schema 拒绝同样回喂修订（夜跑教训：
+        词表/枚举不匹配在 patch 层才炸，也该给 Director 改的机会而不是直接崩）。"""
+        feedback = None
+        for round_ in range(MAX_PROPOSAL_ROUNDS):
+            cur = prompt if feedback is None else (
+                "上一份补丁被 IR 内核拒绝（机器输出）：\n" + feedback +
+                "\n修订 ops 后重交完整 patch_ir JSON，只输出 JSON。")
+            raw = self._director_proposal(cur, expect_type="patch_ir", stage=stage)
+            try:
+                result = gates.guarded_patch(self.project, raw["ops"], revision)
+            except RuntimeError as e:
+                feedback = str(e)[:600]
+                self.ledger.event("verdict", proposal_type="patch_ir", status="rejected",
+                                  violations=[{"code": "IR_PATCH_REJECTED",
+                                               "message": feedback}], round=round_)
+                continue
+            self.ledger.event("verdict", **proposals.verdict("patch_ir", "executed"),
+                              applied=result.get("applied"))
+            return result
+        raise NeedsUser(f"patch_ir {MAX_PROPOSAL_ROUNDS} 轮仍被 IR 内核拒——停点问人")
 
     # ------------------------------------------------------------ 阶段实现
 
@@ -199,26 +238,23 @@ class Orchestrator:
         self._advance("research")
 
     def stage_research(self) -> None:
-        r = self._director(prompts.research_card(self.brief.film, self.dry_run),
-                           schema=None, resume=False,
-                           network=not self.dry_run)
-        raw = r.final_json()
-        v = self._adjudicate(raw, expect_type="submit_asset", stage="research")
+        self._director_proposal(prompts.research_card(self.brief.film, self.dry_run),
+                                expect_type="submit_asset", stage="research",
+                                resume=False, network=not self.dry_run)
         research = self.project / "research.md"
         facts = [ln for ln in (research.read_text().splitlines() if research.is_file() else [])
                  if ln.strip().startswith("F") and ln.strip()[1:3].isdigit()]
-        if v or len(facts) < 5:
-            raise NeedsUser(f"research 不合格：violations={v} facts={len(facts)}（<5）")
+        if len(facts) < 5:
+            raise NeedsUser(f"research 不合格：仅 {len(facts)} 条编号事实（下限 5）")
         self.ledger.gate("research.facts", status="pass", tool="producer/orchestrator",
                          evidence_files=["research.md"], detail=f"{len(facts)} 条编号事实")
         self._advance("blueprint")
 
     def stage_blueprint(self) -> None:
         budget = "中文常速 220–260 字/60s，快报体 280–320 字/60s"
-        r = self._director(prompts.blueprint_card(self.brief.film, self.brief.duration_s,
-                                                  budget),
-                           schema=None, resume=True)
-        r.final_json()   # 形状校验
+        self._director_proposal(prompts.blueprint_card(self.brief.film,
+                                                       self.brief.duration_s, budget),
+                                expect_type="submit_asset", stage="blueprint")
         narr = self.project / "script" / "narration.json"
         if not narr.is_file():
             raise NeedsUser("blueprint 未产出 script/narration.json")
@@ -238,9 +274,9 @@ class Orchestrator:
     def stage_script(self) -> None:
         existing = gates.read(str(self.project), "anchors")
         if not any(a["id"].startswith("hero") for a in existing):
-            r = self._director(prompts.script_card(self.brief.film, self.brief.style_pack),
-                               schema=None, resume=True)
-            self._apply_patch_proposal(r.final_json(), stage="script")
+            self._apply_patch_proposal(
+                prompts.script_card(self.brief.film, self.brief.style_pack),
+                stage="script")
         # hero-frame 生成（Producer 执行）+ 品味门
         anchors = gates.read(str(self.project), "anchors")
         heroes = [a for a in anchors if a["id"].startswith("hero")]
@@ -329,7 +365,16 @@ class Orchestrator:
                 feedback = prompts.dumps(violations)
                 continue
             ops = self._storyboard_ops(raw, timeline)
-            gates.guarded_patch(self.project, ops, revision="分镜定稿（全局屏障三）")
+            try:
+                gates.guarded_patch(self.project, ops, revision="分镜定稿（全局屏障三）")
+            except RuntimeError as e:
+                # IR 内核 schema 拒绝（如枚举/词表不匹配）也回喂修订——夜跑 A 链崩溃点
+                verdict = proposals.verdict("storyboard_proposal", "rejected",
+                                            violations=[{"code": "IR_PATCH_REJECTED",
+                                                         "message": str(e)[:600]}])
+                self.ledger.event("verdict", **verdict, round=round_)
+                feedback = str(e)[:600]
+                continue
             fir_green, fir_errors = gates.green_film_ir_gates(self.project, "anchors")
             if fir_errors:
                 # 回滚不必要：shots 可整组覆盖重交
@@ -385,11 +430,15 @@ class Orchestrator:
                     "status": "planned"}
             ops.append({"op": "append", "path": "shots", "value": shot})
             t += dur
+        # film-ir SeamType 词表：tail_relay/hard_cut/transition/none（夜跑教训：
+        # v0 任务卡写的 continuous 是母仓散文里的"A 型连续动作"，机器词表是 tail_relay）
+        seam_map = {"continuous": "tail_relay", "tail_relay": "tail_relay",
+                    "hard_cut": "hard_cut", "transition": "transition", "none": "none"}
         for g in raw.get("shot_groups", []) or []:
             ops.append({"op": "append", "path": "shot_groups", "value": {
                 "id": g["id"], "shots": g["shots"],
                 "duration_planned_s": g.get("duration_planned_s"),
-                "seam_out": g.get("seam_out", "hard_cut")}})
+                "seam_out": seam_map.get(str(g.get("seam_out", "hard_cut")), "hard_cut")}})
         edit = raw.get("edit") or {}
         ops.append({"op": "set", "path": "edit", "value": {
             "transitions": (edit.get("transitions") or ["hard_cut"])[:4],
@@ -401,9 +450,9 @@ class Orchestrator:
         shots = gates.read(str(self.project), "shots")
         brief_lines = [f"{s['id']}: {s['intent'][:60]} [{s['source']['provider']}]"
                        f" refs={s.get('anchor_refs')}" for s in shots]
-        r = self._director(prompts.anchors_card(self.brief.film, "\n".join(brief_lines)),
-                           schema=None, resume=True)
-        self._apply_patch_proposal(r.final_json(), stage="anchors")
+        self._apply_patch_proposal(
+            prompts.anchors_card(self.brief.film, "\n".join(brief_lines)),
+            stage="anchors")
         anchors = gates.read(str(self.project), "anchors")
         for a in anchors:
             if a.get("status") != "planned" or a.get("file"):

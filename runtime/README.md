@@ -2,6 +2,12 @@
 
 一句话：**Producer（Python 确定性 loop）拥有一切状态与执行权，Director（Codex CLI + gpt-5.6-sol）每阶段被有界调用出提案**。架构依据见 `docs/architecture.md`，调研依据见两份 SDK 调研（Claude Agent SDK / Codex SDK，结论：harness > prompt）。
 
+## 首次/全新 checkout 先引导环境（幂等）
+
+```bash
+bash runtime/bootstrap.sh   # venv+依赖、styles/.env 软链、门禁内核与 codex 在场性、活体预检
+```
+
 ## 跑一条片
 
 ```bash
