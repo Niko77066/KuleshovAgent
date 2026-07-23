@@ -30,12 +30,12 @@ def project(tmp_path):
         {"op": "append", "path": "shots", "value": {
             "id": "s01_ok", "t": [0, 10], "intent": "测试镜A", "status": "planned",
             "source": {"provider": "seedance",
-                       "params": {"seedance_tier": "fast",
+                       "params": {"seedance_tier": "quality",
                                   "engine_prompt": "slow dolly in on abstract shapes"}}}},
         {"op": "append", "path": "shots", "value": {
             "id": "s02_bad", "t": [10, 20], "intent": "测试镜B（缺 engine_prompt）",
             "status": "planned",
-            "source": {"provider": "seedance", "params": {"seedance_tier": "fast"}}}},
+            "source": {"provider": "seedance", "params": {"seedance_tier": "quality"}}}},
     ])
     return proj
 

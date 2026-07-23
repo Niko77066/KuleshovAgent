@@ -30,7 +30,7 @@ PROVIDER_BOUNDS = {
     "seedance": {"duration_s": (4, 15), "duration_int": True,
                  "aspects": ("16:9", "9:16", "1:1", "4:3", "21:9")},
 }
-SEEDANCE_TIERS = ("quality", "fast", "mini")
+SEEDANCE_TIERS = ("quality",)   # 仅 quality（2026-07-23 拍板：fast/mini 网关不通，从工具面删除）
 
 
 def _v(code: str, message: str, path: str | None = None) -> dict:

@@ -11,9 +11,17 @@ description: 组装环节——HyperFrames composition 契约与 golden 样例�
 ## 硬约束
 
 - **先读框架契约** `references/hyperframes.md`（组成结构、data-* 时序属性、确定性渲染）；
-- **GSAP 只用自带真 `assets/gsap.min.js`**，禁手搓 `window.gsap` shim（渲染机 seek 驱动
-  会调 `timeScale()` 等生命周期方法，手搓漏一个即 capture rc=1）；万不得已自包含时整块抄
+- **GSAP 只用自带真 `assets/gsap.min.js`**（`cp` 进 `compose/assets/` 并以 classic
+  `<script src>` 引入），禁手搓 `window.gsap` shim / MiniTimeline / onUpdate 里逐帧手算
+  transform（渲染机 seek 驱动会调 `timeScale()` 等生命周期方法，手搓漏一个即 capture
+  rc=1；逐帧手算 = 单一缓动的机械动效，工艺下限）；万不得已自包含时整块抄
   `references/gsap-fallback-shim.md`——见该文件；
+- **动效工艺下限**（judge 反模式「动效工艺缺失」的镜像，出厂前自查）：
+  - 缓动有设计：入场/强调/退场用不同 ease（`power2.out`/`back.out`/`expo.inOut`…），
+    禁全片一个 ease 走天下；感受词→参数对照表见 hyperframes.md；
+  - 组元素入场用 `stagger`，禁同帧齐动；
+  - 关键镜头要有次级运动（主体动作外的呼吸感：轻微 scale/rotate/漂移）与**收尾定帧**；
+  - 动与静要有对比设计——一切都在动 = 什么都没动；
 - 一切挂载时间从 audio.timeline 派生，禁手写魔法秒数；
 - @font-face 只用 assets/fonts 的 woff2，禁 local() 系统字体承担正文/标题
   （渲染机字宽漂移）；素材一律相对路径（渲染机 tar 只带 compose 目录）；

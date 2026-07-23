@@ -12,9 +12,9 @@ description: 分镜环节——全局屏障第三处，逐镜来源路由；视�
 
 - 镜头 id 语义命名（s01_hook 式）；每镜 duration_s 之和 = 音频总时长（±0.5s 硬校验）；
 - 来源平权：哪种来源最能表达这个镜头的意图（成本只记账不进路由权重）；
-- seedance 镜头按**镜头价值**声明档位：决定成片上限的镜头（hook/hero/情绪特写/质感）
-  = quality，一般叙事 = fast，普通过场 = mini——不要全片一个档；档位活体白名单
-  由 Pre-Hook 硬判，未验证档位会被拒；
+- seedance 镜头档位一律 `quality`（2026-07-23 拍板：fast/mini 网关不通已从工具面删除）；
+  正因单档满价（~$2.7/条），**镜头价值判断前移**——只有真正决定成片上限的镜头才走
+  seedance，普通过场交 hyperframes 动效/图片动效承担；档位活体白名单仍由 Pre-Hook 硬判；
 - seedance/collage 镜头必须写 traits.engine_prompt（英文引擎指令）——intent/motion
   是给人读的中文意图，两者都要有、职责不同（提示词纪律见 generating-shot-motion）；
 - seedance 镜头必须归组（≤15s、≤5 镜/组）并声明 seam_out

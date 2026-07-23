@@ -7,6 +7,8 @@ node_modules/
 /styles
 # 跑片运行产物一律不入库；已入库的精简版 ac-26-live 参考不受影响（gitignore 不作用于已追踪文件）
 projects/
+# 档位活体登记：环境特定生成态（含机器临时路径/request_id/成本），每台环境各自 verify-tier 重生成
+runtime/tier_liveness.json
 runtime/codex-home/sessions/
 runtime/codex-home/history.jsonl
 runtime/codex-home/*.json

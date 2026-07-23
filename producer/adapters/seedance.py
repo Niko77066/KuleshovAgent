@@ -21,23 +21,23 @@ from .base import GenResult, placeholder_video
 
 MODEL = "doubao-seedance-2-0-260128"
 
-# 三档同一能力底座，按镜头价值路由（2026-07-21 用户拍板）：
-# 普通过场用 mini，叙事镜头用 fast，决定成片上限的镜头（hook/hero/情绪特写/产品质感）用 quality。
-# 禁用不带日期的裸别名（503 model_not_found）。mini 不支持 1080p（我们本就 720p）。
+# 仅 quality 单档（2026-07-23 用户拍板：fast/mini 网关 404 不通，直接从工具面删除；
+# 取代 2026-07-21 三档按镜头价值路由的旧口径）。禁用不带日期的裸别名（503 model_not_found）。
 TIER_MODELS = {
-    "quality": "doubao-seedance-2-0-260128",       # 交卷档：最终成片上限镜头
-    "fast": "doubao-seedance-2-0-fast-260128",     # 试方案档：叙事镜头/迭代
-    "mini": "doubao-seedance-2-0-mini-260615",     # 产线档：过场/模板化批量
+    "quality": "doubao-seedance-2-0-260128",       # 唯一档：所有镜头
 }
-TIER_COST_USD = {"quality": 2.7, "fast": None, "mini": None}  # fast/mini 单价待 oneapi id 反查
+TIER_COST_USD = {"quality": 2.7}
 
 
 def generate(prompt: str, out_mp4: Path, *, duration_s: int,
              ratio: str | None = "9:16", resolution: str = "720p",
              content: list[dict] | None = None, generate_audio: bool = False,
-             tier: str = "fast", dry_run: bool = False, poll_interval_s: int = 15,
+             tier: str = "quality", dry_run: bool = False, poll_interval_s: int = 15,
              timeout_s: int = 2400) -> GenResult:
-    model = TIER_MODELS.get(tier, TIER_MODELS["fast"])
+    model = TIER_MODELS.get(tier)
+    if model is None:
+        raise GatewayError(f"seedance 档位 {tier!r} 已删除（仅剩 quality，2026-07-23 拍板）"
+                           "——IR 里 seedance_tier 写 quality", retryable=False)
     if not (isinstance(duration_s, int) and 4 <= duration_s <= 15):
         raise GatewayError(f"duration 必须整数 4–15，收到 {duration_s!r}"
                            "（范围外排队后才被拒且已计费——本地先拦）", retryable=False)

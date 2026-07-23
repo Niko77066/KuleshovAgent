@@ -38,8 +38,8 @@ def make_runtime(name: str):
         c = cfg.get("kimi_k3", {})
         return KimiChatRuntime(model=c.get("model") or "kimi-k3",
                                reasoning_effort=c.get("reasoning") or "max",
-                               api_key_env=c.get("api_key_env") or "MOONSHOT_API_KEY",
-                               base_url_env=c.get("base_url_env") or "MOONSHOT_BASE_URL")
+                               api_key_env=c.get("api_key_env") or "KIMI_API_KEY",
+                               base_url_env=c.get("base_url_env") or "KIMI_BASE_URL")
     if name == "gpt56sol":
         return CodexExecRuntime(reasoning=(cfg.get("gpt56sol", {}).get("reasoning") or "high"))
     raise ValueError(f"未知 runtime {name!r}（runtime/models.yaml）")
@@ -48,13 +48,13 @@ def make_runtime(name: str):
 class EPLoop:
     def __init__(self, brief: dict, *, dry_run: bool, runtime_name: str = "gpt56sol",
                  fallback_name: str | None = None):
-        """runtime_name 默认 gpt56sol（过渡态如实：K3 冒烟未过前 5.6-sol 承担生产，
-        §4.5）。K3 冒烟 + shadow 过后把默认切 kimi_k3、fallback 切 gpt56sol。"""
+        """runtime_name 默认 gpt56sol/codex（2026-07-23 拍板：K3 网关多模态未接 +
+        cache 欠账暂缓，反转回 codex 主力），kimi_k3 为 fallback（切换落账本）。"""
         self.brief = brief
         self.dry_run = dry_run
         self.runtime_name = runtime_name
-        self.fallback_name = fallback_name or ("gpt56sol" if runtime_name == "kimi_k3"
-                                               else None)
+        self.fallback_name = fallback_name or ("kimi_k3" if runtime_name == "gpt56sol"
+                                               else "gpt56sol")
         self.project = REPO_ROOT / "projects" / brief["film"]
         self.face = ToolFace(self.project, film=brief["film"],
                              style_pack=brief.get("style_pack", ""),

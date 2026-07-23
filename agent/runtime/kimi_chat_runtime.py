@@ -33,8 +33,8 @@ class KimiChatRuntime:
     name = "kimi_chat"
 
     def __init__(self, *, model: str | None = None, reasoning_effort: str | None = None,
-                 api_key_env: str = "MOONSHOT_API_KEY",
-                 base_url_env: str = "MOONSHOT_BASE_URL",
+                 api_key_env: str = "KIMI_API_KEY",
+                 base_url_env: str = "KIMI_BASE_URL",
                  context_policy: ce.ContextPolicy | None = None):
         self.model = model or env("KIMI_MODEL", default="kimi-k3")
         self.reasoning_effort = reasoning_effort or "max"   # 生产默认 = 推理 MAX（用户拍板）
