@@ -53,6 +53,9 @@ def main() -> int:
     p1 = sub.add_parser("produce")
     p1.add_argument("brief", type=Path)
     p1.add_argument("--dry-run", action="store_true")
+    p1.add_argument("--json", action="store_true",
+                    help="作业模式（grain 对接契约 v1）：日志全走 stderr，结果 envelope "
+                         "写 session/result.json；停点=needs_input 退出码 2，绝不碰 tty")
     p1.add_argument("--accept-style", action="store_true",
                     help="非交互环境接受路由推荐的风格包（预授权，留痕）")
     p1.add_argument("--legacy", action="store_true",
@@ -75,6 +78,13 @@ def main() -> int:
                     help="非交互：每问自动采用 agent 建议的默认值（系统代答留痕）")
     p4.add_argument("--runtime", default="gpt56sol", choices=["kimi_k3", "gpt56sol"])
     args = ap.parse_args()
+
+    if args.cmd == "produce" and args.json:
+        if args.legacy:
+            print("⏸ --json 只支持 EP 主循环（v0 legacy 不进对接契约）")
+            return 2
+        from produce_json import run_json   # runtime/ 是脚本目录，天然在 sys.path[0]
+        return run_json(args)
 
     if args.cmd == "interview":
         from interview import run_interview   # runtime/ 是脚本目录，天然在 sys.path[0]

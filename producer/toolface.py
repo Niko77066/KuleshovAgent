@@ -45,13 +45,24 @@ COST_EST = {
 }
 
 # 只有 Agent 无权做的三件事不在工具面：标 qc_pass、写 ledger、改合同。
+# session/ 由 harness 持有（事件流/作业元数据/停点补答 answers.json）——agent 可写
+# 的话就能自答自己的 elicitation 停点，堵死（同"创作者不当评委"一脉）。
 _WRITE_DENY = ("film.json", "events.ndjsonl", "budget-reservations.json",
                "capabilities.json")
-_WRITE_DENY_DIRS = ("evidence",)
+_WRITE_DENY_DIRS = ("evidence", "session")
 
 
 class NeedsUser(RuntimeError):
-    """宪法级停点：交回 CLI 问人。"""
+    """宪法级停点：交回 CLI 问人。
+
+    code/payload 供作业皮（produce --json）类型化分类——grain 契约禁 parse message，
+    本仓边界同样禁：可枚举语义在抛出点标注，不在边界嗅探文本。缺省 code=None =
+    通用 NEEDS_USER（人读 hint 裁决）。"""
+
+    def __init__(self, message: str, *, code: str | None = None, payload=None):
+        super().__init__(message)
+        self.code = code
+        self.payload = payload
 
 
 class ToolFace:
@@ -187,8 +198,27 @@ class ToolFace:
             return {"_violations": [{"code": "SKILL_UNKNOWN", "message": str(e)}]}
 
     def tool_elicitation(self, questions: list[dict]) -> dict:
-        """结构化问用户（brief 访谈与宪法级停点共用）。非交互环境=停点。"""
-        raise NeedsUser("elicitation: " + json.dumps(questions, ensure_ascii=False)[:800])
+        """结构化问用户（brief 访谈与宪法级停点共用）。非交互环境=停点。
+
+        停点补答通道（grain 对接契约 §4.2）：session/answers.json 按问题 id 给全
+        答案时直接返回（留痕 elicitation_answered），否则抛停点——调用方补答后
+        resume，EP 重问即命中。answers.json 由外部（grain/用户）写入，session/
+        目录对 agent 只读（创作者不得自答自己的停点）。"""
+        answers_f = self.project / "session" / "answers.json"
+        if answers_f.is_file():
+            try:
+                answers = json.loads(answers_f.read_text())
+            except ValueError:
+                answers = {}
+            got = {q["id"]: answers[q["id"]] for q in questions
+                   if isinstance(q, dict) and q.get("id") in answers}
+            if questions and len(got) == len(questions):
+                self.ledger.event("elicitation_answered", source="session/answers.json",
+                                  answers={k: str(v)[:200] for k, v in got.items()})
+                return {"answers": got,
+                        "source": "session/answers.json（停点补答，非实时对话）"}
+        raise NeedsUser("elicitation: " + json.dumps(questions, ensure_ascii=False)[:800],
+                        code="ELICITATION", payload=questions)
 
     # ------------------------------------------------------------ 生成工具（钱在这里花）
 
