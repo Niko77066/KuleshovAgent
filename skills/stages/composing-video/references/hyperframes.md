@@ -23,7 +23,12 @@ npx skills add heygen-com/hyperframes   # 8 核心 + 10 工作流技能
 2. `<video>` 元素必须 `muted`（声音走独立 audio 轨，混音归 compose 契约管）；
 3. 禁 `Math.random` / `Date.now` / `requestAnimationFrame` / 渲染期网络请求——一切必须由帧时钟驱动、可复现；
 4. 计时元素必须 `class="clip"` + `data-start` / `data-duration` / `data-track-index`；
-5. 资产全部本地文件，禁 CDN。
+5. 资产全部本地文件，禁 CDN；
+6. **GSAP 供给纪律**：用 `gsap.timeline()` 就必须**自带在盘的真 `assets/gsap.min.js`**
+   （首选，版本无关，golden 全走这条），**禁手搓 `window.gsap` shim**——渲染机 seek 驱动
+   会调 `timeScale()`/`invalidate()`/`eventCallback()` 等生命周期方法，手搓 shim 漏一个就
+   `[Browser:PAGEERROR] …is not a function`→capture rc=1（`e2e-post-less` 教训）。万不得已
+   自包含时，**只准整块抄** `references/gsap-fallback-shim.md`（实现了生命周期全表）。
 
 `npx hyperframes lint` 是现成 G1 硬门：**lint → 过了才 render**。
 
