@@ -535,7 +535,8 @@ class ToolFace:
         out = self.project / "out" / "final.mp4"
         shots = gates.read(str(self.project), "shots")
         if self.dry_run:
-            res = render_http.render_stub(self.project, out, shots=shots, voiceover_mp3=vo)
+            res = render_http.render_stub(self.project, out, shots=shots, voiceover_mp3=vo,
+                                          aspect=self.aspect)
             self.ledger.gate("compose.lint", status="pass", tool="dry-run-stub",
                              evidence_files=[str(out.relative_to(self.project))],
                              detail="dry-run stub 渲染，未走 HyperFrames")
