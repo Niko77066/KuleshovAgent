@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -551,7 +552,7 @@ class ToolFace:
             fonts_dst = self.project / "compose" / "assets" / "fonts"
             if fonts_src.is_dir() and not fonts_dst.is_dir():
                 shutil.copytree(fonts_src, fonts_dst)
-            lint = subprocess.run(["python3", str(REPO_ROOT / "tools" / "lint.py"),
+            lint = subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "lint.py"),
                                    str(self.project)], capture_output=True, text=True)
             (self.project / "evidence").mkdir(exist_ok=True)
             (self.project / "evidence" / "lint.txt").write_text(lint.stdout + lint.stderr)
@@ -574,7 +575,7 @@ class ToolFace:
         if not out.is_file():
             return {"_violations": [{"code": "NO_RENDER", "message": "out/final.mp4 不存在"}]}
         (ev_dir / "render-metrics.json").unlink(missing_ok=True)   # 禁陈旧证据顶新实测
-        r = subprocess.run(["python3", str(REPO_ROOT / "tools" / "measure_render.py"),
+        r = subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "measure_render.py"),
                             str(self.project), "--video", str(out)],
                            capture_output=True, text=True)
         ok = r.returncode == 0 and (ev_dir / "render-metrics.json").is_file()
