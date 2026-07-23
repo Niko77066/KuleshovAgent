@@ -1,9 +1,0 @@
-{
-  "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-development-e2e-testing-1bcb8e/projects/ac-26-smoke/shots/pexels_28-444-31-444s-lut.mp4",
-  "source": "dry-run://pexels/28.444-31.444s：选择强日照落在窗边、人物或家具靠近冷色阴影墙面的真实室内空镜，使明暗温差同时存在；应用统一褪色LUT和颗粒，但不加生成特效。",
-  "license": "pexels",
-  "desc": "[dry-run 占位] 28.444-31.444s：选择强日照落在窗边、人物或家具靠近冷色阴影墙面的真实室内空镜，使明暗温差同时存在；应用统一褪色LUT和颗粒，但不加生成特效。",
-  "dur_s": 6.0,
-  "sha256": "dd3759381b0cf9024adb23ff5cb6396fe884a9b3a799e62e03e52b4683af6ee5",
-  "dry_run": true
-}
