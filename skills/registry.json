@@ -24,10 +24,11 @@
    "type": "stage",
    "path": "skills/stages/composing-video/SKILL.md",
    "version": "1",
-   "sha256": "480fe007b085abbe0af21145d98511e963837e4d2fed8a0bb347331c9b451eef",
+   "sha256": "e29fc99af9c3e6e2246506aeef1186a15a55ae261916c59a9c993114d37ab71f",
    "required_references": [],
    "references": [
     "skills/stages/composing-video/references/gsap-fallback-shim.md",
+    "skills/stages/composing-video/references/hyperframes-recipes.md",
     "skills/stages/composing-video/references/hyperframes.md",
     "skills/stages/composing-video/references/server-render.md"
    ]
@@ -150,7 +151,7 @@
    "type": "style",
    "path": "skills/styles/whiteboard-generalist/SKILL.md",
    "version": "1",
-   "sha256": "fedb18eeea25113ed747c15bc4c146177c2baf12fbc93263023b092571e3f3e4",
+   "sha256": "92f8df6e92d863a98408d9dfa9b8af08f14db4c02289b17fca0b713f988b01cc",
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/whiteboard-generalist.contract.json",
