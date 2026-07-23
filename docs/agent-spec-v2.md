@@ -14,7 +14,7 @@
 
 ## 0. 决策摘要（十条拍板）
 
-1. **Runtime**：不迁 Codex SDK。`AgentRuntime` 抽象下两个实现——`KimiChatRuntime`（Kimi K3，自建 OpenAI-compatible tool loop，必须完整回传含 `reasoning_content` 与 `tool_calls` 的 assistant message）+ `CodexExecRuntime`（GPT-5.6-sol，沿用已踩平的 `codex exec --json`）。**生产默认 = K3 推理 MAX，5.6-sol 推理 high 为 fallback**（2026-07-22 用户拍板）；K3 冒烟与 shadow 通过前，5.6-sol 承担过渡（§4.5/§4.6）。
+1. **Runtime**：不迁 Codex SDK。`AgentRuntime` 抽象下两个实现——`KimiChatRuntime`（Kimi K3，自建 OpenAI-compatible tool loop，必须完整回传含 `reasoning_content` 与 `tool_calls` 的 assistant message）+ `CodexExecRuntime`（GPT-5.6-sol，沿用已踩平的 `codex exec --json`）。**生产默认 = GPT-5.6-sol 推理 high（gpt56sol/codex），Kimi K3 推理 MAX 为 fallback**（2026-07-22 拍板 K3 默认 → 2026-07-23 反转回 codex 主力：K3 网关多模态未接[524]+prompt cache 欠账暂缓，待两者解决后再上主力；见 §4.5 与 runtime/models.yaml）。
 2. **逐镜头并发不用 subagent**：同质镜头生成 = 一个决策轮内的批量工具调用 + harness 有界并发 + 每镜 lease/幂等键/预算预留。图中 "motion workers × N" 子导演是**有意偏离**（§6）。
 3. **独立仓**：一次性 vendor 母仓已验证资产（film-ir、styles、tools、品味宪法、知识包），迁移后本仓独立版本化；删除 styles/.env 软链、`KULESHOV_MOTHER`、一切 `~/kuleshov` 运行时路径。独立性验收定义在 §12.3。
 4. **风格包 = playbook skill + 同名 contract.json 双件套**：skill 管创作方法，contract 留在护栏面管机械硬门；缺任一侧该包不可用；版本哈希进项目 manifest（§8.3）。
@@ -23,7 +23,7 @@
 7. **软审美不硬门化**：自然度、品味、模板味交给 Judge 与人工分；正则只拦可机械判定项（字幕长度、占位符、未解析引用）（§10）。
 8. **Judge 隔离是不变式**；多评委投票、ρ≥0.7 校准放权、Golden 并排都是**已设计未兑现**——Golden 库当前为空，本 spec 不宣称其生效（§11）。
 9. **三大全局屏障**（剧本定稿→全片时间轴定稿→分镜定稿）由主 EP 单上下文持有，不拆给 subagent（不变式）。
-10. **密钥零明文**：spec 与仓内只允许 `api_key_env: MOONSHOT_API_KEY` 式引用；`.env` 本仓自持 + `.env.example` 入库。
+10. **密钥零明文**：spec 与仓内只允许 `api_key_env: NEW_API_KEY` 式引用；`.env` 本仓自持 + `.env.example` 入库。
 
 **效力标注约定**（全文使用）：
 - **[不变式]** 动架构才能改，改前先读五片实验复盘；
@@ -93,8 +93,8 @@
 
 ```
 AgentRuntime（统一接口 + 统一事件模型）
-├── KimiChatRuntime    # Kimi K3：OpenAI-compatible Chat Completions 原生 tool loop（生产默认）
-└── CodexExecRuntime   # GPT-5.6-sol：codex exec --json 子进程（fallback + 过渡期主力，不迁 SDK）
+├── KimiChatRuntime    # Kimi K3：OpenAI-compatible Chat Completions 原生 tool loop（fallback，2026-07-23 反转后）
+└── CodexExecRuntime   # GPT-5.6-sol：codex exec --json 子进程（生产默认主力，不迁 SDK）
 ```
 
 **为什么不迁 Codex SDK**：①官方 TS/Python SDK 本质是 CLI 子进程 + JSONL 的薄封装，能力面与现有 `codex_runner.py` 重合；②网关约束（multi_agent 必关、wire_api 只认 responses、strict schema 不可用、并发闸紧）全部在 CLI 层实测踩平，换封装等于重踩一遍；③Kimi K3 走 Moonshot 自己的 Chat Completions 协议，Codex 生态装不下它——双模型约束下 SDK 迁移只覆盖一半，抽象必须自建。**"SDK 名字更像 Agent"不构成迁移理由。**
@@ -147,8 +147,8 @@ session.ended {reason}
 
 ### 4.5 模型路由 [默认策略]
 
-- **目标态（用户拍板 2026-07-22）**：EP 主循环默认 **Kimi K3 / 推理 MAX**；**GPT-5.6-sol / reasoning effort high 为 fallback**——触发条件：K3 通道故障/超时熔断、K3 对该任务连续 2 轮 `refusal`/`empty_output`、或 K3 冒烟未过前的过渡期。fallback 切换必须落账本（`runtime_fallback` 事件），不允许静默换模。
-- **过渡态（如实）**：5.6-sol 是当前唯一实测跑通 E2E 的组合；K3 成为生产默认的前置条件 = KimiChatRuntime 冒烟 + shadow 通过（§4.6），在此之前 5.6-sol 继续承担生产。
+- **现行（2026-07-23 反转拍板）**：EP 主循环默认 **GPT-5.6-sol / reasoning high（gpt56sol/codex）**；**Kimi K3 / 推理 MAX 为 fallback**——背景：K3 网关多模态未接（一律 524）+ prompt cache 欠账暂缓，K3 待两者解决后再上主力。切到 fallback 必须落账本（`runtime_fallback` 事件），不允许静默换模。
+- **沿革（如实）**：2026-07-22 曾拍板 K3 为生产默认、5.6-sol 为 fallback；因上述网关/cache 欠账，07-23 反转——5.6-sol 本就是唯一实测跑通 E2E 的组合，现转正为默认，K3 降级 fallback（网关多模态/cache 解决 + 冒烟 shadow 通过后再议主力，§4.6）。
 - reasoning effort 路由：全局屏障（剧本/时间轴/分镜定稿）与失败归因 = 该模型最高档（K3 = MAX，5.6-sol = high）；机械阶段（资产搬运、格式转换类工具编排）可降一档。
 - 动态工具加载：工具注册表按阶段暴露子集（research 阶段看不到 render 工具），压上下文也收权力面。
 
@@ -305,8 +305,8 @@ principles: 时效性高于叙事便利，只展示聚合时间窗口内的新�
 
 - **隔离 [不变式]**：独立上下文，只读证据包（contact sheet + 逐镜帧 + 原生整片含音轨 + L0 报告 + 零创作理由 manifest），不读创作理由。
 - **引用纪律**：无镜头 ID/时间码的判断 = invalid，整报重评。
-- **模型链（用户拍板 2026-07-22）**：默认 **kimi-k3**（新渠道接入，替代原被网关多图超时阻塞的旧通道）→ fallback **gemini-3.5-flash**。K3 评委腿需活体冒烟（多图证据包真出全 9 维报告）后转正 [待验证]；证据包形态按模型能力配置——原生整片含音轨的维度（如 D5 音画同步）在 K3 通道不支持时由 gemini fallback 承担，fallback 使用落账本。
-- **现状如实**：gemini-3.5-flash 原生视频是唯一 live 数据点（19s 全 9 维）。多评委投票、Golden 并排、ρ≥0.7 校准放权全部 [待验证]——**Golden 库为空，是最高优先级语料缺口**，随首批片过 `/video-score` 入库。校准完成前 `veto=false`，Judge fail 降级为警示留痕。
+- **模型链（2026-07-23 反转拍板）**：默认 **gpt-5.6-sol 密集抽帧**（本地 ffmpeg ≤2fps/120 帧 + 时间标尺，运动工艺从帧间差可判）→ fallback **gemini-3.5-flash 原生视频**（内部稀疏抽帧、运动半盲，仅兜底）。降级自动留痕 `judge_leg_fallback`；verdict 由规则推导（`overall<3.5 或命中任一反模式 → fail`），模型自报仅存 `verdict_model`。教训：gemini rubric 越细幻觉越多（编造 stagger/音效/金句），RUBRIC 已带【感知诚实】条款。
+- **现状如实**：主评腿 gpt-5.6-sol 密集抽帧为 live 主数据点，gemini-3.5-flash 原生视频兜底。多评委投票、ρ≥0.7 校准放权仍 [待验证]。Golden 库已入库 A/B 两部人工评分样片（`golden/samples/manifest.json`，mp4 本体 gitignored）+ 2 部参考合成，`judge.py::golden_baseline` 按画幅拉同幅样片作评分锚；语料随首批片过 `/video-score` 继续扩充。校准完成前 `veto=false`，Judge fail 降级为警示留痕。
 - Judge 的媒体理解模型是测量工具、不是生产 Agent；模型链可配置 [可替换实现]。
 
 ---
@@ -366,11 +366,11 @@ KuleshovAgent/
 
 ```yaml
 # runtime/models.yaml —— 只存 env 键名，永不存值
-kimi_k3:  {runtime: kimi_chat, model: kimi-k3, reasoning: max,
-           api_key_env: MOONSHOT_API_KEY, base_url_env: MOONSHOT_BASE_URL}   # 生产默认
 gpt56sol: {runtime: codex_exec, reasoning: high,
-           gateway_base: "https://new-api.neodrop.ai/v1", api_key_env: NEW_API_KEY}  # fallback
-judge:    {chain: [kimi_k3, gemini_flash]}   # gemini 键沿用 .env 既有条目
+           gateway_base: "https://new-api.neodrop.ai/v1", api_key_env: NEW_API_KEY}  # 生产默认（2026-07-23 反转）
+kimi_k3:  {runtime: kimi_chat, model: kimi-k3, reasoning: max,
+           api_key_env: KIMI_API_KEY, base_url_env: KIMI_BASE_URL}   # fallback
+judge:    {chain: [gpt56sol_frames, gemini_flash]}   # 5.6-sol 密集抽帧主评，gemini 原生视频兜底
 ```
 
 ---

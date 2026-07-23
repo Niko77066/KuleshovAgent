@@ -1,4 +1,4 @@
-# KuleshovAgent 指令与角色清单（v2 · 2026-07-22，随 docs/agent-spec-v2.md 定稿）
+# KuleshovAgent 指令与角色清单（v2 · 2026-07-22 定稿；EP/评委模型档位行 2026-07-23 同步反转，以 runtime/models.yaml 为准）
 # 由来：多套权威必须有机器可读的优先级，且角色与模型解耦（AgentRuntime 可替换）。
 
 pipeline: kuleshov-agent-mvp
@@ -16,8 +16,8 @@ instruction_precedence:
 roles:
   ep_agent:
     charge: [brief 访谈, 选题, 剧本, 全局时间轴, 分镜, 来源路由, 批量派发, 失败归因, 返工策略]
-    runtime: kimi_chat        # 生产默认 Kimi K3 推理 MAX（runtime/models.yaml）
-    fallback: codex_exec      # GPT-5.6-sol high；切换必须落账本 runtime_fallback 事件
+    runtime: codex_exec       # 生产默认 gpt56sol/codex high（2026-07-23 拍板反转回 codex 主力：K3 网关多模态未接+cache 欠账暂缓）
+    fallback: kimi_chat       # Kimi K3 推理 MAX（fallback）；切换必须落账本 runtime_fallback 事件
     forbidden: [直写 film.json, 直调 provider, 标 qc_pass, 预留外花钱, 修改任何合同]
     barriers_single_context: [剧本定稿, 全片时间轴定稿, 分镜定稿]   # 不拆给 subagent [不变式]
   subagent_policy:            # §7.1 准入三条；同质镜头并发不用 subagent（§6）
@@ -28,7 +28,7 @@ roles:
     kind: deterministic_runtime   # 不可被提示词说服；Hook 只读结构化输入
   judge:
     charge: [hero_frames 门, final 门]
-    models: [kimi-k3, gemini-3.5-flash]   # §11 用户拍板：K3 默认（活体冒烟后转正），gemini fallback
+    models: [gpt-5.6-sol, gemini-3.5-flash]   # 主评=5.6-sol 密集抽帧(本地 ffmpeg ≤2fps/120帧)，gemini-3.5-flash 原生视频兜底（2026-07-23 反转，见 runtime/models.yaml）
     evidence: 隔离证据包（原生视频优先；无镜头 ID/时间码引用判无效）
     veto: false               # 先校准后放权：Golden 库为空，ρ≥0.7 校准完成前 fail 降级为警示留痕
 

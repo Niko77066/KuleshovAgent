@@ -49,16 +49,16 @@ tests/          护栏七门 + 批量并发 + runtime 回传纪律的验收用�
 ```bash
 cp .env.example .env   # 填密钥
 runtime/bootstrap.sh   # venv + film-ir + registry + 活体预检，一条命令
-runtime/.venv/bin/python -m pytest ir/tests/ tests/       # 61 + 18 项测试
+runtime/.venv/bin/python -m pytest ir/tests/ tests/       # 61 + 46 项测试
 runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<brief>.json --dry-run
 ```
 
 首发三风格包：`research-dossier`（案卷调查泛化）/ `pixel-explainer`（像素知识讲解）/
 `whiteboard-generalist`（公测兜底，路由低置信一律落这里）。
 
-生成媒体档位：seedance 仅 `quality` 单档（~$2.7/条，2026-07-23 拍板删除不通的
-fast/mini）——镜头价值判断前移：只有决定成片上限的镜头走 seedance，普通过场交
-hyperframes 动效承担。
+生成媒体档位：seedance 三档按镜头价值路由（2026-07-23 恢复）：`quality` 交卷档
+（成片上限镜头）/ `fast` 试方案档 / `mini` 产线档，逐档 verify-tier 活体登记后才可
+路由——只有决定成片上限的镜头走 seedance，普通过场优先交 hyperframes 动效承担。
 
 ## 设计红线（五片对照实验 + 哈兰德 4 翻车 + 夜跑实录，全文见 docs/agent-spec-v2.md §13）
 

@@ -1,6 +1,6 @@
 """KimiChatRuntime 回传完整性验收（迁移清单 #7 的离线部分）：
 assistant message 完整回传（reasoning_content + tool_calls + 原 tool_call_id）。
-真网关冒烟另跑（需 MOONSHOT_API_KEY）。"""
+真网关冒烟另跑（需 KIMI_API_KEY）。"""
 
 import json
 
