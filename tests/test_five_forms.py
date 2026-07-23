@@ -71,6 +71,21 @@ def test_five_forms_assemble_in_one_film(project):
     assert f.reservations.open_total() == 0
 
 
+def test_seedance_backed_providers_gated_and_costed_as_quality(project):
+    """回归（临交付体检 Finding 2）：collage_broll / image_motion 物理上落 seedance:quality，
+    档位活体门(门3)与预算预留(门2)必须按"实际执行档位"算——此前二者的 tier=None 让
+    tier_whitelisted 被 provider=='seedance' 挡门外（白名单外偷跑）、且成本预留落到 footage=$0
+    （预算硬顶咬不住）。s04_img（仅 engine_prompt）过其余所有门，用它孤立档位门：
+    dry-run 不花钱放行、非 dry-run 未活体登记即 TIER_NOT_LIVE。"""
+    def codes(mode: bool):
+        f = ToolFace(project, film=project.name, style_pack="whiteboard-generalist",
+                     aspect="9:16", dry_run=mode)
+        out = f.tool_generate_shots(shot_ids=["s04_img"])
+        return {v["code"] for v in out["shots"]["s04_img"].get("_violations", [])}
+    assert "TIER_NOT_LIVE" not in codes(True)      # dry-run 占位产物不花钱，放行
+    assert "TIER_NOT_LIVE" in codes(False)         # 未登记 seedance:quality → 门3 拦住
+
+
 def test_avatar_params_gates(project):
     """avatar 契约的机械前检：缺人设锚点/缺音频即拒（不设代码兜底）。"""
     gates.guarded_patch(project, [

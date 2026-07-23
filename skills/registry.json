@@ -75,7 +75,7 @@
    "type": "stage",
    "path": "skills/stages/designing-storyboard/SKILL.md",
    "version": "1",
-   "sha256": "f8c49b0267360e0098f619011d2ffb61d4c0bd83d4dd81b06359c0895bcfac7b",
+   "sha256": "d1bb8cc68de17343f6fe85123d6da54c8ffe0fb5f1bc98fe4a6d57b353155446",
    "required_references": [],
    "references": [
     "skills/stages/designing-storyboard/references/visual-selfcheck.md"

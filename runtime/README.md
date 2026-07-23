@@ -2,7 +2,7 @@
 
 一句话：**EP Agent 主循环（`agent/loop.py`）决定怎么做；确定性护栏面
 （`producer/toolface.py` + Pre/Post Hook）决定能不能**。一切副作用只经工具调用；
-runtime 可插拔（Kimi K3 生产默认 / GPT-5.6-sol fallback，切换落账本）。
+runtime 可插拔（GPT-5.6-sol/codex 生产默认 / Kimi K3 fallback，2026-07-23 反转，切换落账本）。
 架构契约见 `docs/agent-spec-v2.md`。
 
 ## 首次/全新 checkout 先引导环境（幂等，无母仓依赖）

@@ -445,8 +445,13 @@ def audio_qc(audio_or_video: Path, sections: list[dict], out_report: Path, *,
             if e.status not in (401, 403) and not e.retryable:
                 raise
     content = data["choices"][0]["message"]["content"]
-    m = re.search(r"\{.*\}", content, re.S)
-    heard = json.loads(m.group(0)) if m else {"transcript": content}
+    # 走稳健括号配平解析（同视觉腿 _ask）：旧贪婪 re.search+json.loads 遇散文+JSON/多花括号
+    # 抛 JSONDecodeError(ValueError)，而 toolface._one 只接 GatewayError/RuntimeError → 穿透炸
+    # 主循环（TTS 已花钱）。解不出 JSON 对象则退回"整段当转写"（保留旧 else 分支的降级语义）。
+    try:
+        heard = _extract_json(content)
+    except GatewayError:
+        heard = {"transcript": content}
     # 准确率确定性计算：整片转写 vs 脚本全文（回转写 G1）
     acc = _char_overlap(script_full, heard.get("transcript", ""))
     report = {

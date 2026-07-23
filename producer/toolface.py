@@ -384,6 +384,11 @@ class ToolFace:
         slot = float(s["t"][1]) - float(s["t"][0])
         tier = params.get("seedance_tier")
         engine_prompt = params.get("engine_prompt")
+        # collage_broll/image_motion 物理上按 seedance:quality 出片（见 _gen_shot 的
+        # tier=tier or "quality"）——预留成本与档位活体门必须按"实际执行档位"算，否则
+        # est 落到 footage=$0 顶不住预算硬顶(门2)、且档位活体门(门3)被整体旁路。
+        eff_tier = (tier or "quality") \
+            if provider in ("seedance", "collage_broll", "image_motion") else tier
         v = []
         if provider in ("seedance", "collage_broll", "image_motion"):
             if provider == "seedance" and not tier:
@@ -396,6 +401,9 @@ class ToolFace:
             v += pre_hook.collage_craft(provider, params, self._style_contract())
             if provider == "seedance" and tier:
                 v += pre_hook.tier_whitelisted("seedance", tier, dry_run=self.dry_run)
+            elif provider in ("collage_broll", "image_motion"):
+                # 这两类落 seedance:quality，同样必须过档位活体门（门3，防 fast/mini 白名单外偷跑）
+                v += pre_hook.tier_whitelisted("seedance", eff_tier, dry_run=self.dry_run)
             dur = max(4, min(15, round(slot + 1)))
             v += pre_hook.provider_bounds("seedance", duration_s=dur, aspect=self.aspect)
             v += pre_hook.pixel_craft(provider, params, s.get("anchor_refs") or [],
@@ -433,7 +441,7 @@ class ToolFace:
         if provider == "avatar":
             est = COST_EST[("avatar", None)]
         else:
-            est = COST_EST.get(("seedance", tier), COST_EST[("footage", None)])
+            est = COST_EST.get(("seedance", eff_tier), COST_EST[("footage", None)])
         rkey = f"shot:{sid}"
         v = self._reserve(rkey, est)
         if v:

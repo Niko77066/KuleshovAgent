@@ -1,4 +1,4 @@
-# Judge 角色卡（v0）
+# Judge 角色卡（v0；「证据与模型」的模型链 2026-07-23 同步反转，以 runtime/models.yaml + CLAUDE.md 为准）
 
 独立评委（G2）：与创作者物理隔离，只看作品证据，不接受创作过程解释。
 
@@ -10,7 +10,7 @@
 ## 证据与模型
 
 - 证据包（由 Producer 生成，母仓 `tools/judge/build_evidence_pack.py` 定型）：contact sheet 两轮 + 逐镜中点帧 + Golden 并排 + L0 报告 + 隔离 manifest（零创作理由）；
-- 模型链 `kimi-k3 → gemini-3.1-pro-preview → gemini-3.5-flash`；Gemini 走**原生视频**（整条成片含音轨入参，禁抽帧，D5 音画同步全维可评）；
+- 模型链 `gpt-5.6-sol 密集抽帧 → gemini-3.5-flash 原生视频兜底`（2026-07-23 反转，以 runtime/models.yaml 为准）：主评腿本地 ffmpeg ≤2fps/120 帧 + 时间标尺，运动工艺从帧间差可判；gemini 腿走原生视频（内部稀疏抽帧、运动半盲，仅兜底），verdict 由规则推导（`overall<3.5 或命中反模式 → fail`），模型自报仅存 verdict_model；
 - 与 Director **不同模型家族**是特性：同族自评共享盲区。
 
 ## 纪律

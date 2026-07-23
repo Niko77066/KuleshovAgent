@@ -32,8 +32,9 @@
 
 ```
 producer/
-├── state_machine.py   # brief→research→script→hero_frames→audio→storyboard→
-│                      # anchors→motion→compose→review→awaiting_human_score→delivered
+├── state_machine.py   # brief→research→blueprint→script→audio→storyboard→
+│                      # anchors→motion→compose→review→deliver
+│                      # （hero_frames/awaiting_human_score 已降级为转换门，非独立阶段）
 │                      # 每个转换有前置 Gate 清单，跑不过就不许转
 ├── gates.py           # 复用母仓 film-ir：G1 套件 + style.contract.{plan,render,amend}
 ├── adapters/          # TTS / Seedance / GPT-Image / 素材检索 / 渲染机 / Judge API
@@ -46,7 +47,7 @@ producer/
 1. **Rule Zero 前置授权**：一切生成动作必须对应 IR 已有条目，查无即拒（film-ir execute 已实现）；
 2. **风格合同两点校验**：storyboard 按声明预检（花钱前）、review 按成片实测终检（`measure-render` 帧差/`<video>` 计数）；带宽内 amendments 可调且留痕，越界=违约；
 3. **能力预检**：开工产出 capabilities.json，storyboard 禁止路由到 missing 的 provider；
-4. **状态即门**：`delivered` 前置条件 = 合同零违约 + 评委报告在档 + 人工评分入库（`awaiting_human_score` 是唯一出口）。
+4. **状态即门**：`deliver` 前置条件 = review 门套件全绿（合同零违约 + 评委报告在档 + 音画质检达标）；全绿即出厂，修改意见走返工回路——不设"等人工评分"的中间态（spec v2 端到端口径）。
 
 ## 3. Director ↔ Producer 接口（本系统的宪法）
 
@@ -72,7 +73,7 @@ Director 的说服（"纸纹已经足够表达像素感，请放行"）对 Produ
 形态照母仓 `tools/judge/` 实测定型：
 
 - 证据包隔离：contact sheet + 逐镜帧 + Golden 并排 + L0 报告 + 无创作理由的 manifest；
-- **原生视频优先**：Gemini 系整条成片入参（含音轨，D5 全维可评，禁抽帧）；模型链 `kimi-k3 → gemini-3.1-pro-preview → gemini-3.5-flash` 可配置；
+- **密集抽帧主评 + 原生视频兜底**：主评腿 gpt-5.6-sol 本地 ffmpeg 密集抽帧（≤2fps/120 帧，运动工艺从帧间差可判），gemini-3.5-flash 原生视频（含音轨，D5 全维可评）兜底；模型链 `gpt-5.6-sol 密集抽帧 → gemini-3.5-flash 原生视频` 可配置（2026-07-23 反转）；
 - 引用纪律：无镜头 ID/时间码的判断标 invalid，整报重评；
 - **先校准后放权**：与人工分 Spearman ρ ≥ 0.7 且无系统性放水前，只并行记录不拿否决权；
 - 首个 live 数据点（2026-07-21，hf 片）：19s 出全 9 维，均分 4.78 vs 人工 4.67。
