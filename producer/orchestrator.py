@@ -497,7 +497,7 @@ class Orchestrator:
                                 "role": "reference_image"}
                                for ref in s["anchor_refs"][:9]]
                 params = s.get("source", {}).get("params") or {}
-                tier = params.get("seedance_tier", "fast")
+                tier = params.get("seedance_tier", "quality")
                 engine_prompt = params.get("engine_prompt")
                 if not engine_prompt and not self.dry_run:
                     # 3.5 分片的根因：中文意图直喂引擎 = 跳过知识包纪律——结构上禁止

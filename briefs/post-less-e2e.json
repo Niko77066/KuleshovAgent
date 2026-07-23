@@ -1,0 +1,19 @@
+{
+  "film": "post-less-e2e",
+  "title": "为什么越长大越不爱发朋友圈",
+  "topic": "越长大越不爱发朋友圈：不是变冷漠，而是把表达欲收回给自己——从「随时想被看见」到「有些开心不必公示」的心境转变，一段关于成年人体面的独白",
+  "audience": "25-35 岁都市青年（小红书/朋友圈，深夜情绪共鸣场景）",
+  "format": "faceless_explainer",
+  "style_pack": "whiteboard-generalist",
+  "duration_s": 45,
+  "aspect": "9:16",
+  "outcome": "让观众在‘我也是这样’的共鸣里被轻轻安慰，愿意收藏并转给同频的朋友，感到不发朋友圈是一种成长而非孤僻",
+  "done_means": "情绪有一条清晰的转变弧线（从在意→释然）；至少一个具体可感的生活细节（不是空泛鸡汤）；结尾落在自洽的松弛而非说教",
+  "brand_forbidden": [
+    "不点名任何社交平台竞品",
+    "不贩卖焦虑/不制造对立"
+  ],
+  "topic_flags": [],
+  "notes": "E2E 能力测试 · 主测空白风格包：style_pack 故意留空，走 choosing-visual-style 路由。选题是纯情感/生活方式反思，既无证据链诉求（非 research-dossier）也非概念机制讲解（非 pixel-explainer），预期路由低置信 → 兜底落 whiteboard-generalist（spec §9），用来验证空白风格包的全链路与兜底下限。",
+  "budget_cap_usd": 15.0
+}

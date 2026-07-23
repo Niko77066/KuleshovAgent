@@ -5,7 +5,7 @@
 ## 接入（已定并冒烟，2026-07-14；契约源自 grain `ark-video-client.ts` / `fal.ts` + 实测）
 
 - 网关：`$ARK_VIDEO_API_BASE_URL`（https://new-api.neodrop.ai），鉴权 `Authorization: Bearer $ARK_VIDEO_API_KEY`，均在仓库根 `.env`；
-- 模型名：**`doubao-seedance-2-0-260128`**（标准款）。备选：`-fast-260128`（快、低质）/ `-mini-260615`。**禁用不带日期的别名**（如 `doubao-seedance-2-0-pro`）——default 分组未挂渠道，直接 503 `model_not_found`；
+- 模型名：**`doubao-seedance-2-0-260128`**（唯一档 quality；`-fast`/`-mini` 网关不通，2026-07-23 已从工具面删除）。**禁用不带日期的别名**（如 `doubao-seedance-2-0-pro`）——default 分组未挂渠道，直接 503 `model_not_found`；
 - 计费：响应头 `x-oneapi-request-id` 是成本反查凭据，**每次调用连同 payload 一起留痕进 `ledger.costs`**；参考：满价一条约 $2.7。
 
 ### 请求契约（字段全挂 `metadata` 下，与顶层混用会被忽略或拒绝）

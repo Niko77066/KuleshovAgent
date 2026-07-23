@@ -36,7 +36,7 @@ GEN_CONCURRENCY = 3          # 网关并发闸实测默认
 
 # 预算预留的成本估算表（[默认策略] 估算值，Post-Hook 以实际成本冲销）
 COST_EST = {
-    ("seedance", "quality"): 3.0, ("seedance", "fast"): 1.2, ("seedance", "mini"): 0.4,
+    ("seedance", "quality"): 3.0,   # 仅 quality 单档（2026-07-23 拍板：fast/mini 网关不通已删）
     ("gpt_image", None): 0.08, ("tts_minimax", None): 0.3, ("footage", None): 0.0,
 }
 
@@ -246,12 +246,23 @@ class ToolFace:
             {"op": "set", "path": "audio.timeline",
              "value": {k: timeline[k] for k in ("file", "source", "duration_s", "sections")}},
         ], revision="音频先行：真实时钟落定")
-        tc = tts_minimax.transcript_check(vo, text,
-                                          self.project / "evidence" / "transcript-check.json",
-                                          dry_run=self.dry_run)
+        tc_f = self.project / "evidence" / "transcript-check.json"
+        tc = tts_minimax.transcript_check(vo, text, tc_f, dry_run=self.dry_run)
+        # 本地 whisper 缺席不再 DEBT 放行——gemini input_audio 真听转写+校对（唯一真听通道）
+        if tc.get("debt") and not self.dry_run:
+            sections = (timeline.get("sections")
+                        or [{"id": "n01", "t": [0, timeline.get("duration_s", 0)], "text": text}])
+            aq = judge.audio_qc(vo, sections,
+                                self.project / "evidence" / "audio-qc.json")
+            tc = {"ok": aq.get("ok"), "accuracy": aq.get("accuracy"),
+                  "tool": aq.get("tool"),
+                  "detail": (f"回转写 {aq.get('accuracy')}≥{aq.get('acc_min')}；"
+                             f"字幕/音频校对 {len(aq.get('subtitle_audio_issues') or [])} 条；"
+                             f"音质 {aq.get('audio', {}).get('mixing', '')}"[:200])}
         self.ledger.gate("audio.transcript_check", status="pass" if tc.get("ok") else "fail",
-                         tool="mlx_whisper" if not tc.get("debt") else "debt",
-                         evidence_files=["evidence/transcript-check.json"],
+                         tool=tc.get("tool") or ("mlx_whisper" if not tc.get("debt") else "debt"),
+                         evidence_files=["evidence/transcript-check.json",
+                                         "evidence/audio-qc.json"],
                          detail=tc.get("detail", "") or tc.get("debt", ""))
         post_hook._sync_spent(self.project, self.ledger)
         if not tc.get("ok"):
@@ -351,7 +362,7 @@ class ToolFace:
                                for ref in s["anchor_refs"][:9]]
                 res = seedance.generate(engine_prompt or s.get("motion") or s["intent"],
                                         out, duration_s=int(dur), ratio=self.aspect,
-                                        content=content, tier=tier or "fast",
+                                        content=content, tier=tier or "quality",
                                         dry_run=self.dry_run)
                 return post_hook.settle_generation(
                     self.project, self.ledger, provider="seedance", target_id=sid,
@@ -466,8 +477,15 @@ class ToolFace:
         elif kind == "final":
             out = self.project / "out" / "final.mp4"
             shots = gates.read(str(self.project), "shots")
-            manifest = [{"id": s["id"], "t": s["t"], "intent": s["intent"],
-                         "provider": s["source"]["provider"]} for s in shots]
+            tl = gates.read(str(self.project), "audio.timeline") or {}
+            manifest = {
+                "shots": [{"id": s["id"], "t": s["t"], "intent": s["intent"],
+                           "provider": s["source"]["provider"]} for s in shots],
+                # 音频文本事实（网关 input_audio 被静默丢弃，评委听不到音轨——
+                # 给旁白时间轴让 D5 至少能判文案×画面对位；混音/音色仍按证据不足）
+                "audio_facts": {"duration_s": tl.get("duration_s"),
+                                "narration_sections": tl.get("sections") or []},
+            }
             report_f = ev_dir / "judge-report-final.json"
             report = judge.judge_final(out, manifest, report_f, dry_run=self.dry_run)
             gate_id = "judge.final"

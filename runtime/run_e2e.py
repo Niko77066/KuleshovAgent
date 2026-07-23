@@ -58,7 +58,7 @@ def main() -> int:
     p1.add_argument("--legacy", action="store_true",
                     help="v0 程序主循环（orchestrator）——对照与应急通道")
     p1.add_argument("--runtime", default="gpt56sol", choices=["kimi_k3", "gpt56sol"],
-                    help="EP runtime（默认 gpt56sol 过渡态；K3 冒烟+shadow 过后切 kimi_k3）")
+                    help="EP runtime（默认 gpt56sol/codex，2026-07-23 拍板；kimi_k3 为 fallback）")
     p2 = sub.add_parser("record-score")
     p2.add_argument("project", type=Path)
     p2.add_argument("--score", type=float, required=True)

@@ -24,7 +24,7 @@
    "type": "stage",
    "path": "skills/stages/composing-video/SKILL.md",
    "version": "1",
-   "sha256": "e1b2cf67e6da7ce4abdf44245c53bfd9bdb1bb5bbabe5ab72b828f4d3706d235",
+   "sha256": "480fe007b085abbe0af21145d98511e963837e4d2fed8a0bb347331c9b451eef",
    "required_references": [],
    "references": [
     "skills/stages/composing-video/references/gsap-fallback-shim.md",
@@ -48,7 +48,7 @@
    "type": "stage",
    "path": "skills/stages/designing-storyboard/SKILL.md",
    "version": "1",
-   "sha256": "0c80570c4e625e3a07c58f653119a2137eeb7637f0e5325b706fe2d275486e04",
+   "sha256": "f8c49b0267360e0098f619011d2ffb61d4c0bd83d4dd81b06359c0895bcfac7b",
    "required_references": [],
    "references": [
     "skills/stages/designing-storyboard/references/visual-selfcheck.md"
