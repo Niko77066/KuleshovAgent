@@ -188,7 +188,8 @@ advance_stage——门未全绿会被拒并回 violations，修完重交。
                 raise
             except TurnFailed as e:
                 if not self._maybe_fallback(e):
-                    raise NeedsUser(f"runtime 失败（{e.kind}）且无 fallback 可用：{e}")
+                    raise NeedsUser(f"runtime 失败（{e.kind}）且无 fallback 可用：{e}",
+                                    code=f"RUNTIME_{e.kind.upper()}")
                 continue
             out = _safe_json(result.final_text)
             self.face.ledger.event("ep_turn", turn=turn, runtime=self.runtime.name,
@@ -216,7 +217,7 @@ advance_stage——门未全绿会被拒并回 violations，修完重交。
                     exhausted_streak, last_exhausted_stage = 1, stage
                 if exhausted_streak >= 2:
                     raise NeedsUser(f"阶段 {stage} 连续 {exhausted_streak} 个 turn 触顶"
-                                    "且无进展——空转停点问人")
+                                    "且无进展——空转停点问人", code="EP_NO_CONVERGENCE")
                 continue
             exhausted_streak, last_exhausted_stage = 0, None
             if isinstance(out, dict) and out.get("needs_user"):
@@ -226,7 +227,8 @@ advance_stage——门未全绿会被拒并回 violations，修完重交。
                 if final is not None:
                     return final
                 # EP 自报 done 但实测未到 review——不信自报，回喂继续
-        raise NeedsUser(f"EP 主循环 {MAX_EP_TURNS} 轮未收束——停点问人")
+        raise NeedsUser(f"EP 主循环 {MAX_EP_TURNS} 轮未收束——停点问人",
+                        code="EP_NO_CONVERGENCE")
 
     def _continue_prompt(self) -> str:
         return (self._perceive() +
