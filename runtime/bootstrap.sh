@@ -8,7 +8,10 @@ cd "$(dirname "$0")/.."
 
 PY="${KULESHOV_PYTHON:-$(command -v python3.12 || command -v python3)}"
 
-echo "== KuleshovAgent bootstrap（仓根: $PWD）"
+# 变量后紧跟中文必须 ${...} 花括号定界：macOS 系统 bash 3.2 在 UTF-8 locale 下
+# 会把 $PWD 后那个全角"）"的首字节吞进变量名（→ set -u 报 "PWD…: unbound variable"），
+# ${PWD} 显式定界可绕过（与 bash 版本/locale 无关）。
+echo "== KuleshovAgent bootstrap（仓根: ${PWD}）"
 
 [ -x "$PY" ] || { echo "✗ python3.12 缺席（export KULESHOV_PYTHON 指定）"; exit 1; }
 [ -f .env ]  || { echo "✗ .env 缺席——按 .env.example 配置密钥（本仓自持，不再软链母仓）"; exit 1; }
