@@ -107,7 +107,7 @@ def test_scripted_ep_reaches_review(loop):
             "transitions": ["hard_cut"], "lut": None, "grain": None,
             "loudness_lufs": -14}},
         {"op": "set", "path": "meta.style_notes", "value": {
-            "visual_handle": "全片米白底 + 手写体标注 + 固定俯拍机位（whiteboard 手柄声明）"}},
+            "visual_handle": "统一冷调证据蓝 + 等宽数字字体 + 硬切节奏（手柄由选题生成）"}},
     ], reason="分镜定稿（全局屏障三）"))
     ok(f.tool_advance_stage(target="anchors"))
 
