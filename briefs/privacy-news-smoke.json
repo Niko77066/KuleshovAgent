@@ -4,7 +4,7 @@
   "topic": "近期 AI 隐私与数据泄露热点新闻一则：专业解读 + 安全提醒，收束到六场景（法律/医疗/心理/职场/金融/科研）中的隐私计算价值",
   "audience": "荆华密算官号受众（企业与专业人士）",
   "format": "faceless_news_recap",
-  "style_pack": "case-file",
+  "style_pack": "research-dossier",
   "duration_s": 60,
   "aspect": "9:16",
   "notes": "case-file 链路冒烟（对照母仓 openai-78m-logs）。企业号红线：不渲染恐慌、不贬损同业、事实必须有出处。冒烟口径 ~60s。",

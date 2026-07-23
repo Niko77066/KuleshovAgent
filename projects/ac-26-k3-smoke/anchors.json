@@ -1,0 +1,37 @@
+{
+  "film": "ac-26-k3-smoke",
+  "dry_run": true,
+  "note": "hero01–03 = 全片风格锚（视觉承诺定调帧，非分镜）；锚点静帧禁一切文字数字——数字/大字卡/字幕一律 compose 期 overlay；@Image 编号一经分配全片固定不换序。",
+  "anchors": [
+    {
+      "id": "hero01",
+      "kind": "hero_style",
+      "ref": "@Image1",
+      "aspect": "9:16",
+      "canvas": "1080x1920",
+      "status": "placeholder_dry_run",
+      "image": "anchors/hero01.png",
+      "intent": "9:16 16-bit pixel art illustration on aged atlas paper texture with film grain: three pixel hands press three retro air-conditioner remote controls side by side, the blank LCD screens glowing warm #FFD21E with no digits, dithered ink outlines in #2B2118, muted paper base #C9A876, subtle gilt #C9932B rim light, no text, no numbers, no faces, no charts"
+    },
+    {
+      "id": "hero02",
+      "kind": "hero_style",
+      "ref": "@Image2",
+      "aspect": "9:16",
+      "canvas": "1080x1920",
+      "status": "placeholder_dry_run",
+      "image": "anchors/hero02.png",
+      "intent": "9:16 16-bit pixel art illustration on aged atlas paper texture with film grain: an open official document with a round red #C0392B seal lying on a desk, behind it three tiny pixel landmarks — a Chinese pavilion, Tokyo Tower, the Empire State Building — each holding a small blank plate with no writing, dithered ink outlines #2B2118, paper base #C9A876, no text, no numbers, no faces"
+    },
+    {
+      "id": "hero03",
+      "kind": "hero_style",
+      "ref": "@Image3",
+      "aspect": "9:16",
+      "canvas": "1080x1920",
+      "status": "placeholder_dry_run",
+      "image": "anchors/hero03.png",
+      "intent": "9:16 16-bit pixel art illustration on aged atlas paper texture with film grain: three pixel forearms locked in a three-way arm-wrestle grip over a wooden table, sleeves patterned with a thermometer motif, a coin motif and an official-seal motif, a retro remote control with a blank glowing screen resting on the table, dramatic ink shadows #2B2118, accent glow #FFD21E, no text, no numbers, no faces"
+    }
+  ]
+}

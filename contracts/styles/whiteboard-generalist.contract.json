@@ -1,0 +1,44 @@
+{
+  "schema": "style-contract@1",
+  "style_pack": "whiteboard-generalist",
+  "source": "新建（spec v2 §9.3 公测兜底包）。『白板』是信息组织方式不是画风——合同只立可机械判定的下限门；『统一视觉手柄是否成立』『模板味』交 Judge，不做正则门（§0 拍板 7）。",
+  "denominators": "一切份额分母 = audio.timeline.duration_s（真实音频总长）。",
+  "amend_policy": "数值仅可在各自 amend 带宽内调整：ir patch 写 meta.contract_amendments[\"<dotted.path>\"]（自动记 ledger）。越出带宽 = 合同违约——带 contract_violation 标记停 review 候审（禁 delivered）。本文件生产期内对生产 agent 只读。",
+  "incompatible_topics": [
+    "realistic_person_reenactment"
+  ],
+  "_incompatible_note": "三包共同规则（§9）：真人题材只允许符号化角色/叙事替身。兜底包对选题最大限度开放，仅此一条硬不兼容。",
+  "plan": {
+    "visual_handle_declared": {
+      "value": 1,
+      "amend": [
+        1,
+        1
+      ],
+      "basis": "机械项：全片统一的色彩/字体/节奏或重复视觉手柄的**声明在场**（meta.style_notes.visual_handle 非空）。声明是否成立交 Judge——合同只查在场性。"
+    }
+  },
+  "render": {
+    "static_hold_ratio_max": {
+      "value": 0.6,
+      "amend": [
+        0.45,
+        0.7
+      ],
+      "basis": "兜底包下限门：未经母仓实测标定（[实验假设]），带宽放宽待首批公测片回填。防幻灯片化的底线不放弃。"
+    },
+    "min_video_elements": {
+      "value": 2,
+      "amend": [
+        1,
+        99
+      ],
+      "basis": "真运动元素的物理存在证明（compose 内 <video> 计数）。[实验假设] 待公测片校准。"
+    }
+  },
+  "inviolable": [
+    "每镜只承担一个主要传播意图（2-2-video 纪律原则化）",
+    "生成后 ffprobe 验证真实时长——自报与实测矛盾以实测为准",
+    "换个选题仍完全成立的模板化画面 = 不合格（Judge 模板味专项，不做正则门）"
+  ]
+}

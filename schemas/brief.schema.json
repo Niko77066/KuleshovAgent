@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kuleshov-agent/brief.schema.json",
+  "title": "结构化 Brief（spec v2 §7.2：花任何钱之前定稿并锁定）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["film", "title", "topic", "audience", "format", "duration_s", "aspect",
+               "outcome", "done_means"],
+  "properties": {
+    "film": {"type": "string", "description": "projects/<film> 目录名"},
+    "title": {"type": "string"},
+    "topic": {"type": "string", "description": "选题一句话"},
+    "audience": {"type": "string", "description": "给谁看：受众与语境（平台/时机）"},
+    "format": {"type": "string", "enum": ["faceless_explainer", "faceless_news_recap"]},
+    "style_pack": {"type": "string", "description": "留空 = 走 choosing-visual-style 路由"},
+    "duration_s": {"type": "number", "minimum": 10, "maximum": 600},
+    "aspect": {"type": "string", "enum": ["16:9", "9:16"]},
+    "outcome": {"type": "string", "description": "要什么结果：这条片存在的理由"},
+    "done_means": {"type": "string", "description": "什么叫完成：验收标准"},
+    "brand_forbidden": {"type": "array", "items": {"type": "string"},
+                        "description": "品牌禁区（颜色/用语/竞品）"},
+    "topic_flags": {
+      "type": "array",
+      "description": "风险预检标记——Pre-Hook 拿它对合同 incompatible_topics 硬判（哈兰德 #3）。如实填写，漏填算 brief 环节责任",
+      "items": {"type": "string", "enum": [
+        "realistic_person_reenactment", "realistic_person_news",
+        "portrait_replication", "evidence_investigation",
+        "photoreal_product_ad", "unsourced_opinion"]}
+    },
+    "open_questions": {
+      "type": "array",
+      "description": "未决问题与系统代答假设（逐条列出交用户确认）",
+      "items": {"type": "object", "required": ["question", "assumed"],
+                "properties": {"question": {"type": "string"},
+                               "assumed": {"type": "string"},
+                               "confirmed": {"type": "boolean"}}}
+    },
+    "notes": {"type": "string"},
+    "budget_cap_usd": {"type": "number", "minimum": 0, "default": 30}
+  }
+}

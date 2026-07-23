@@ -1,0 +1,174 @@
+{
+ "schema": "skill-registry@1",
+ "skills": [
+  {
+   "name": "building-reference-assets",
+   "type": "stage",
+   "path": "skills/stages/building-reference-assets/SKILL.md",
+   "version": "1",
+   "sha256": "3f48816c1ec57cb98211f98e0800582d5c219135490a6a7e4e3c9bb1d576b42d",
+   "required_references": [],
+   "references": []
+  },
+  {
+   "name": "choosing-visual-style",
+   "type": "stage",
+   "path": "skills/stages/choosing-visual-style/SKILL.md",
+   "version": "1",
+   "sha256": "584811d0260188c94dfa439a9066ec12a3302f208d6ad4d9cfc742e5c0b907bd",
+   "required_references": [],
+   "references": []
+  },
+  {
+   "name": "composing-video",
+   "type": "stage",
+   "path": "skills/stages/composing-video/SKILL.md",
+   "version": "1",
+   "sha256": "71d7baabc655c26cb71a549d7ac9022d9d1a5680251b6a1f585f317c70dfbd89",
+   "required_references": [],
+   "references": [
+    "skills/stages/composing-video/references/hyperframes.md",
+    "skills/stages/composing-video/references/server-render.md"
+   ]
+  },
+  {
+   "name": "conducting-research",
+   "type": "stage",
+   "path": "skills/stages/conducting-research/SKILL.md",
+   "version": "1",
+   "sha256": "a33cc7eaff6ec1c31b7608550e89a42a378164c228a755c969fd6f3de2f60c33",
+   "required_references": [],
+   "references": [
+    "skills/stages/conducting-research/references/footage-sourcing.md"
+   ]
+  },
+  {
+   "name": "designing-storyboard",
+   "type": "stage",
+   "path": "skills/stages/designing-storyboard/SKILL.md",
+   "version": "1",
+   "sha256": "0c80570c4e625e3a07c58f653119a2137eeb7637f0e5325b706fe2d275486e04",
+   "required_references": [],
+   "references": [
+    "skills/stages/designing-storyboard/references/visual-selfcheck.md"
+   ]
+  },
+  {
+   "name": "generating-shot-motion",
+   "type": "stage",
+   "path": "skills/stages/generating-shot-motion/SKILL.md",
+   "version": "1",
+   "sha256": "bdc25be7fb81b0be6cf40e9c9a8eadebd7e2c38d24e028261cebcbd64bfe7d51",
+   "required_references": [],
+   "references": [
+    "skills/stages/generating-shot-motion/references/avatar.md",
+    "skills/stages/generating-shot-motion/references/collage-broll.md",
+    "skills/stages/generating-shot-motion/references/image-motion.md",
+    "skills/stages/generating-shot-motion/references/seedance.md"
+   ]
+  },
+  {
+   "name": "humanizing-copy",
+   "type": "stage",
+   "path": "skills/stages/humanizing-copy/SKILL.md",
+   "version": "1",
+   "sha256": "7f2e013839c801292e0cd85afe5922380c39a70fb0d898a5c81c2a8fe605f6d7",
+   "required_references": [],
+   "references": []
+  },
+  {
+   "name": "interviewing-brief",
+   "type": "stage",
+   "path": "skills/stages/interviewing-brief/SKILL.md",
+   "version": "1",
+   "sha256": "ae3e0f9e4f6bddcc062882f46e8a48816d82a771e46ec19d5cb926a5a4a550c1",
+   "required_references": [],
+   "references": []
+  },
+  {
+   "name": "judging-video",
+   "type": "stage",
+   "path": "skills/stages/judging-video/SKILL.md",
+   "version": "1",
+   "sha256": "02adaa7cffab4964ac31c49fc79cb578ee0cdb076a083ebe9963f4ab5fdc83a9",
+   "required_references": [],
+   "references": []
+  },
+  {
+   "name": "synthesizing-audio",
+   "type": "stage",
+   "path": "skills/stages/synthesizing-audio/SKILL.md",
+   "version": "1",
+   "sha256": "e7dce60b19c4dbc3a1fd4a283561cabbfc9ccc90923ec6c81c338351f76c638a",
+   "required_references": [],
+   "references": [
+    "skills/stages/synthesizing-audio/references/bgm.md",
+    "skills/stages/synthesizing-audio/references/forced-alignment.md",
+    "skills/stages/synthesizing-audio/references/minimax-voices.md",
+    "skills/stages/synthesizing-audio/references/narration-voice.md",
+    "skills/stages/synthesizing-audio/references/tts-audio.md"
+   ]
+  },
+  {
+   "name": "writing-natural-script",
+   "type": "stage",
+   "path": "skills/stages/writing-natural-script/SKILL.md",
+   "version": "1",
+   "sha256": "6d2e7d103bc1aa30c7beeae2251dd8605ffc41c5f2ee8cdb15cbbe648d2c956a",
+   "required_references": [
+    "stages/humanizing-copy/SKILL.md"
+   ],
+   "references": []
+  },
+  {
+   "name": "rednote-mentor",
+   "type": "scene",
+   "path": "skills/scenes/rednote-publishing/SKILL.md",
+   "version": "0",
+   "sha256": "b3e9e49a8645dfadbfbf4dec38ff644d9459901f1f5c0b8967db969d7ca98055",
+   "required_references": [],
+   "references": [
+    "skills/scenes/rednote-publishing/references/compliance.md",
+    "skills/scenes/rednote-publishing/references/note-workshop.md",
+    "skills/scenes/rednote-publishing/references/platform-mechanics.md",
+    "skills/scenes/rednote-publishing/references/topic-system.md"
+   ]
+  },
+  {
+   "name": "pixel-explainer",
+   "type": "style",
+   "path": "skills/styles/pixel-explainer/SKILL.md",
+   "version": "1",
+   "sha256": "c8772a3eaa41e6d9c1943fbe8ebcc1c7d58a79135c4337a28d12697dabbf5f25",
+   "required_references": [],
+   "references": [],
+   "contract": "contracts/styles/pixel-explainer.contract.json",
+   "contract_sha256": "22cbb97a10fd9edd0d129630c004a3ee45592f60fdb0345b7ebb506f95cab1ba",
+   "usable": true
+  },
+  {
+   "name": "research-dossier",
+   "type": "style",
+   "path": "skills/styles/research-dossier/SKILL.md",
+   "version": "1",
+   "sha256": "4768d3370ae20a0225aa8390aaf8e70770ea10f1d21d37c0ae87201b3cc0a467",
+   "required_references": [],
+   "references": [],
+   "contract": "contracts/styles/research-dossier.contract.json",
+   "contract_sha256": "1d9876a9394f2d9fff14294a8cff809e9377b4a56e88c20c8958120043f4337d",
+   "usable": true
+  },
+  {
+   "name": "whiteboard-generalist",
+   "type": "style",
+   "path": "skills/styles/whiteboard-generalist/SKILL.md",
+   "version": "1",
+   "sha256": "353f51078593f46271036541f345b7a8615a1da7f89ba86f0dbe234fe1e2c67a",
+   "required_references": [],
+   "references": [],
+   "contract": "contracts/styles/whiteboard-generalist.contract.json",
+   "contract_sha256": "9a9cbc4605a4943bcd281f81e610cf269718e76b2da8423e5fa34081ca11f10f",
+   "usable": true
+  }
+ ]
+}

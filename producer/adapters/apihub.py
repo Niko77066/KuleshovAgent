@@ -19,4 +19,4 @@ TTS/评委走的是 new-api.neodrop.ai。
 """
 
 ENV_TOKEN = "API_HUB_TOKEN"
-MOTHER_KNOWLEDGE = "~/kuleshov/.claude/skills/produce/references/footage-sourcing.md"
+KNOWLEDGE = "skills/stages/conducting-research/references/footage-sourcing.md"

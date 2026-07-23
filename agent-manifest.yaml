@@ -1,41 +1,40 @@
-# KuleshovAgent 指令与角色清单（v0 · 2026-07-21）
-# 由来：Codex 环境里通用 skill 与 produce SOP 打架、agent 挑顺手解释的教训——
-# 多套权威必须有机器可读的优先级，且角色与模型解耦（推理执行器可替换）。
+# KuleshovAgent 指令与角色清单（v2 · 2026-07-22，随 docs/agent-spec-v2.md 定稿）
+# 由来：多套权威必须有机器可读的优先级，且角色与模型解耦（AgentRuntime 可替换）。
 
 pipeline: kuleshov-agent-mvp
-pipeline_version: m1-v2
+pipeline_version: v2
 
-# 冲突时高者胜；Director 不得引用低优先级文本推翻高优先级合同
+# 冲突时高者胜；EP 不得引用低优先级文本推翻高优先级合同
 instruction_precedence:
   - user_override          # 用户当次显式指令
-  - taste_constitution     # 品味宪法（母仓 CLAUDE.md，宪法级裁决停点问人）
+  - taste_constitution     # constitution/constitution.md（vendored 草案，宪法级裁决停点问人）
   - project_contract       # 本片 film.json 承诺 + approval_policy
-  - style_contract         # styles/<pack>/contract.json（带宽内 amend，越界=违约）
-  - pipeline_sop           # 十阶段 SOP（母仓 produce skill 的状态机化）
-  - provider_adapter       # 引擎知识包（按镜头路由按需加载）
+  - style_contract         # contracts/styles/<id>.contract.json（带宽内 amend，越界=违约）
+  - stage_skill            # skills/stages|scenes|styles（经 load_skill 注入，registry 校验哈希）
+  - provider_adapter       # 引擎知识包（环节 skill references，按镜头路由按需加载）
 
 roles:
-  ep_director:
-    charge: [选题, 剧本, 全局分镜, 来源路由提案, 失败归因]
-    model: claude            # 可替换；五片实验证明包不锁模型、质量靠回路
-    forbidden: [直写 film.json, 直调 provider, 自评放行, 修改风格合同]
-  sub_directors:
-    anchors: {fanout: per_shot_group, context: 窄任务卡}
-    motion:  {fanout: per_shot_group, context: 窄任务卡}
-    charge_note: 只返回提案与资产，入库由 producer 核验执行
+  ep_agent:
+    charge: [brief 访谈, 选题, 剧本, 全局时间轴, 分镜, 来源路由, 批量派发, 失败归因, 返工策略]
+    runtime: kimi_chat        # 生产默认 Kimi K3 推理 MAX（runtime/models.yaml）
+    fallback: codex_exec      # GPT-5.6-sol high；切换必须落账本 runtime_fallback 事件
+    forbidden: [直写 film.json, 直调 provider, 标 qc_pass, 预留外花钱, 修改任何合同]
+    barriers_single_context: [剧本定稿, 全片时间轴定稿, 分镜定稿]   # 不拆给 subagent [不变式]
+  subagent_policy:            # §7.1 准入三条；同质镜头并发不用 subagent（§6）
+    admit_when: [judge 隔离, 异质深度调研, 上下文预算隔离]
+    note: subagent 走同一工具与护栏面，只交提案与资产；EP 只留决策摘要
   producer:
-    charge: [状态机, 门禁, 预算, provider 调用, 幂等重试熔断, 证据, 事件日志]
-    kind: deterministic_runtime   # 20% LLM / 80% 代码——不可被提示词说服
+    charge: [工具注册表, Pre/Post Hook, 状态机, 预算预留, provider 调用, 幂等 lease, 证据, 三账]
+    kind: deterministic_runtime   # 不可被提示词说服；Hook 只读结构化输入
   judge:
     charge: [hero_frames 门, final 门]
-    models: [kimi-k3, google/gemini-3.1-pro-preview, gemini-3.5-flash]  # fallback 链
-    evidence: 隔离证据包（原生视频优先，禁抽帧；无引用判无效）
-    veto: false               # 先校准后放权：Spearman ρ≥0.7 且无系统性放水，由作者拍板改 true
+    models: [kimi-k3, gemini-3.5-flash]   # §11 用户拍板：K3 默认（活体冒烟后转正），gemini fallback
+    evidence: 隔离证据包（原生视频优先；无镜头 ID/时间码引用判无效）
+    veto: false               # 先校准后放权：Golden 库为空，ρ≥0.7 校准完成前 fail 降级为警示留痕
 
 render_policy:
-  default: remote_http        # 母仓 2026-07-20 双跑验收
-  fallback: none              # 2026-07-21 用户拍板：本地 docker 退役，渲染机不可用=停点问人
-                              # （同日拍板：TTS 只走 MiniMax，seed-audio 退役）
+  default: remote_http        # 渲染机是唯一渲染通路
+  fallback: none              # 不可用 = 停点问人（2026-07-21 拍板；TTS 只走 MiniMax）
 
 delegation:                   # 端到端授权的显式留痕（防"EP 代决"写成"用户已批准"）
   record_in: meta.approval_policy

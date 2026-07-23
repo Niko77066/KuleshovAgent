@@ -32,8 +32,8 @@ def load_env() -> dict[str, str]:
                     k, _, v = line.partition("=")
                     vals[k.strip()] = v.strip().strip('"').strip("'")
         vals.update({k: v for k, v in os.environ.items() if k in vals or k.startswith(
-            ("NEW_API", "MINIMAX", "KIMI", "GEMINI", "PEXELS", "PIXABAY", "API_HUB",
-             "FFMPEG_RENDER", "RENDER_", "ARK_VIDEO", "FAL_"))})
+            ("NEW_API", "MINIMAX", "KIMI", "MOONSHOT", "GEMINI", "PEXELS", "PIXABAY",
+             "API_HUB", "FFMPEG_RENDER", "RENDER_", "ARK_VIDEO", "FAL_", "AWS_"))})
         _env_cache = vals
     return _env_cache
 

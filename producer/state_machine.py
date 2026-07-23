@@ -30,12 +30,14 @@ TRANSITION_GATES: dict[str, list[str]] = {
     "audio": ["judge.hero_frames"],                      # 品味门 fail = 禁止铺开生产
     "storyboard": ["timeline.commitment", "audio.transcript_check"],
     "anchors": ["refs", "timeline.coverage", "groups.arithmetic", "slides.risk",
-                "style.contract.plan", "capability.preflight"],
+                "style.contract.plan", "capability.preflight", "style.visual_handle"],
     "motion": ["anchors.selected"],
     "compose": ["baked.evidence"],
     "review": ["edit.transitions", "compose.lint"],
+    # 2026-07-23 用户拍板：人工评分从出厂门降级为异步校准语料登记——成片直接发出，
+    # 修改意见走返工回路；contract_violation 候审逻辑不变（仍禁 deliver）
     "deliver": ["render.metrics", "style.contract.render", "judge.final",
-                "loudness", "blackframe", "human_score.recorded"],
+                "loudness", "blackframe"],
 }
 
 # 违约出厂通道：style.contract.* 有未清 error 时可停在 review 带标记候审，

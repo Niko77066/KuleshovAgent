@@ -1,0 +1,647 @@
+{
+  "meta": {
+    "title": "一人食的第一年",
+    "format": "faceless_explainer",
+    "style_pack": "whiteboard-generalist",
+    "commitment": {
+      "type": "",
+      "duration_s": 45.0,
+      "tolerance_pct": 20.0
+    },
+    "aspect": "9:16",
+    "budget": {
+      "cap_usd": 10.0,
+      "spent_usd": 0.0
+    },
+    "pipeline_version": "m0-v1",
+    "schema_version": "m1-v1",
+    "status": "deliver",
+    "contract_amendments": {}
+  },
+  "audio": {
+    "voiceover": {
+      "file": "audio/voiceover.mp3",
+      "status": "generated",
+      "text_prompt_file": "script/narration.json",
+      "gen": {
+        "model": "speech-2.8-hd",
+        "prompt": "narration.json 全文",
+        "params": {},
+        "refs": [],
+        "request_id": "1c2113119963",
+        "cost_usd": 0.0,
+        "duration_actual_s": 40.888889,
+        "file": "/Users/admin/KuleshovAgent/.claude/worktrees/agent-spec-upgrade-3c1dec/projects/solo-dinner-e2e/audio/voiceover.mp3",
+        "dry_run": true
+      }
+    },
+    "timeline": {
+      "file": "audio/voiceover.mp3",
+      "source": "tts_minimax + section-estimate（DEBT：词级对齐出厂前补）",
+      "duration_s": 40.889,
+      "sections": [
+        {
+          "id": "sec01",
+          "t": [
+            0.0,
+            4.444
+          ],
+          "text": "下班，开门，一个人。包一扔，冰箱灯亮了。今晚吃什么？"
+        },
+        {
+          "id": "sec02",
+          "t": [
+            4.444,
+            11.333
+          ],
+          "text": "外卖盒堆了三天，盒子比碗多。对付一顿，胃和心都是空的，越对付越不想开火。"
+        },
+        {
+          "id": "sec03",
+          "t": [
+            11.333,
+            18.0
+          ],
+          "text": "第一道，葱油拌面。关键一步：葱段冷油下锅，小火熬到微焦，香气出来再拌面。"
+        },
+        {
+          "id": "sec04",
+          "t": [
+            18.0,
+            24.889
+          ],
+          "text": "第二道，抱蛋煎饺。冻饺子不解冻，直接下锅，水快烧干时淋蛋液，盖盖焖一分钟。"
+        },
+        {
+          "id": "sec05",
+          "t": [
+            24.889,
+            30.222
+          ],
+          "text": "第三道，泡菜豆腐汤。泡菜先干锅炒香再加水，豆腐最后放，嫩。"
+        },
+        {
+          "id": "sec06",
+          "t": [
+            30.222,
+            36.0
+          ],
+          "text": "菜上桌，还差一步：用最喜欢的那只碗，手机翻面扣下，开一盏小灯。"
+        },
+        {
+          "id": "sec07",
+          "t": [
+            36.0,
+            40.889
+          ],
+          "text": "一个人吃饭，不是凑合，是你在照顾自己。今天也辛苦了。"
+        }
+      ]
+    }
+  },
+  "anchors": [
+    {
+      "id": "hero01",
+      "type": "hero_frame",
+      "intent": "Warm flat illustration with soft paper-grain texture. A small round dining table at night, everything gathered inside a single circle of warm lamplight: a bowl of scallion-oil noodles topped with golden fried scallion segments, wooden chopsticks resting on the bowl, a tiny ceramic dish holding a door key, a smartphone lying face down. Cream-white tablecloth, scallion green and egg-yolk yellow accents, deep warm shadow outside the light circle, gentle steam, cozy quiet evening mood. Minimalist composition, vertical 9:16. No people, no hands, no text, no letters, no numbers, no watermark.",
+      "status": "generated",
+      "file": "anchors/hero01.png",
+      "used_by": [],
+      "candidates": [],
+      "gen": {
+        "model": "gpt-image-2",
+        "prompt": "Warm flat illustration with soft paper-grain texture. A small round dining table at night, everything gathered inside a single circle of warm lamplight: a bowl of scallion-oil noodles topped with golden fried scallion segments, wooden chopsticks resting on the bowl, a tiny ceramic dish holding a door key, a smartphone lying face down. Cream-white tablecloth, scallion green and egg-yolk yellow accents, deep warm shadow outside the light circle, gentle steam, cozy quiet evening mood. Minimalist composition, vertical 9:16. No people, no hands, no text, no letters, no numbers, no watermark.",
+        "params": {},
+        "refs": [],
+        "request_id": "559286fbfd72",
+        "cost_usd": 0.0,
+        "duration_actual_s": 0.0,
+        "file": "anchors/hero01.png",
+        "dry_run": true,
+        "sha256": "c2fafaa11291a0b82be02833f42021a4b325e74e540d774c181f18b68f3bcce3"
+      }
+    },
+    {
+      "id": "hero02",
+      "type": "hero_frame",
+      "intent": "Warm flat illustration with soft paper-grain texture. Top-down view of a kraft-paper recipe card lying inside a circle of warm lamplight on a cream-white tablecloth: a hand-drawn small pan with scallion segments sizzling in oil, loose scallion pieces and a small oil bottle beside the card, drawn arrows showing one simple step. Cream, scallion green and egg-yolk yellow palette, one kimchi-red accent thread, cozy evening mood, minimalist composition, vertical 9:16. No people, no hands, no text, no letters, no numbers, no watermark.",
+      "status": "generated",
+      "file": "anchors/hero02.png",
+      "used_by": [],
+      "candidates": [],
+      "gen": {
+        "model": "gpt-image-2",
+        "prompt": "Warm flat illustration with soft paper-grain texture. Top-down view of a kraft-paper recipe card lying inside a circle of warm lamplight on a cream-white tablecloth: a hand-drawn small pan with scallion segments sizzling in oil, loose scallion pieces and a small oil bottle beside the card, drawn arrows showing one simple step. Cream, scallion green and egg-yolk yellow palette, one kimchi-red accent thread, cozy evening mood, minimalist composition, vertical 9:16. No people, no hands, no text, no letters, no numbers, no watermark.",
+        "params": {},
+        "refs": [],
+        "request_id": "e2b8dab9bedd",
+        "cost_usd": 0.0,
+        "duration_actual_s": 0.0,
+        "file": "anchors/hero02.png",
+        "dry_run": true,
+        "sha256": "c2fafaa11291a0b82be02833f42021a4b325e74e540d774c181f18b68f3bcce3"
+      }
+    },
+    {
+      "id": "hero03",
+      "type": "hero_frame",
+      "intent": "Warm flat illustration with soft paper-grain texture. A cozy solo dinner table fully set inside a circle of warm lamplight at night: a bowl of scallion-oil noodles, a plate of pan-fried dumplings hugged by a golden egg layer, a small pot of red kimchi tofu soup gently steaming, one lit small table lamp, a smartphone face down at the edge of the light. Cream-white tablecloth, scallion green, egg-yolk yellow and kimchi red accents, calm contented mood, minimalist composition, vertical 9:16. No people, no hands, no text, no letters, no numbers, no watermark.",
+      "status": "generated",
+      "file": "anchors/hero03.png",
+      "used_by": [],
+      "candidates": [],
+      "gen": {
+        "model": "gpt-image-2",
+        "prompt": "Warm flat illustration with soft paper-grain texture. A cozy solo dinner table fully set inside a circle of warm lamplight at night: a bowl of scallion-oil noodles, a plate of pan-fried dumplings hugged by a golden egg layer, a small pot of red kimchi tofu soup gently steaming, one lit small table lamp, a smartphone face down at the edge of the light. Cream-white tablecloth, scallion green, egg-yolk yellow and kimchi red accents, calm contented mood, minimalist composition, vertical 9:16. No people, no hands, no text, no letters, no numbers, no watermark.",
+        "params": {},
+        "refs": [],
+        "request_id": "506d7f0a4d41",
+        "cost_usd": 0.0,
+        "duration_actual_s": 0.0,
+        "file": "anchors/hero03.png",
+        "dry_run": true,
+        "sha256": "c2fafaa11291a0b82be02833f42021a4b325e74e540d774c181f18b68f3bcce3"
+      }
+    }
+  ],
+  "shot_groups": [
+    {
+      "id": "g1",
+      "shots": [
+        "s01_hook",
+        "s02_takeout"
+      ],
+      "provider": "seedance",
+      "duration_s": 11.333
+    },
+    {
+      "id": "g2",
+      "shots": [
+        "s03_scallion",
+        "s04_dumpling"
+      ],
+      "provider": "seedance",
+      "duration_s": 13.556
+    },
+    {
+      "id": "g3",
+      "shots": [
+        "s05_soup",
+        "s06_ritual"
+      ],
+      "provider": "seedance",
+      "duration_s": 11.111
+    }
+  ],
+  "shots": [
+    {
+      "id": "s01_hook",
+      "t": [
+        0.0,
+        4.444
+      ],
+      "intent": "钩子：夜色中圆桌光区随小灯点亮缓缓亮起，一把钥匙落进光区边的小碟，手机翻扣在桌沿——无人物无手，符号化「下班到家一个人」。",
+      "motion": "钥匙落碟、小灯点亮光区 + 缓慢推近（push-in）",
+      "source": {
+        "provider": "seedance",
+        "params": {
+          "engine_prompt": "Use @Image1 as the style and scene anchor. Night: the tiny table lamp switches on and the warm circle of lamplight blooms across the cream tablecloth; a door key drops gently into the small ceramic dish at the edge of the light. One main action: lamp lights + key drops. Camera: slow push-in toward the light circle. No people, no hands, no text, no letters, no numbers, no watermark.",
+          "seedance_tier": "quality",
+          "anchor_refs": [
+            "hero01"
+          ],
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "type": "seedance",
+        "tier": "quality"
+      },
+      "anchor_refs": [
+        "hero01"
+      ],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "Use @Image1 as the style and scene anchor. Night: the tiny table lamp switches on and the warm circle of lamplight blooms across the cream tablecloth; a door key drops gently into the small ceramic dish at the edge of the light. One main action: lamp lights + key drops. Camera: slow push-in toward the light circle. No people, no hands, no text, no letters, no numbers, no watermark.",
+        "params": {},
+        "refs": [],
+        "request_id": "94db48f5ce86",
+        "cost_usd": 0.0,
+        "duration_actual_s": 5.0,
+        "file": "shots/s01_hook.mp4",
+        "dry_run": true,
+        "sha256": "ae68d2f319f866e8422a9154b3eda931313774f7487a67f1d42f803a9fef254d"
+      },
+      "qc": {
+        "technical": "ffprobe 5.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      },
+      "section": "sec01",
+      "duration_s": 4.444,
+      "group": "g1",
+      "seam_out": "tail_relay",
+      "traits": {
+        "engine_prompt": "Warm flat illustration style with soft paper-grain texture, vertical 9:16. Night scene: a small round dining table in darkness; a tiny warm table lamp switches on and a soft circle of lamplight blooms across the cream tablecloth. A door key drops gently into a small ceramic dish at the edge of the light; a smartphone lies face down. Cream-white base, scallion green and egg-yolk yellow accents, one kimchi-red thread. No people, no hands, no text, no watermark. Gentle slow camera push-in toward the light circle."
+      },
+      "refs": [
+        "hero01"
+      ],
+      "lease": {
+        "holder": "producer.toolface",
+        "idempotency_key": "a04e8a793668f4d9"
+      }
+    },
+    {
+      "id": "s02_takeout",
+      "t": [
+        4.444,
+        11.333
+      ],
+      "intent": "But 转折：光区里外卖袋与餐盒堆成小山，被缓缓推出光区、退到桌角阴影里，桌面腾出一只空碗位——「对付一顿」的空虚感具象化。",
+      "motion": "外卖盒堆退入阴影 + 缓慢横移（truck-left）",
+      "source": {
+        "provider": "seedance",
+        "params": {
+          "engine_prompt": "Use @Image1 as the style anchor. Inside the warm lamp circle on the cream tablecloth, crumpled takeout bags and stacked delivery boxes slowly slide backward out of the light into the dark table corner, revealing one empty clean spot for a bowl. One main action: clutter retreats into shadow. Camera: slow truck-left. No people, no hands, no text, no watermark.",
+          "seedance_tier": "fast",
+          "anchor_refs": [
+            "hero01"
+          ],
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "type": "seedance",
+        "tier": "fast"
+      },
+      "anchor_refs": [
+        "hero01"
+      ],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "Use @Image1 as the style anchor. Inside the warm lamp circle on the cream tablecloth, crumpled takeout bags and stacked delivery boxes slowly slide backward out of the light into the dark table corner, revealing one empty clean spot for a bowl. One main action: clutter retreats into shadow. Camera: slow truck-left. No people, no hands, no text, no watermark.",
+        "params": {},
+        "refs": [],
+        "request_id": "6a5c8a8097b7",
+        "cost_usd": 0.0,
+        "duration_actual_s": 8.0,
+        "file": "shots/s02_takeout.mp4",
+        "dry_run": true,
+        "sha256": "8c73dd9d638a24977165b5b669bf346fbf99c9800c82a6ca38fe36ac8f726d04"
+      },
+      "qc": {
+        "technical": "ffprobe 8.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      },
+      "section": "sec02",
+      "duration_s": 6.889,
+      "group": "g1",
+      "seam_out": "hard_cut",
+      "traits": {
+        "engine_prompt": "Warm flat illustration with soft paper-grain texture, vertical 9:16. Inside the circle of warm lamplight on a cream tablecloth, crumpled takeout bags and stacked delivery boxes form a small messy hill; they slowly slide backward out of the light into the dark table corner, revealing an empty clean spot for one bowl. Cream-white base, muted greys for the clutter, one kimchi-red accent thread. No people, no hands, no text, no watermark. Slow steady camera."
+      },
+      "refs": [
+        "hero01"
+      ],
+      "lease": {
+        "holder": "producer.toolface",
+        "idempotency_key": "b475eb0adbefbfe3"
+      }
+    },
+    {
+      "id": "s03_scallion",
+      "t": [
+        11.333,
+        18.0
+      ],
+      "intent": "菜一关键动作：手写菜谱卡翻至「葱油拌面」页，卡旁小锅里葱段冷油下锅，小火慢熬由青转金、边缘微焦，一缕蒸汽线表达香气——全片质感上限镜头。",
+      "motion": "葱段冷油下锅由青转金 + 缓慢推近（push-in）",
+      "source": {
+        "provider": "seedance",
+        "params": {
+          "engine_prompt": "Use @Image1 as the style anchor. Top-down inside the lamp circle: a kraft hand-drawn recipe card flips to the scallion-oil noodle page; beside it green scallion segments in a small pan of oil slowly fry to golden-brown with slightly charred edges, one thin steam curl rising. One main action: scallions turn golden. Camera: slow push-in. No people, no hands, no readable text, no watermark.",
+          "seedance_tier": "quality",
+          "anchor_refs": [
+            "hero02"
+          ],
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "type": "seedance",
+        "tier": "quality"
+      },
+      "anchor_refs": [
+        "hero02"
+      ],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "Use @Image1 as the style anchor. Top-down inside the lamp circle: a kraft hand-drawn recipe card flips to the scallion-oil noodle page; beside it green scallion segments in a small pan of oil slowly fry to golden-brown with slightly charred edges, one thin steam curl rising. One main action: scallions turn golden. Camera: slow push-in. No people, no hands, no readable text, no watermark.",
+        "params": {},
+        "refs": [],
+        "request_id": "3ce1844f6f8d",
+        "cost_usd": 0.0,
+        "duration_actual_s": 8.0,
+        "file": "shots/s03_scallion.mp4",
+        "dry_run": true,
+        "sha256": "a035bdb38946b24366abc03045123a97ff81c81e3793077baa301fb9a774d1ed"
+      },
+      "qc": {
+        "technical": "ffprobe 8.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      },
+      "section": "sec03",
+      "duration_s": 6.667,
+      "group": "g2",
+      "seam_out": "tail_relay",
+      "traits": {
+        "engine_prompt": "Warm flat illustration with soft paper-grain texture, vertical 9:16, top-down view inside the lamp circle. A kraft-paper hand-drawn recipe card flips to the scallion-oil noodle page; beside it a small pan where green scallion segments in oil slowly fry to golden-brown with slightly charred edges, one thin steam curl rising, a small drawn arrow marking the single key step. Cream, scallion green and egg-yolk yellow palette, one kimchi-red thread. No people, no hands, no readable text, no watermark. Slow gentle push-in."
+      },
+      "refs": [
+        "hero02"
+      ],
+      "lease": {
+        "holder": "producer.toolface",
+        "idempotency_key": "1d040c4cb9b3a9f9"
+      }
+    },
+    {
+      "id": "s04_dumpling",
+      "t": [
+        18.0,
+        24.889
+      ],
+      "intent": "菜二关键动作：冻饺子不解冻直接下锅，水快烧干时一圈蛋液淋下，凝固成金黄裙边把饺子抱住。",
+      "motion": "蛋液淋下凝固成裙边 + 俯视定机微推（slow push）",
+      "source": {
+        "provider": "seedance",
+        "params": {
+          "engine_prompt": "Use @Image1 as the style anchor. Top-down inside the lamp circle: frozen dumplings ringed in a small pan; a circle of beaten egg pours in around them and sets into a golden lacy skirt hugging the dumplings, tiny bubbles, soft steam. One main action: egg pours and sets into a skirt. Camera: gentle overhead hold with micro push-in. No people, no hands, no text, no watermark.",
+          "seedance_tier": "fast",
+          "anchor_refs": [
+            "hero02"
+          ],
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "type": "seedance",
+        "tier": "fast"
+      },
+      "anchor_refs": [
+        "hero02"
+      ],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "Use @Image1 as the style anchor. Top-down inside the lamp circle: frozen dumplings ringed in a small pan; a circle of beaten egg pours in around them and sets into a golden lacy skirt hugging the dumplings, tiny bubbles, soft steam. One main action: egg pours and sets into a skirt. Camera: gentle overhead hold with micro push-in. No people, no hands, no text, no watermark.",
+        "params": {},
+        "refs": [],
+        "request_id": "7225ddcf82bf",
+        "cost_usd": 0.0,
+        "duration_actual_s": 8.0,
+        "file": "shots/s04_dumpling.mp4",
+        "dry_run": true,
+        "sha256": "12bfd4e26f50b93726a59f26068bf7aebbbead89b52b6b823513c7cddf42e2aa"
+      },
+      "qc": {
+        "technical": "ffprobe 8.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      },
+      "section": "sec04",
+      "duration_s": 6.889,
+      "group": "g2",
+      "seam_out": "hard_cut",
+      "traits": {
+        "engine_prompt": "Warm flat illustration with soft paper-grain texture, vertical 9:16, top-down inside the lamp circle. Frozen dumplings ringed in a small pan; a circle of beaten egg pours in and sets into a golden lacy skirt hugging the dumplings, tiny bubbles, soft steam. Cream-white base, egg-yolk yellow hero color, one kimchi-red thread. No people, no hands, no text, no watermark. Gentle overhead hold."
+      },
+      "refs": [
+        "hero02"
+      ],
+      "lease": {
+        "holder": "producer.toolface",
+        "idempotency_key": "d77eb67e17a28a0c"
+      }
+    },
+    {
+      "id": "s05_soup",
+      "t": [
+        24.889,
+        30.222
+      ],
+      "intent": "菜三关键动作：泡菜先干锅炒香再加水，红汤翻滚，豆腐最后落入。",
+      "motion": "红汤翻滚、豆腐落入 + 轻俯视缓摇（gentle tilt）",
+      "source": {
+        "provider": "seedance",
+        "params": {
+          "engine_prompt": "Use @Image1 as the style anchor. Slightly angled top-down inside the lamp circle: a small pot of kimchi-red soup comes to a gentle rolling boil; soft white tofu cubes drop in last and settle, red broth ripples, steam curls up. One main action: tofu drops into the boiling red soup. Camera: gentle tilt down. No people, no hands, no text, no watermark.",
+          "seedance_tier": "fast",
+          "anchor_refs": [
+            "hero02"
+          ],
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "type": "seedance",
+        "tier": "fast"
+      },
+      "anchor_refs": [
+        "hero02"
+      ],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "Use @Image1 as the style anchor. Slightly angled top-down inside the lamp circle: a small pot of kimchi-red soup comes to a gentle rolling boil; soft white tofu cubes drop in last and settle, red broth ripples, steam curls up. One main action: tofu drops into the boiling red soup. Camera: gentle tilt down. No people, no hands, no text, no watermark.",
+        "params": {},
+        "refs": [],
+        "request_id": "8ff520c0aa08",
+        "cost_usd": 0.0,
+        "duration_actual_s": 6.0,
+        "file": "shots/s05_soup.mp4",
+        "dry_run": true,
+        "sha256": "64ff5fb709ba97c65146d226eaf712f610c991c37bb3149d42df791dccd1183f"
+      },
+      "qc": {
+        "technical": "ffprobe 6.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      },
+      "section": "sec05",
+      "duration_s": 5.333,
+      "group": "g3",
+      "seam_out": "tail_relay",
+      "traits": {
+        "engine_prompt": "Warm flat illustration with soft paper-grain texture, vertical 9:16, slightly angled top-down inside the lamp circle. A small pot of kimchi-red soup comes to a gentle rolling boil, soft white tofu cubes drop in last and settle, red broth ripples, steam curls up. Cream base with kimchi red as hero color, one scallion-green accent. No people, no hands, no text, no watermark."
+      },
+      "refs": [
+        "hero02"
+      ],
+      "lease": {
+        "holder": "producer.toolface",
+        "idempotency_key": "f546ece040ea1848"
+      }
+    },
+    {
+      "id": "s06_ritual",
+      "t": [
+        30.222,
+        36.0
+      ],
+      "intent": "仪式三件套：手机在光区边缓缓翻面扣下，小灯拧亮一档，一只最喜欢的碗自行滑到光区正中——符号化归位，无手。",
+      "motion": "手机翻面、灯亮一档、碗归位 + 缓慢拉远（pull-back）",
+      "source": {
+        "provider": "seedance",
+        "params": {
+          "engine_prompt": "Use @Image1 as the style anchor. Inside the lamp circle on the cream tablecloth: a smartphone slowly rotates face-down at the edge of the light, the small lamp brightens one warm notch, and a favorite ceramic bowl glides gently to the center of the light circle. One main action: objects settle into place. Camera: slow pull-back. No people, no hands, no text, no watermark.",
+          "seedance_tier": "mini",
+          "anchor_refs": [
+            "hero01"
+          ],
+          "duration": 5,
+          "aspect": "9:16"
+        },
+        "type": "seedance",
+        "tier": "mini"
+      },
+      "anchor_refs": [
+        "hero01"
+      ],
+      "static_class": false,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "Use @Image1 as the style anchor. Inside the lamp circle on the cream tablecloth: a smartphone slowly rotates face-down at the edge of the light, the small lamp brightens one warm notch, and a favorite ceramic bowl glides gently to the center of the light circle. One main action: objects settle into place. Camera: slow pull-back. No people, no hands, no text, no watermark.",
+        "params": {},
+        "refs": [],
+        "request_id": "b4ea40f0b8f7",
+        "cost_usd": 0.0,
+        "duration_actual_s": 7.0,
+        "file": "shots/s06_ritual.mp4",
+        "dry_run": true,
+        "sha256": "08dc50139352c6276ce0f352399dc58ad40b8370f417d2af590fb4c7baa76288"
+      },
+      "qc": {
+        "technical": "ffprobe 7.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      },
+      "section": "sec06",
+      "duration_s": 5.778,
+      "group": "g3",
+      "seam_out": "hard_cut",
+      "traits": {
+        "engine_prompt": "Warm flat illustration with soft paper-grain texture, vertical 9:16, inside the lamp circle on the cream tablecloth. A smartphone slowly rotates face-down at the edge of the light, the small lamp brightens one warm notch, and a favorite ceramic bowl glides gently to the center of the light circle. Symbolic self-arranging motion, no people, no hands, no text, no watermark. Calm slow rhythm."
+      },
+      "refs": [
+        "hero01"
+      ],
+      "lease": {
+        "holder": "producer.toolface",
+        "idempotency_key": "f575e4164ca0bf75"
+      }
+    },
+    {
+      "id": "s07_finale",
+      "t": [
+        36.0,
+        40.889
+      ],
+      "intent": "收尾静帧+Ken Burns：三道菜全上桌的暖光圆区缓缓拉远，小灯留着不熄，情绪落在「照顾自己」。",
+      "source": {
+        "provider": "image_motion",
+        "params": {
+          "engine_prompt": "Slow gentle zoom-out on the fully set solo dinner table inside the warm lamp circle: scallion-oil noodles, egg-skirt dumplings and kimchi tofu soup steaming softly, the small lamp stays lit, smartphone face down at the edge. Calm contented evening mood.",
+          "anchor_refs": [
+            "hero03"
+          ],
+          "duration": 5,
+          "aspect": "9:16",
+          "motion": "zoom_out"
+        },
+        "type": "image_motion"
+      },
+      "anchor_refs": [
+        "hero03"
+      ],
+      "static_class": true,
+      "status": "qc_pass",
+      "gen": {
+        "model": "seedance",
+        "prompt": "Slow gentle zoom-out on the fully set solo dinner table inside the warm lamp circle: scallion-oil noodles, egg-skirt dumplings and kimchi tofu soup steaming softly, the small lamp stays lit, smartphone face down at the edge. Calm contented evening mood.",
+        "params": {},
+        "refs": [],
+        "request_id": "44b94239c86b",
+        "cost_usd": 0.0,
+        "duration_actual_s": 6.0,
+        "file": "shots/s07_finale.mp4",
+        "dry_run": true,
+        "sha256": "4c1a501a6ca7469db005d8f6e6afdc69f1eaee13c8e8903be31540767c840c8d"
+      },
+      "qc": {
+        "technical": "ffprobe 6.0s 720x1280",
+        "semantic": "dry-run 占位跳过语义 QC"
+      },
+      "section": "sec07",
+      "duration_s": 4.889,
+      "traits": {
+        "engine_prompt": "Slow gentle zoom-out on the fully set solo dinner table inside the warm lamp circle: scallion-oil noodles, egg-skirt dumplings, kimchi tofu soup steaming softly, small lamp stays lit, smartphone face down at the edge. Calm contented evening mood, paper-grain flat illustration, vertical 9:16."
+      },
+      "refs": [
+        "hero03"
+      ],
+      "lease": {
+        "holder": "producer.toolface",
+        "idempotency_key": "7263175f84a5a835"
+      }
+    }
+  ],
+  "overlays": [
+    {
+      "id": "ov01",
+      "type": "text",
+      "text": "上亿人，今晚也是一个人吃饭",
+      "shot_refs": [
+        "s01_hook"
+      ],
+      "shot": "s01_hook",
+      "t": [
+        0.4,
+        4.2
+      ],
+      "style": "圆头手写体，奶油白，光区内上三分之一"
+    },
+    {
+      "id": "ov02",
+      "type": "text",
+      "text": "一人食的第一年",
+      "shot_refs": [
+        "s07_finale"
+      ],
+      "shot": "s07_finale",
+      "t": [
+        37.0,
+        40.6
+      ],
+      "style": "圆头手写体，奶油白，居中收尾字幕"
+    }
+  ],
+  "edit": {
+    "transitions": [],
+    "loudness_lufs": -14.0
+  },
+  "ledger": {
+    "decisions": [
+      {
+        "id": "d01",
+        "date": "2026-07-22",
+        "decision": "修订门控字段: meta.budget.cap_usd",
+        "stage": "brief",
+        "why": "开工设定预算上限 $10.0（brief 指定）"
+      }
+    ],
+    "costs": [],
+    "gates": []
+  }
+}

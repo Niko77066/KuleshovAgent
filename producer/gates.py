@@ -1,17 +1,17 @@
 """Film IR API 接入（Producer 门禁的执行内核）。
 
-母仓 kuleshov-film-ir 是唯一实现（read/patch/validate/execute 四动词 +
-G1 十二门 + style.contract 三门 + migrate 收编器），本仓依赖引入不复制——
-品味合同与门禁逻辑在母仓随片库进化，Producer 只做调度与状态转换。
+film-ir 已 vendor 进本仓 ir/（spec v2 §12.1，独立仓拍板取代"依赖引入不复制"
+旧口径）：read/patch/validate/execute 四动词 + G1 门套件 + style.contract 双点门 +
+migrate 收编器，由本仓 venv 安装并跑其测试套件。
 
 集成边界 = CLI JSON stdout（与 grain 集成同一契约，M1 拍板）：
-走母仓 venv 的 kuleshov-ir 可执行文件，退出码 0 成功 / 1 门禁不过（stdout 仍是
+走本仓 venv 的 kuleshov-ir 可执行文件，退出码 0 成功 / 1 门禁不过（stdout 仍是
 JSON 报告）/ 2 用法寻址错 / 3 引擎执行失败。不做 Python import 级耦合——
 依赖环境互不污染，推理执行器换语言也不影响此边界。
 
 已验证资产（2026-07-21，61 项测试 + 六片回归）：
-- validate 激活合同门（styles/<pack>/contract.json 双点校验：storyboard 声明预检 /
-  review 按 evidence/render-metrics.json 实测终检）
+- validate 激活合同门（contracts/styles/<id>.contract.json 双点校验：storyboard
+  声明预检 / review 按 evidence/render-metrics.json 实测终检）
 - execute 的 Rule Zero 前置授权：IR 查无条目即拒（先写 IR 再花钱）
 - patch 乐观锁 + ledger 自动 append + 守卫钩拦直写
 """
@@ -22,8 +22,9 @@ import json
 import subprocess
 from pathlib import Path
 
+_REPO_ROOT = Path(__file__).resolve().parent.parent
 _CLI_CANDIDATES = (
-    Path.home() / "kuleshov" / "film-ir" / ".venv" / "bin" / "kuleshov-ir",
+    _REPO_ROOT / "runtime" / ".venv" / "bin" / "kuleshov-ir",
 )
 
 
@@ -35,7 +36,7 @@ def _cli() -> str:
     found = which("kuleshov-ir")
     if not found:
         raise RuntimeError("找不到 kuleshov-ir CLI——门禁内核缺席不许静默运行"
-                           "（母仓 film-ir/.venv 未建？）")
+                           "（runtime/bootstrap.sh 未跑？venv 未装 ir/？）")
     return found
 
 
@@ -82,15 +83,23 @@ def lock_film(project: str | Path) -> None:
         f.chmod(0o444)
 
 
+_PATCH_LOCK = __import__("threading").Lock()
+
+
 def guarded_patch(project: str | Path, ops: list[dict], revision: str | None = None) -> dict:
-    """Producer 唯一写入口：解锁 → kuleshov-ir patch（乐观锁+不变量）→ 回锁。"""
-    f = Path(project) / "film.json"
-    if f.is_file():
-        f.chmod(0o644)
-    try:
-        return patch(str(project), ops, revision)
-    finally:
-        lock_film(project)
+    """Producer 唯一写入口：解锁 → kuleshov-ir patch（乐观锁+不变量）→ 回锁。
+
+    进程内串行（threading.Lock）：批量并发的 worker 只并发 provider IO，
+    IR 落账必须串行——否则解锁/回锁 chmod 与乐观锁互相踩（并发实测竞态）。
+    """
+    with _PATCH_LOCK:
+        f = Path(project) / "film.json"
+        if f.is_file():
+            f.chmod(0o644)
+        try:
+            return patch(str(project), ops, revision)
+        finally:
+            lock_film(project)
 
 
 # validate 的 gates_ran 用函数名，violations 用点分 gate id——两套词表的显式映射

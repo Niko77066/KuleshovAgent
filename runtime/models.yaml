@@ -1,0 +1,5 @@
+# 模型路由配置（spec v2 §12.4）——只存 env 键名，永不存值（密钥零明文）。
+# 生产默认 = kimi_k3 推理 MAX；gpt56sol 为 fallback（触发条件见 §4.5，切换必须落账本）。
+kimi_k3:  {runtime: kimi_chat, model: kimi-k3, reasoning: max, api_key_env: MOONSHOT_API_KEY, base_url_env: MOONSHOT_BASE_URL}
+gpt56sol: {runtime: codex_exec, reasoning: high, gateway_base: "https://new-api.neodrop.ai/v1", api_key_env: NEW_API_KEY}
+judge:    {chain: [kimi_k3, gemini_flash]}   # gemini 键沿用 .env 既有条目
