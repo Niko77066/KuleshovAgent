@@ -38,8 +38,10 @@
   通道（GPT-5.x 音频部件静默丢弃、kimi 不认、无 whisper 端点）。做转写+音质+字幕/音频
   校对；准确率由 Python 字符重合率算（≥0.95）。接 storyboard audio.transcript_check 门，
   本地 mlx_whisper 缺席时真听、不再 DEBT 放行。
-- seedance 仅 `quality` 单档（fast/mini 网关不通已从工具面删除）；镜头价值判断前移——
-  只有决定成片上限的镜头走 seedance，普通过场交 hyperframes 动效承担。
+- seedance 三档按镜头价值路由（2026-07-23 恢复：grain 凭据下三档全可见，"fast/mini
+  网关不通"实为 key 分组问题）：`quality`=交卷档（成片上限镜头）/ `fast`=试方案档 /
+  `mini`=产线档；无兜底默认档，逐档 verify-tier 活体登记后才可路由。普通过场仍优先
+  hyperframes 动效承担。
 - compose 动画必须用真 GSAP（`assets/gsap.min.js`），禁手搓 shim / 逐帧手算
   transform（硬规则见 skills/stages/composing-video）。
 
@@ -59,8 +61,9 @@
 
 ```bash
 runtime/bootstrap.sh                                        # 环境引导（幂等）
-runtime/.venv/bin/python -m pytest ir/tests/ tests/         # film-ir 61 项 + 护栏 18 项
+runtime/.venv/bin/python -m pytest ir/tests/ tests/         # film-ir 61 项 + 护栏套件
 runtime/.venv/bin/python tools/build_skill_registry.py      # 改 skill 后重建 registry
+runtime/.venv/bin/python runtime/run_e2e.py interview "<一句话诉求>"             # 访谈成 brief（正门）
 runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<b>.json --dry-run   # EP 主循环
 runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<b>.json --legacy    # v0 对照
 runtime/.venv/bin/python runtime/run_e2e.py verify-tier seedance quality        # 档位活体登记

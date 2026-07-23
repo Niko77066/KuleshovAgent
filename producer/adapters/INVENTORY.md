@@ -13,7 +13,8 @@ Producer 的 adapter 花名册：每行 = 一条验证过的通路。**知识本
 | TTS · seed-audio | ✅ | （火山凭据，见飞书 env 表） | 仅 ≤120s 整片；对齐禁 whisper 比例映射，必走 wav2vec2 强制对齐 | `references/tts-audio.md` `references/forced-alignment.md` |
 | Seedance 2.0 生成视频 | ✅ | （凭据见飞书 env 表） | 单次 4–15s；角色/产品必挂锚点；像素叙事 10s 慢组装（5s 会被打回）；@ref 走 `tools/oss-upload.sh` CDN | `references/seedance.md` |
 | GPT-Image-2 + 拼贴 b-roll | ✅ 三闸门冒烟过 | （同网关） | 锚点静帧零文字零数字（文字走 HyperFrames 叠层）；强制三闸门 | `references/collage-broll.md` `references/image-motion.md` |
-| HeyGen Avatar 4 数字人 | ✅ | （凭据见飞书 env 表） | 时长=音频时长；aspect_ratio 必填；faceless 片型不用 | `references/avatar.md` |
+| HeyGen Avatar 4 数字人 | ✅（`avatar.py` 已接，2026-07-23） | `FAL_PROXY_BASE` `FAL_KEY`（值见飞书 env 表） | 时长=音频时长；aspect_ratio 必填；音频 2–60s；口型 100% 由 audio_url 决定；faceless 片型不用 | `references/avatar.md`（`avatar.py` 已固化契约） |
+| **APIhub 事实检索** | ✅（`fact_search.py`，2026-07-23 补 research-factsearch-gap） | `API_HUB_TOKEN` | 上游工具名运行时发现（tools/list）；空手=证据不足禁编造；证据落 research/fact-search-*.json | `fact_search.py` |
 | BGM · fal minimax-music v2.6 | ✅ | （fal 凭据） | 床要纹理不要旋律；压旁白下 18–22 LU；`is_instrumental`；科普片走轻律动非 pad | `references/bgm.md` |
 | 成片实测层 | ✅ 四片标定 0.0015 | — | 自报与实测矛盾以实测为准；改采样参数须重标 | `tools/measure-render.py` |
 | **Judge · Kimi K3** | ⚠️ 网关多图长推理超时（三坑记 README） | `KIMI_API_KEY`（分组仅 kimi） | curl 走文件负载（CF 拦 urllib UA）；推理模型 content 空判错重试 | `tools/judge/README.md` |

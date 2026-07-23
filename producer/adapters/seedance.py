@@ -21,12 +21,18 @@ from .base import GenResult, placeholder_video
 
 MODEL = "doubao-seedance-2-0-260128"
 
-# 仅 quality 单档（2026-07-23 用户拍板：fast/mini 网关 404 不通，直接从工具面删除；
-# 取代 2026-07-21 三档按镜头价值路由的旧口径）。禁用不带日期的裸别名（503 model_not_found）。
+# 三档按镜头价值路由（2026-07-23 二次恢复：grain 凭据下网关三档全可见——此前
+# fast/mini 404 是 key 分组问题不是网关缺档；单档拍板据此撤销）。
+# 纪律不变：无兜底默认档（未知档即拒）+ 每档先过 verify-tier 活体登记（哈兰德 #1/#2）。
+# 禁用不带日期的裸别名（503 model_not_found）。
 TIER_MODELS = {
-    "quality": "doubao-seedance-2-0-260128",       # 唯一档：所有镜头
+    "quality": "doubao-seedance-2-0-260128",       # 交卷档：决定成片上限的镜头
+    "fast": "doubao-seedance-2-0-fast-260128",     # 试方案档：叙事镜头迭代/方案验证
+    "mini": "doubao-seedance-2-0-mini-260615",     # 产线档：过场/模板化批量
 }
-TIER_COST_USD = {"quality": 2.7}
+# fast/mini 单价待 oneapi_request_id 反查账单标定——None 走 Post-Hook 预留估算入账
+# （estimated:true 留痕，宁高估咬住 cap）
+TIER_COST_USD = {"quality": 2.7, "fast": None, "mini": None}
 
 
 def generate(prompt: str, out_mp4: Path, *, duration_s: int,
@@ -36,8 +42,8 @@ def generate(prompt: str, out_mp4: Path, *, duration_s: int,
              timeout_s: int = 2400) -> GenResult:
     model = TIER_MODELS.get(tier)
     if model is None:
-        raise GatewayError(f"seedance 档位 {tier!r} 已删除（仅剩 quality，2026-07-23 拍板）"
-                           "——IR 里 seedance_tier 写 quality", retryable=False)
+        raise GatewayError(f"seedance 档位 {tier!r} 不存在（可选 {sorted(TIER_MODELS)}，"
+                           "无兜底默认档）——IR 里 seedance_tier 按镜头价值声明", retryable=False)
     if not (isinstance(duration_s, int) and 4 <= duration_s <= 15):
         raise GatewayError(f"duration 必须整数 4–15，收到 {duration_s!r}"
                            "（范围外排队后才被拒且已计费——本地先拦）", retryable=False)
@@ -53,6 +59,9 @@ def generate(prompt: str, out_mp4: Path, *, duration_s: int,
     pool = key_pool("ARK_VIDEO_API_KEY", "MINIMAX_MUSIC_API_KEY")
     if not pool:
         raise GatewayError("seedance 凭据缺席", retryable=False)
+    # 与 grain 键名对齐：显式 ARK_VIDEO_API_BASE_URL 优先（LLM 网关与视频网关可分置），
+    # 缺省回落 gateway_root()（NEW_API_BASE_URL）
+    ark_base = env("ARK_VIDEO_API_BASE_URL")
     metadata: dict = {"resolution": resolution, "generate_audio": generate_audio,
                       "duration": duration_s}
     if ratio:
@@ -60,7 +69,7 @@ def generate(prompt: str, out_mp4: Path, *, duration_s: int,
     if content:
         metadata["content"] = content
     payload = {"model": model, "prompt": prompt, "metadata": metadata}
-    root = gateway_root()
+    root = (ark_base.rstrip("/").removesuffix("/v1")) if ark_base else gateway_root()
     # submit 轮换 key 池；task 可能按 key 归属——poll 沿用 submit 成功的那把 key
     data = meta = token = None
     for attempt, token in enumerate(pool * 2):

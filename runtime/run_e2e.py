@@ -67,7 +67,28 @@ def main() -> int:
                         help="档位活体验证：真出一片并登记 tier_liveness.json（Pre-Hook 白名单）")
     p3.add_argument("provider")
     p3.add_argument("tier")
+    p4 = sub.add_parser("interview",
+                        help="Brief 访谈：一句话诉求 → EP 访谈 → schema 合法的 briefs/<film>.json"
+                             "（spec §7.2；手写 JSON 仍是快速通道）")
+    p4.add_argument("ask", nargs="?", default=None, help="一句话说清想要什么片子")
+    p4.add_argument("--assume-defaults", action="store_true",
+                    help="非交互：每问自动采用 agent 建议的默认值（系统代答留痕）")
+    p4.add_argument("--runtime", default="gpt56sol", choices=["kimi_k3", "gpt56sol"])
     args = ap.parse_args()
+
+    if args.cmd == "interview":
+        from interview import run_interview   # runtime/ 是脚本目录，天然在 sys.path[0]
+        ask = args.ask
+        if not ask:
+            if not sys.stdin.isatty():
+                print("⏸ 非交互环境必须把诉求作为参数传入：interview \"<一句话>\"")
+                return 2
+            ask = input("一句话说说你想要什么片子: ").strip()
+            if not ask:
+                print("⏸ 空诉求——退出")
+                return 2
+        return run_interview(ask, assume_defaults=args.assume_defaults,
+                             runtime_name=args.runtime)
 
     if args.cmd == "record-score":
         try:
