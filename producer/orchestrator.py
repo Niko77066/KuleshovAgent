@@ -22,7 +22,7 @@ from .state_machine import STAGES, can_advance
 from .util import GatewayError
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-MEASURE_RENDER = Path.home() / "kuleshov" / "tools" / "measure-render.py"
+MEASURE_RENDER = REPO_ROOT / "tools" / "measure_render.py"
 MAX_PROPOSAL_ROUNDS = 3
 
 
@@ -45,13 +45,15 @@ class Brief:
 
 
 def list_style_packs() -> dict[str, str]:
-    """styles/ 下有 playbook.md 的包 → 摘要（头 40 行，给路由用）。"""
+    """skills/styles/ 下 SKILL.md 与 contracts/styles/ 同名合同**双件齐全**的包 →
+    摘要（头 40 行，给路由用）。缺任一侧该包不可用（spec v2 §8.3）。"""
     packs = {}
-    styles = REPO_ROOT / "styles"
+    styles = REPO_ROOT / "skills" / "styles"
     if styles.is_dir():
         for d in sorted(styles.iterdir()):
-            pb = d / "playbook.md"
-            if d.is_dir() and not d.name.startswith("_") and pb.is_file():
+            pb = d / "SKILL.md"
+            contract = REPO_ROOT / "contracts" / "styles" / f"{d.name}.contract.json"
+            if d.is_dir() and not d.name.startswith("_") and pb.is_file() and contract.is_file():
                 head = "\n".join(pb.read_text(errors="replace").splitlines()[:40])
                 packs[d.name] = head
     return packs
@@ -298,7 +300,7 @@ class Orchestrator:
                 {"op": "set", "path": f"anchors[{a['id']}].gen",
                  "value": res.as_gen(gpt_image.MODEL, a.get("intent") or "")}])
             frames.append(out)
-        golden = sorted((REPO_ROOT / "styles" / self.brief.style_pack).glob("golden*/*.png"))[:3]
+        golden = sorted((REPO_ROOT / "golden" / "frames" / self.brief.style_pack).glob("*.png"))[:3]
         report_f = self.project / "evidence" / "judge-report-hero_frames.json"
         report = judge.judge_hero_frames(frames, golden, report_f, dry_run=self.dry_run)
         verdict_ok = report.get("verdict") == "pass"
@@ -564,8 +566,7 @@ class Orchestrator:
                 f = (s.get("gen") or {}).get("file")
                 if f and (self.project / f).is_file():
                     shutil.copyfile(self.project / f, media_dir / Path(f).name)
-            fonts_src = (Path.home() / "kuleshov" / "projects" / "uk-argentina-feud"
-                         / "compose" / "assets" / "fonts")
+            fonts_src = REPO_ROOT / "assets" / "fonts"
             fonts_dst = self.project / "compose" / "assets" / "fonts"
             if fonts_src.is_dir() and not fonts_dst.is_dir():
                 shutil.copytree(fonts_src, fonts_dst)
@@ -573,8 +574,8 @@ class Orchestrator:
             self._director(prompts.compose_card(self.brief.film, prompts.dumps(timeline),
                                                 prompts.dumps(shots)),
                            schema=None, resume=True)
-            lint = subprocess.run(["python3", str(Path.home() / "kuleshov" / "tools" /
-                                                  "kuleshov-lint.py"), str(self.project)],
+            lint = subprocess.run(["python3", str(REPO_ROOT / "tools" / "lint.py"),
+                                   str(self.project)],
                                   capture_output=True, text=True)
             (self.project / "evidence" / "lint.txt").write_text(lint.stdout + lint.stderr)
             self.ledger.gate("compose.lint", status="pass" if lint.returncode == 0 else "fail",
@@ -647,10 +648,9 @@ class Orchestrator:
                          detail=f"verdict={report.get('verdict')} overall={report.get('overall')}")
         if not (loud_ok and bf["ok"]):
             raise NeedsUser("review 技术门有红（响度/黑帧）——定点返工")
-        self.ledger.event("awaiting_human_score",
-                          note="deliver 的唯一门 = 人工评分入库（/video-score 后 record-score）")
-        print("  ⏸ review 全绿。等待人工评分入库（唯一出厂门）——"
-              "runtime/run_e2e.py record-score 登记后进 deliver。")
+        # 2026-07-23 拍板：人工评分转异步语料，review 全绿直接 deliver
+        self._advance("deliver")
+        print("  ✔ review 全绿 → delivered（人工评分转异步：record-score 随时可登记语料）")
 
     # ------------------------------------------------------------ 主循环
 
@@ -679,9 +679,9 @@ class Orchestrator:
             raise NeedsUser(f"锚点 {anchor_id} 无产物文件——禁无锚点生成")
         if a.get("cdn_url"):
             return a["cdn_url"]
-        r = subprocess.run(["bash", str(Path.home() / "kuleshov" / "tools" / "oss-upload.sh"),
+        r = subprocess.run(["bash", str(REPO_ROOT / "tools" / "oss_upload.sh"),
                             str(self.project / a["file"])],
-                           capture_output=True, text=True, cwd=Path.home() / "kuleshov")
+                           capture_output=True, text=True, cwd=REPO_ROOT)
         url = next((ln.strip() for ln in r.stdout.splitlines()
                     if ln.strip().startswith("http")), None)
         if r.returncode != 0 or not url:
@@ -725,17 +725,13 @@ def _size_for(aspect: str) -> str:
 
 
 def record_score(project: Path, score: float, note: str) -> None:
-    """人工评分入库 → human_score.recorded 门 → deliver。"""
+    """人工评分登记（2026-07-23 拍板：不再是出厂门，异步校准语料）。
+
+    评分是评委校准的语料（Golden 库/ρ 校准），出厂不等它——deliver 由 review
+    门套件全绿后自动推进（agent/loop.py），修改意见走返工回路。
+    """
     led = Ledger(project)
     led.event("human_score", score=score, note=note)
     led.gate("human_score.recorded", status="pass", tool="user",
-             evidence_files=["events.ndjsonl"], detail=f"score={score}")
-    if led.has_flag("contract_violation"):
-        raise NeedsUser("contract_violation 未清——用户裁决清标后才可 deliver")
-    green, errors = gates.green_film_ir_gates(project, "deliver")
-    ok, missing = can_advance("review", "deliver", led.green_gates() | green)
-    if not ok:
-        raise NeedsUser(f"deliver 门未全绿：{missing}")
-    gates.guarded_patch(project, [{"op": "set", "path": "meta.status", "value": "deliver"}])
-    led.event("stage_advanced", to="deliver")
-    print("✔ delivered（人工分在档，全部门禁证据可回放）")
+             evidence_files=["events.ndjsonl"], detail=f"score={score}（异步语料，非出厂门）")
+    print(f"✔ 人工分 {score} 已入库（校准语料）——出厂不依赖此步")

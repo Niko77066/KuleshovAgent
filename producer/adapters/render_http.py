@@ -22,7 +22,8 @@ from ..util import GatewayError
 from ..verify import verify_media
 from .base import GenResult
 
-RENDER_REMOTE_SH = Path.home() / "kuleshov" / "tools" / "render-remote.sh"
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+RENDER_REMOTE_SH = _REPO_ROOT / "tools" / "render_remote.sh"
 
 
 def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
@@ -31,7 +32,7 @@ def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
     Path(out_mp4).parent.mkdir(parents=True, exist_ok=True)   # curl -o 不建目录（rc=23 实教训）
     r = subprocess.run(["bash", str(RENDER_REMOTE_SH), str(compose_dir), str(out_mp4),
                         version, quality], capture_output=True, text=True,
-                       cwd=Path.home() / "kuleshov")
+                       cwd=_REPO_ROOT)
     if r.returncode != 0:
         raise GatewayError(f"远程渲染失败 rc={r.returncode}: "
                            f"{(r.stderr or r.stdout)[-400:]}", retryable="503" in r.stdout)

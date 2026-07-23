@@ -1,58 +1,66 @@
 # KuleshovAgent
 
-视频生产 Agent 的产品化形态——把 [kuleshov 母仓](https://github.com/Niko77066/kuleshov)（M0/M1 手工作坊）验证过的生产链路，包装成**创意开放、执行确定**的多角色 Agent 系统，目标 C 端应用。
+视频生产 Agent 的产品化形态——**独立仓**（spec v2，2026-07-22 拍板）：EP Agent 用规划能力接住长尾输入（泛化），确定性护栏保证副作用不可绕过（可靠），风格包 skill 化承载品味（生长）。目标 C 端公测。
 
 ## 一句话架构
 
-> **Producer 统领生产系统，EP 统领创意系统，EP 再统领子导演，Judge 独立于两者。**
-> Codex/Claude/Kimi 是可替换的推理执行器；状态、资金、执行权限只属于 Producer。
+> **EP Agent 决定"怎么做"，确定性 Hook 决定"能不能"；Judge 独立于两者；review 门套件全绿即出厂（人工评分为异步校准语料，2026-07-23 拍板）。**
+> Kimi K3 / GPT-5.6-sol 是可替换的推理执行器（AgentRuntime 双实现）；状态、资金、执行权限只走护栏面。
 
 ```
 用户 / C端 App
-   │
+   │  brief 访谈（elicitation，花钱前锁定）
    ▼
-Producer Runtime（确定性控制面：20% LLM / 80% 状态机+代码）
-   ├── 持有项目状态、预算、权限、事件日志
-   ├── 风格合同与阶段 Gate（从母仓 film-ir 承继）
-   ├── 能力预检、Provider adapters、幂等/重试/熔断
-   └── 调度 ↓ 并核验其一切产出
-EP Director Agent（LLM：选题/剧本/分镜/来源路由提案/失败归因）
-   ├── Anchors 子导演 × N（窄任务卡）
-   └── Motion 子导演 × N
-Judge Agent（隔离 LLM，仅 hero-frame 门与成片门两点出现）
+EP Agent 主循环（agent/loop.py：感知→规划→行动→观察）
+   │  一切副作用只经工具调用
+   ▼
+确定性护栏面（producer/toolface.py + hooks/：Pre-Hook 七门裁决 → 执行 → Post-Hook 实测入账）
+   ├── Film IR（ir/，vendored film-ir——唯一事实源，0444 守卫钩）
+   ├── Ledger 三账 append-only（pass 必须挂证据）
+   ├── Provider adapters（密钥只在这层；generate_shots 批量 + 有界并发 + lease/幂等/预留）
+   └── 状态机 can_advance（只裁决不驱动）
+Judge（隔离证据包 + 引用纪律；校准期 veto=false）
 ```
 
-核心边界（Producer 不可被 Director 用提示词说服）：
+## 目录
 
 ```
-Director 提出结构化提案 → Producer 验证（合同/预算/能力）→ 通过才执行 → 结果自动写回 IR 与事件日志
+agent/          EP 层：loop.py 主循环 + runtime/（KimiChatRuntime / CodexExecRuntime）+ prompts/
+producer/       护栏面：toolface.py 工具注册表 + hooks/（pre 七门 / post 实测入账）+ adapters/
+ir/             vendored film-ir（含 61 项测试；kuleshov-ir CLI 由本仓 venv 安装）
+skills/         stages/ 环节 skill · scenes/ 场景 skill · styles/ 风格包 playbook + registry.json
+contracts/      styles/<id>.contract.json（风格包机械硬门，与 skill 同名双件套）+ 全片型底线
+constitution/   品味宪法（vendored 草案，宪法级停点问人）
+golden/         Golden compositions（锁母仓 commit）；Golden 样片库当前为空（最高优先级语料缺口）
+tools/          measure_render / lint / render_remote.sh / oss_upload.sh / build_skill_registry.py
+schemas/        brief / proposal / verdict
+runtime/        bootstrap.sh（独立引导）· models.yaml（密钥零明文）· run_e2e.py · .venv
+tests/          护栏七门 + 批量并发 + runtime 回传纪律的验收用例
 ```
 
-## 与母仓的关系
+## 快速开始（无母仓的干净机器）
 
-| 资产 | 归属 |
-|---|---|
-| Film IR API（read/patch/validate/execute + G1 门 + 风格合同门） | 母仓 `film-ir/`，本仓以依赖引入，**不 fork 不复制** |
-| 风格包 + contract.json + Golden 样片 | 母仓 `styles/`（品味资产持续在母仓进化，本仓消费） |
-| 成片实测层 / 评委 harness / 能力预检 | 母仓 `tools/`，Producer 化时迁入 `producer/` |
-| 生产 SOP（十阶段）与品味宪法 | 母仓 CLAUDE.md + produce skill——编译为本仓状态机与合同 |
-| 带人工分的片库（评委校准语料） | 母仓 projects/ + 视频调优工作簿 |
+```bash
+cp .env.example .env   # 填密钥
+runtime/bootstrap.sh   # venv + vendored film-ir + registry + 活体预检，一条命令
+runtime/.venv/bin/python -m pytest ir/tests/ tests/       # 61 + 18 项测试
+runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<brief>.json --dry-run
+```
 
-## 沉淀收编状态
+首发三风格包：`research-dossier`（案卷调查泛化）/ `pixel-explainer`（像素知识讲解）/
+`whiteboard-generalist`（公测兜底，路由低置信一律落这里）。
 
-母仓全部已验证通路的花名册见 **[producer/adapters/INVENTORY.md](producer/adapters/INVENTORY.md)**（Film IR API / 渲染机 HTTP / APIhub / TTS 双引擎 / Seedance / 拼贴 / 数字人 / BGM / 素材三层 / 评委双模型 / 实测层 / 预检——每行带 env 键、事故硬规、母仓知识包指针）。其中三条已有代码级接入：`producer/gates.py`（film-ir CLI JSON stdout 边界，实测 14 门含合同门全跑通）、`producer/adapters/render_http.py`、`producer/adapters/apihub.py`。
+## 与母仓的关系（2026-07-22 独立仓拍板，取代旧"依赖引入不复制"口径）
 
-## 起点文档
+已验证资产（film-ir、风格包、工具、宪法、知识包、golden compositions）**一次性 vendor
+进本仓**，此后由本仓独立版本化、测试、启动、恢复；母仓是创作实验室，**运行时零读取**
+（`grep -rn '~/kuleshov'` 零命中是 bootstrap 的前置自检）。带人工分的片库与考片制
+仍在母仓积累，按 vendor 流程增量收编。
 
-- [docs/architecture.md](docs/architecture.md) — 权力架构、角色边界、五片对照实验的教训如何变成结构
-- [docs/roadmap.md](docs/roadmap.md) — MVP 六件套与验收方式
-- [agent-manifest.yaml](agent-manifest.yaml) — 指令优先级 / 角色→模型 / 策略声明
-- [schemas/](schemas/) — Director↔Producer 的结构化提案与裁决合同（本系统的宪法级接口）
+## 设计红线（五片对照实验 + 哈兰德 4 翻车 + 夜跑实录，全文见 docs/agent-spec-v2.md §13）
 
-## 设计红线（继承自 2026-07-20 五片对照实验，全文见母仓 docs/upgrade-plan-2026-07-21.md）
-
-1. **规则不写散文写合同**：可机器判的进 validator，需判断的给隔离评委，真歧义的停点问人——advisory 规则在压力下等于不存在；
-2. **不信自报信实测**：一切 `qc_pass` 必须挂 validator 产出的证据文件，自报与实测矛盾以实测为准（Goodhart 解毒剂）；
-3. **创作者不当评委**：LLM 自评准确率 ~46%；Judge 与 Director 不同模型家族，只读证据包，扣分必须引用镜头 ID/时间码；
-4. **表达降级 = 工具降级**：删声部/真运动改入场动画/跳过品味门都是降级，触发合同违约流程，不允许"技术上没降级"的语义缩窄；
-5. **不过度建设**：先做薄控制层（manifest + 合同 + 证据 + 状态机），连续跑通 3–5 条片再谈队列/DAG/多租户。
+1. **决策自由，执法确定**：改道可以，跳门不行；Hook 只读结构化输入，不读辩护文；
+2. **不信自报信实测**：qc_pass 只能由 Post-Hook 实测产生；退出码不是成功标准；
+3. **创作者不当评委**：Judge 隔离证据包 + 引用纪律；校准完成前不放权；
+4. **机械约束全部硬门化**：档位活体白名单/预算预留/engine_prompt 在场/风格×选题兼容/幂等——声明仅建议，无兜底默认值；
+5. **不过度建设**：连续跑通 3–5 条片前不建队列/DAG/常驻服务。

@@ -8,8 +8,11 @@
 from __future__ import annotations
 
 import json
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
+
+_APPEND_LOCK = threading.Lock()      # 批量并发 worker 共享账本文件——追加必须串行
 
 
 class Ledger:
@@ -18,8 +21,9 @@ class Ledger:
 
     def _append(self, record: dict) -> dict:
         record = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **record}
-        with open(self.path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        with _APPEND_LOCK:
+            with open(self.path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
         return record
 
     def event(self, kind: str, **fields) -> dict:

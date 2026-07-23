@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .util import curl_json, env, gateway_root, GatewayError
 
-FILM_IR_CLI = Path.home() / "kuleshov" / "film-ir" / ".venv" / "bin" / "kuleshov-ir"
+FILM_IR_CLI = Path(__file__).resolve().parent.parent / "runtime" / ".venv" / "bin" / "kuleshov-ir"
 
 
 def _gateway_models(token: str | None) -> set[str]:
@@ -79,14 +79,15 @@ def probe(project_dir: Path | None = None) -> dict:
         "status": "ok" if FILM_IR_CLI.is_file() else "missing",
         "detail": str(FILM_IR_CLI),
     }
-    # 合同门静默跳过防御：styles/ 必须从项目目录向上可达
+    # 合同门静默跳过防御：contracts/styles/ 必须从项目目录向上可达（legacy styles/ 也认）
     if project_dir is not None:
-        styles_ok = any((p / "styles").is_dir() for p in [Path(project_dir).resolve(),
-                                                          *Path(project_dir).resolve().parents])
+        anc = [Path(project_dir).resolve(), *Path(project_dir).resolve().parents]
+        styles_ok = any((p / "contracts" / "styles").is_dir() or (p / "styles").is_dir()
+                        for p in anc)
         caps["style_contract_loadable"] = {
             "status": "ok" if styles_ok else "missing",
-            "detail": "styles/ 向上可达" if styles_ok else
-                      "styles/ 向上不可达——合同门会静默跳过，禁止开工（软链断了？）",
+            "detail": "contracts/styles/ 向上可达" if styles_ok else
+                      "contracts/styles/ 向上不可达——合同门会静默跳过，禁止开工",
         }
 
     result = {"probed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -96,6 +97,49 @@ def probe(project_dir: Path | None = None) -> dict:
         out.write_text(json.dumps(result, ensure_ascii=False, indent=2))
         result["file"] = str(out)
     return result
+
+
+def verify_tier(provider: str, tier: str) -> dict:
+    """档位活体白名单登记（spec §5.2 门 3）：真出一片才算验证，不看 env 有值。
+
+    成功后写 runtime/tier_liveness.json——Pre-Hook 只认这里的记录，
+    路由到未验证档位即拒（哈兰德 #1/#2：fast/mini 网关 404，默认兜底炸片）。
+    """
+    import tempfile
+
+    from .hooks.pre import TIER_LIVENESS_FILE
+    from .util import ffprobe
+
+    key = f"{provider}:{tier}"
+    entry: dict = {"provider": provider, "tier": tier, "verified_at": None}
+    if provider == "seedance":
+        from .adapters import seedance
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "probe.mp4"
+            try:
+                res = seedance.generate(
+                    "Single slow dolly-in on abstract drifting ink in water, "
+                    "soft light, continuous motion across the entire clip.",
+                    out, duration_s=4, ratio="16:9", content=None, tier=tier,
+                    dry_run=False)
+                probe = res.probe or ffprobe(out)
+                if out.is_file() and probe.get("duration_s", 0) >= 2:
+                    entry.update(verified_at=datetime.now(timezone.utc)
+                                 .isoformat(timespec="seconds"),
+                                 evidence={"request_id": res.request_id,
+                                           "cost_usd": res.cost_usd,
+                                           "probe": probe})
+            except Exception as e:
+                entry["error"] = str(e)[:300]
+    else:
+        entry["error"] = f"provider {provider} 无活体验证探针——先接探针再上白名单"
+    data = {}
+    if TIER_LIVENESS_FILE.is_file():
+        data = json.loads(TIER_LIVENESS_FILE.read_text())
+    if entry.get("verified_at"):
+        data[key] = entry
+        TIER_LIVENESS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    return entry
 
 
 def available_providers(caps: dict) -> set[str]:

@@ -117,7 +117,7 @@ def blueprint_card(film: str, target_duration_s: float, char_budget: str) -> str
 
 def script_card(film: str, style_pack: str) -> str:
     return f"""目标：剧本已定稿。现在提交 IR 补丁：旁白条目 + 3 个 hero-frame 锚点提案（品味门在铺开生产前采样最大方差决策）。
-上下文：./script.md、./script/narration.json；风格包 {style_pack}（读 ../../styles/ 下该包的 playbook.md 与 contract.json 了解视觉语言）。
+上下文：./script.md、./script/narration.json；风格包 {style_pack}（读 ../../skills/styles/{style_pack}/SKILL.md 与 ../../contracts/styles/{style_pack}.contract.json 了解视觉语言）。
 约束：hero frame 是全片视觉承诺的 3 张定调帧（风格锚，不是分镜）；prompt 写进 anchors[].intent，
 遵守风格包美学；锚点静帧禁一切文字数字（文字走叠层）。你无直写权——只提交补丁提案。
 完成条件：最终回复输出 patch_ir JSON，ops 恰好为：
@@ -131,13 +131,13 @@ def storyboard_card(film: str, timeline_json: str, style_pack: str,
     return f"""目标：全局分镜定稿（第三处全局屏障，单上下文完成）——逐镜来源路由提案。
 上下文：音频时间线（真实时钟，视觉必须对齐它）：
 {timeline_json}
-风格包 {style_pack}：先读 ../../styles/ 下该包 contract.json（声部下限/占比是机器硬门）与 playbook.md。
+风格包 {style_pack}：先读 ../../contracts/styles/{style_pack}.contract.json（声部下限/占比是机器硬门）与 ../../skills/styles/{style_pack}/SKILL.md。
 可用 provider（能力预检实测，路由到别的直接被拒）：{providers}。
 约束：镜头 id 语义命名（s01_hook 式）；每镜 duration_s 之和 = 音频总时长（±0.5s，Producer 硬校验）；
 seedance 镜头按**镜头价值**在 traits 里声明 seedance_tier：决定成片上限的镜头（hook/hero/
 情绪特写/产品质感）= "quality"，一般叙事镜头 = "fast"，普通过场 = "mini"——不要全片一个档；
-**seedance/collage 镜头必须在 traits.engine_prompt 里写引擎提示词**——先读母仓知识包
-~/kuleshov/.claude/skills/produce/references/seedance.md 的"提示词纪律"节：英文、摄影术语
+**seedance/collage 镜头必须在 traits.engine_prompt 里写引擎提示词**——先读知识包
+../../skills/stages/generating-shot-motion/references/seedance.md 的"提示词纪律"节：英文、摄影术语
 （dolly/tracking/rack focus…）、每镜一个主动作+一个运镜、写"什么在动镜头怎么动"禁静态场景
 描述、组装类配 "PACED EVENLY ACROSS THE ENTIRE CLIP" 且 duration 要 10s、锚点用 @Image1 引用
 （顺序=anchor_refs 顺序）、外观描述禁与锚点冲突、禁文字数字 logo 入画。
@@ -167,10 +167,10 @@ def compose_card(film: str, timeline_json: str, shots_json: str) -> str:
 - 镜头与产物：{shots_json}
 - 素材已由制片预置到 compose/assets/media/（旁白 voiceover.mp3 + 各镜 clip），
   woff2 字体在 compose/assets/fonts/——一律用相对路径引用；
-- **先读框架契约**：~/kuleshov/.claude/skills/produce/references/hyperframes.md（组成结构、
+- **先读框架契约**：../../skills/stages/composing-video/references/hyperframes.md（组成结构、
   data-* 时序属性、确定性渲染规则）；
 - **参考样例**（已出厂真片的 composition，抄结构不抄内容）：
-  ~/kuleshov/projects/openai-78m-logs/compose/index.html（9:16 竖屏）。
+  ../../golden/compositions/openai-78m-logs/index.html（9:16 竖屏）。
 约束：一切挂载时间从 timeline 派生禁手写魔法秒数；@font-face 只用 assets/fonts 的 woff2，
 禁 local() 系统字体承担正文/标题（渲染机字宽漂移）；<video> 必须 muted；转场词汇 ≤4；
 字幕 ≤16 字/行、按句读切分挂 timeline 节区间。

@@ -24,7 +24,7 @@ PATCH_ALLOW: dict[str, tuple[str, ...]] = {
     "blueprint": ("audio.voiceover",),
     "script": ("audio.voiceover", "anchors"),
     "audio": ("audio.voiceover.text_prompt_file",),      # 音频定稿后旁白文本只许经重做流程
-    "storyboard": ("shots", "shot_groups", "overlays", "edit"),
+    "storyboard": ("shots", "shot_groups", "overlays", "edit", "meta.style_notes"),
     "anchors": ("anchors", "shots", "shot_groups"),
     "motion": ("shots", "shot_groups"),
     "compose": ("overlays", "edit"),
