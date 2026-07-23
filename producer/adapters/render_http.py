@@ -30,9 +30,11 @@ def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
                   quality: str = "high") -> GenResult:
     assert_no_local_fonts(compose_dir)
     Path(out_mp4).parent.mkdir(parents=True, exist_ok=True)   # curl -o 不建目录（rc=23 实教训）
+    # errors="replace"：远程/脚本 stderr 出非 UTF-8 字节（实测 0xef）时不崩在解码上，
+    # 让真错误（HyperFrames PAGEERROR / composition render failed）原样透传给 EP。
     r = subprocess.run(["bash", str(RENDER_REMOTE_SH), str(compose_dir), str(out_mp4),
-                        version, quality], capture_output=True, text=True,
-                       cwd=_REPO_ROOT)
+                        version, quality], capture_output=True,
+                       encoding="utf-8", errors="replace", cwd=_REPO_ROOT)
     if r.returncode != 0:
         raise GatewayError(f"远程渲染失败 rc={r.returncode}: "
                            f"{(r.stderr or r.stdout)[-400:]}", retryable="503" in r.stdout)
