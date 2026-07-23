@@ -60,6 +60,25 @@ runtime/.venv/bin/python evals/shadow_compare.py briefs/<b>.json --dry-run
 - 花钱前必须预留、预留+已花>cap 即拒；档位未活体验证即拒，**无兜底默认档**；
 - write_file 工具拒写 film.json/账本/证据目录；evidence 只能由 Hook 产出。
 
+## Prompt caching（计费大杠杆，未做——问题与预期方案备注 2026-07-23）
+
+**问题**：Chat Completions 每轮全量重发 messages——上下文经济四层防线保证了单请求
+上下文健康（solo-dinner 全程未触发压缩），但**累计计费 = 轮数 × 上下文大小**：
+一条 45s dry-run 片 ~68 轮工具往返累计 ~3M tokens，其中 >90% 是逐轮重发的相同前缀。
+
+**预期方案**（按序验证）：
+1. **网关缓存探测**：确认 new-api 渠道对 kimi-k3 是否透传 Moonshot context caching /
+   自动前缀缓存；从 usage 的 `cached_tokens` / `cache_read_input_tokens` 字段实测
+   （加进 ep_turn 账本，先有测量再谈优化）；
+2. **前缀稳定纪律**（代码侧，无论网关如何都值得做）：system + 早期消息不可变；
+   动态内容（工具面广播/状态摘要）只追加不前插；tools 数组按阶段保持字节稳定
+   （dict 键序固定）；大工具结果落盘引用已保证 replay 字节一致——这些是缓存命中的
+   前提，Claude Code 的 cached-microcompact 同思路；
+3. **显式缓存 API**：若网关不透传，评估 Moonshot 官方渠道的 context caching
+   （创建 cache → 引用 cache_id），或把 K3 长会话切到支持前缀缓存的通道；
+4. **验收口径**：同 brief 重跑，账本对比 cache 命中率与实际计费；目标是逐轮重发
+   成本降一个量级。
+
 ## 已知欠账（如实）
 
 - KimiChatRuntime 真网关冒烟已跑通 research→script（2026-07-22，工具面固化 bug 已修）；
