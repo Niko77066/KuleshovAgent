@@ -35,7 +35,8 @@ ir/             film-ir（含 61 项测试；kuleshov-ir CLI 由本仓 venv 安�
 skills/         stages/ 环节 skill · scenes/ 场景 skill · styles/ 风格包 playbook + registry.json
 contracts/      styles/<id>.contract.json（风格包机械硬门，与 skill 同名双件套）+ 全片型底线
 constitution/   品味宪法（宪法级停点问人）
-golden/         Golden compositions；Golden 样片库当前为空（最高优先级语料缺口）
+golden/         compositions/ 2 部参考合成（入库）；samples/ 2 部人工评分样片 A/B
+                （manifest 入库，mp4 本体 gitignored 在本地）——缺口是评委尚未消费其做回归对比
 assets/         gsap.min.js（compose 动画唯一合法引擎）· fonts/
 tools/          measure_render / lint / render_remote.sh / oss_upload.sh / build_skill_registry.py
 schemas/        brief / proposal / verdict
