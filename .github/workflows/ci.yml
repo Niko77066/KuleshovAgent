@@ -1,0 +1,50 @@
+name: CI
+
+# 临交付体检固化成 PR 门（2026-07-23 那轮：PR 冲突 / 崩点 bug / 陈旧信息）。
+# 只跑不花钱、不触网、无需 codex 的检查：静态护栏 + film-ir/护栏测试 + 风格包 registry 漂移。
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 占位产物/抽帧走 ffmpeg（dry-run 也要真文件）；codex/网关/密钥一概不需要
+      - name: 安装 ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      # 门1-4：合并冲突 / 母仓依赖 / 死引用 / JSON 崩点反模式（纯静态，秒级）
+      - name: 静态护栏 ci_guards.sh
+        run: bash tools/ci_guards.sh
+
+      # 与 bootstrap.sh 同口径：venv 必须落在 runtime/.venv（capabilities.FILM_IR_CLI 硬编码此路径）
+      - name: 引导测试环境（venv + film-ir）
+        run: |
+          python3.12 -m venv runtime/.venv
+          runtime/.venv/bin/pip -q install --upgrade pip
+          runtime/.venv/bin/pip -q install jsonschema numpy pytest
+          runtime/.venv/bin/pip -q install -e ir/
+
+      # 风格包双件套哈希：改了 SKILL.md/contract 却忘重建 registry 就卡这里
+      - name: 风格包 registry 无漂移
+        run: |
+          runtime/.venv/bin/python tools/build_skill_registry.py
+          git diff --exit-code skills/registry.json \
+            || { echo "✗ skills/registry.json 与 skill 源不一致——本地跑 tools/build_skill_registry.py 后提交"; exit 1; }
+
+      # film-ir 61 + 护栏套件（含 collage/image_motion 档位门旁路回归）
+      - name: 测试套件（film-ir + 护栏）
+        run: runtime/.venv/bin/python -m pytest ir/tests/ tests/ -q

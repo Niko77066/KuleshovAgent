@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -574,7 +575,7 @@ class Orchestrator:
             self._director(prompts.compose_card(self.brief.film, prompts.dumps(timeline),
                                                 prompts.dumps(shots)),
                            schema=None, resume=True)
-            lint = subprocess.run(["python3", str(REPO_ROOT / "tools" / "lint.py"),
+            lint = subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "lint.py"),
                                    str(self.project)],
                                   capture_output=True, text=True)
             (self.project / "evidence" / "lint.txt").write_text(lint.stdout + lint.stderr)
@@ -596,7 +597,7 @@ class Orchestrator:
             raise NeedsUser("out/final.mp4 不存在——先回 compose 出片再 review")
         # 1. 成片实测层（自报与实测矛盾以实测为准）。旧证据先删——禁止陈旧证据顶新实测
         (ev_dir / "render-metrics.json").unlink(missing_ok=True)
-        r = subprocess.run(["python3", str(MEASURE_RENDER), str(self.project),
+        r = subprocess.run([sys.executable, str(MEASURE_RENDER), str(self.project),
                             "--video", str(out)], capture_output=True, text=True)
         metrics_ok = r.returncode == 0 and (ev_dir / "render-metrics.json").is_file()
         self.ledger.gate("render.metrics", status="pass" if metrics_ok else "fail",

@@ -50,8 +50,12 @@ tests/          护栏七门 + 批量并发 + runtime 回传纪律的验收用�
 cp .env.example .env   # 填密钥
 runtime/bootstrap.sh   # venv + film-ir + registry + 活体预检，一条命令
 runtime/.venv/bin/python -m pytest ir/tests/ tests/       # 61 + 46 项测试
+bash tools/ci_guards.sh                                   # 静态护栏（PR CI 同款：冲突/母仓/死引用/崩点）
 runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<brief>.json --dry-run
 ```
+
+> PR 门（`.github/workflows/ci.yml`，push/PR to main 自动跑）：`ci_guards.sh` 静态护栏
+> + film-ir/护栏测试 + 风格包 registry 无漂移。全绿才合。本地推前先跑上面两行自查。
 
 首发三风格包：`research-dossier`（案卷调查泛化）/ `pixel-explainer`（像素知识讲解）/
 `whiteboard-generalist`（公测兜底，路由低置信一律落这里）。
