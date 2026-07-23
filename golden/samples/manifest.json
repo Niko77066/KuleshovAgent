@@ -1,0 +1,26 @@
+{
+ "schema": "golden-samples@1",
+ "source": "用户提供 /Users/admin/Downloads/Golden（2026-07-22）；mp4 本体 gitignored，只入库本 manifest",
+ "samples": [
+  {
+   "file": "A.mp4",
+   "chain": "A（16:9 长科普）",
+   "duration_s": 255.7,
+   "width": 1280,
+   "height": 720,
+   "sha256": "ecd7742e7fa3db35ad8e583ed66fae26bc134e3a7ce5ab5c5df96c4d267ffc9f",
+   "human_score": 4.5,
+   "score_note": "用户口头评分 2026-07-22"
+  },
+  {
+   "file": "B.mp4",
+   "chain": "B（9:16 快报）",
+   "duration_s": 65.8,
+   "width": 1080,
+   "height": 1920,
+   "sha256": "ec61289a5e10ec3c0f04543ad32dc1ff8e55ff2afeeffc54c5808e8402a1facc",
+   "human_score": 4.5,
+   "score_note": "用户口头评分 2026-07-22"
+  }
+ ]
+}
