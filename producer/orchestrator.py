@@ -552,7 +552,7 @@ class Orchestrator:
         shots = gates.read(str(self.project), "shots")
         if self.dry_run:
             res = render_http.render_stub(self.project, out, shots=shots,
-                                          voiceover_mp3=vo)
+                                          voiceover_mp3=vo, aspect=self.brief.aspect)
             self.ledger.gate("compose.lint", status="pass", tool="dry-run-stub",
                              evidence_files=[str(out.relative_to(self.project))],
                              detail="dry-run stub 渲染，未走 HyperFrames（harness 贯通口径）")

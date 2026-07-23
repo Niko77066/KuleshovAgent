@@ -47,9 +47,10 @@ def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
 
 
 def render_stub(project_dir: Path, out_mp4: Path, *, shots: list[dict],
-                voiceover_mp3: Path | None) -> GenResult:
+                voiceover_mp3: Path | None, aspect: str = "9:16") -> GenResult:
     """dry-run 渲染：按 shots[].t 顺序拼 clip + 混旁白。产出可过 review 门的真 mp4。"""
     project_dir, out_mp4 = Path(project_dir), Path(out_mp4)
+    w, h = (1920, 1080) if aspect == "16:9" else (1080, 1920)
     files = []
     for s in sorted(shots, key=lambda x: x["t"][0]):
         slot = float(s["t"][1]) - float(s["t"][0])
@@ -60,7 +61,7 @@ def render_stub(project_dir: Path, out_mp4: Path, *, shots: list[dict],
             from .base import placeholder_video
             p = project_dir / "shots" / f"{s['id']}.stub.mp4"
             if not p.is_file():
-                placeholder_video(p, duration_s=max(slot, 1.0), color="0x3A3A55")
+                placeholder_video(p, duration_s=max(slot, 1.0), w=w, h=h, color="0x3A3A55")
         files.append((p, slot))
     if not files:
         raise GatewayError("stub 渲染无可用 clip", retryable=False)
@@ -71,8 +72,8 @@ def render_stub(project_dir: Path, out_mp4: Path, *, shots: list[dict],
             seg = Path(td) / f"seg{i:02d}.mp4"
             subprocess.run(["ffmpeg", "-hide_banner", "-y", "-i", str(f),
                             "-t", f"{slot:.3f}",
-                            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,"
-                                   "crop=1080:1920,fps=24",
+                            "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,"
+                                   f"crop={w}:{h},fps=24",
                             "-pix_fmt", "yuv420p", "-an",
                             "-g", "12", "-keyint_min", "12", "-sc_threshold", "0",
                             str(seg)], capture_output=True, text=True)
