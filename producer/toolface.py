@@ -625,7 +625,8 @@ class ToolFace:
                                 "narration_sections": tl.get("sections") or []},
             }
             report_f = ev_dir / "judge-report-final.json"
-            report = judge.judge_final(out, manifest, report_f, dry_run=self.dry_run)
+            report = judge.judge_final(out, manifest, report_f, aspect=self.aspect,
+                                       dry_run=self.dry_run)
             gate_id = "judge.final"
         else:
             return {"_violations": [{"code": "TOOL_ARGS", "message": f"未知评委门 {kind}"}]}
