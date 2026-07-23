@@ -163,7 +163,7 @@
    "type": "style",
    "path": "skills/styles/whiteboard-generalist/SKILL.md",
    "version": "1",
-   "sha256": "353f51078593f46271036541f345b7a8615a1da7f89ba86f0dbe234fe1e2c67a",
+   "sha256": "4e85b6ea215e059beb3fe59d8a57dc68301893309b5a53d62fbf2a23ab979bcf",
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/whiteboard-generalist.contract.json",

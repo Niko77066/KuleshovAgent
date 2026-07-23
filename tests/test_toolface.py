@@ -131,7 +131,8 @@ def test_visual_handle_gate_for_whiteboard(project):
     assert "style.visual_handle" in out["_violations"][0]["message"]
     gates.guarded_patch(project, [
         {"op": "set", "path": "meta.style_notes",
-         "value": {"visual_handle": "全片米白底+手写体标注+俯拍固定机位"}}])
+         "value": {"visual_handle": "暖黄厨房光 + 木质台面固定构图 + 章节间蒸汽转场"
+                                    "（手柄由选题内容生成，不是白板画风）"}}])
     f.tool_advance_stage(target="anchors")   # 声明在场后该门转绿（其余 film-ir 门另算）
     assert "style.visual_handle" in Ledger(project).green_gates()
 
