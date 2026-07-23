@@ -24,10 +24,19 @@ def settle_generation(project: Path, ledger: Ledger, *, provider: str, target_id
     kind: "shot" | "anchor" | "audio"
     result: adapters.base.GenResult
     """
-    # 1. 成本入账（含 oneapi request id 反查凭据）
-    ledger.cost(provider, usd=result.cost_usd, request_id=result.request_id,
+    # 1. 成本入账（含 oneapi request id 反查凭据）。
+    #    网关不回价（usd=None）时按预留估算入账并标 estimated——否则 spent_usd 恒 $0、
+    #    budget_cap 硬顶形同虚设（pretraining-explainer 实跑教训：tts usd=null → 预算失灵）。
+    #    宁可高估咬住上限，不可低估放飞；实价可后补（oneapi_request_id 反查账单冲正）。
+    usd, estimated = result.cost_usd, False
+    if usd is None and not dry_run:
+        reservations = BudgetReservations(project)
+        usd = reservations._load()["open"].get(reservation_key)
+        estimated = usd is not None
+    ledger.cost(provider, usd=usd, request_id=result.request_id,
                 oneapi_request_id=result.oneapi_request_id, target=target_id,
-                idempotency_key=idem_key)
+                idempotency_key=idem_key,
+                **({"estimated": True} if estimated else {}))
     # 2. 产物哈希 + 实测（ffprobe 已在 adapter probe；缺则这里补测）
     artifact = Path(result.file) if result.file else None
     measured: dict = dict(result.probe or {})

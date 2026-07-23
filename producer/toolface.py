@@ -24,7 +24,7 @@ from agent.runtime.agent_runtime import ToolCall, ToolResult, ToolSpec
 
 from . import gates, proposals
 from .adapters import footage as footage_ad
-from .adapters import gpt_image, judge, render_http, seedance, tts_minimax
+from .adapters import avatar, fact_search, gpt_image, judge, render_http, seedance, tts_minimax
 from .hooks import post as post_hook
 from .hooks import pre as pre_hook
 from .ledger import Ledger
@@ -36,8 +36,12 @@ GEN_CONCURRENCY = 3          # 网关并发闸实测默认
 
 # 预算预留的成本估算表（[默认策略] 估算值，Post-Hook 以实际成本冲销）
 COST_EST = {
-    ("seedance", "quality"): 3.0,   # 仅 quality 单档（2026-07-23 拍板：fast/mini 网关不通已删）
+    ("seedance", "quality"): 3.0,
+    # fast/mini 单价未标定（2026-07-23 三档恢复）——预留按 quality 顶格估，
+    # 实价由 oneapi_request_id 反查后校准（Post-Hook estimated:true 留痕）
+    ("seedance", "fast"): 3.0, ("seedance", "mini"): 3.0,
     ("gpt_image", None): 0.08, ("tts_minimax", None): 0.3, ("footage", None): 0.0,
+    ("avatar", None): avatar.COST_EST_USD,   # [实验假设] 首跑后按 trace-id 账单校准
 }
 
 # 只有 Agent 无权做的三件事不在工具面：标 qc_pass、写 ledger、改合同。
@@ -188,6 +192,26 @@ class ToolFace:
 
     # ------------------------------------------------------------ 生成工具（钱在这里花）
 
+    def tool_fact_search(self, query: str, max_results: int = 8) -> dict:
+        """实时事实检索（APIhub 文本/新闻）——research 阶段的实时事实通路。
+        证据落盘 research/fact-search-*.json + 账本留痕；空手/上游失败按 tool_failure
+        回喂（宁缺禁编造）。"""
+        if not (query or "").strip():
+            return {"_violations": [{"code": "TOOL_ARGS", "message": "query 不能为空"}]}
+        res = fact_search.search(query.strip(),
+                                 max_results=max(1, min(int(max_results), 20)),
+                                 dry_run=self.dry_run)
+        ev_dir = self.project / "research"
+        ev_dir.mkdir(exist_ok=True)
+        f = ev_dir / f"fact-search-{fact_search.slug(query)}.json"
+        f.write_text(json.dumps({"query": query, "tool": res["tool"],
+                                 "results": res["results"]},
+                                ensure_ascii=False, indent=2))
+        rel = str(f.relative_to(self.project))
+        self.ledger.event("fact_search", query=query[:120], tool=res["tool"],
+                          hits=len(res["results"]), evidence=rel)
+        return {"tool": res["tool"], "results": res["results"], "_evidence": [rel]}
+
     def tool_generate_image(self, anchor_id: str) -> dict:
         anchors = gates.read(str(self.project), "anchors")
         v = pre_hook.rule_zero([], anchors, anchor_id, kind="anchor")
@@ -230,9 +254,16 @@ class ToolFace:
         except GatewayError as e:
             self.reservations.settle("tts")
             return {"_violations": [{"code": "PROVIDER_FAILURE", "message": str(e)[:400]}]}
-        self.ledger.cost("tts_minimax", usd=res.cost_usd, request_id=res.request_id,
-                         oneapi_request_id=res.oneapi_request_id)
+        # 网关不回价按预留估算入账（同 post_hook.settle_generation 口径——预算硬顶必须咬得住）
+        usd = res.cost_usd
+        estimated = usd is None and not self.dry_run
+        if estimated:
+            usd = COST_EST[("tts_minimax", None)]
+        self.ledger.cost("tts_minimax", usd=usd, request_id=res.request_id,
+                         oneapi_request_id=res.oneapi_request_id,
+                         **({"estimated": True} if estimated else {}))
         self.reservations.settle("tts")
+        post_hook._sync_spent(self.project, self.ledger)
         timeline = tts_minimax.section_timeline(sections, res.probe["duration_s"])
         timeline["file"] = str(vo.relative_to(self.project))
         timeline["source"] = "tts_minimax + section-estimate（DEBT：词级对齐出厂前补）"
@@ -298,6 +329,15 @@ class ToolFace:
                                                 "对失败镜头定点重做（redo 语义）"}]}
                    if failed else {})}
 
+    def _style_contract(self) -> dict:
+        """本片风格合同（contracts/styles/<pack>.contract.json）——护栏面持有的机械合同。
+        缺失/坏档返回 {}（对应声部纪律零启用，向后兼容）。"""
+        f = REPO_ROOT / "contracts" / "styles" / f"{self.style_pack}.contract.json"
+        try:
+            return json.loads(f.read_text())
+        except (OSError, ValueError):
+            return {}
+
     def _pre_shot(self, sid: str, shots: dict):
         """单镜 Pre-Hook 汇总。返回 dict = 直接结果（跳过/拒绝）；tuple = 放行参数。"""
         v = pre_hook.rule_zero(list(shots.values()), [], sid, kind="shot")
@@ -308,7 +348,7 @@ class ToolFace:
         params = s.get("source", {}).get("params") or {}
         if provider == "hyperframes":
             return {"skipped": "声明型不烘焙"}
-        if provider not in ("seedance", "collage_broll", "image_motion", "footage"):
+        if provider not in ("seedance", "collage_broll", "image_motion", "footage", "avatar"):
             return {"_violations": [{"code": "PROVIDER_UNKNOWN", "path": sid,
                                      "message": f"provider {provider} 未接（如实拒绝，不造假产物）"}]}
         slot = float(s["t"][1]) - float(s["t"][0])
@@ -323,18 +363,47 @@ class ToolFace:
                 v.append({"code": "TIER_UNKNOWN", "path": sid,
                           "message": f"{sid} tier {tier!r} 不在 {pre_hook.SEEDANCE_TIERS}"})
             v += pre_hook.engine_prompt_present(provider, engine_prompt)
+            v += pre_hook.collage_craft(provider, params, self._style_contract())
             if provider == "seedance" and tier:
                 v += pre_hook.tier_whitelisted("seedance", tier, dry_run=self.dry_run)
             dur = max(4, min(15, round(slot + 1)))
             v += pre_hook.provider_bounds("seedance", duration_s=dur, aspect=self.aspect)
+            v += pre_hook.pixel_craft(provider, params, s.get("anchor_refs") or [],
+                                      dur, self._style_contract())
+        idem_extra = ""
+        if provider == "avatar":
+            # 数字人契约（avatar.md）：口型 100% 由 audio_url 决定、人设=形象锚点固定配对
+            if not params.get("portrait_anchor"):
+                v.append({"code": "AVATAR_PARAMS_MISSING", "path": sid,
+                          "message": f"{sid} 缺 portrait_anchor（人设形象锚点 id，anchors 阶段"
+                                     "按目标画幅构图生成后 N 选 1 锁定）——人设 IP 跨片一致的唯一来源"})
+            audio_rel = params.get("audio_file")
+            if not audio_rel:
+                v.append({"code": "AVATAR_PARAMS_MISSING", "path": sid,
+                          "message": f"{sid} 缺 audio_file（TTS 音频项目相对路径）——台词与口型"
+                                     " 100% 由音频决定，音频先行是物理约束"})
+            elif not self.dry_run and not (self.project / audio_rel).is_file():
+                v.append({"code": "AVATAR_AUDIO_MISSING", "path": sid,
+                          "message": f"{sid} audio_file {audio_rel!r} 不在盘——先出 TTS 轨"})
+            elif not self.dry_run:
+                # 幂等键绑音频内容哈希：改稿重合成同名文件也会触发重生（禁陈旧口型顶新音轨）
+                from .util import sha256_file
+                idem_extra = f"|{params.get('portrait_anchor')}|{audio_rel}|" \
+                             f"{sha256_file(self.project / audio_rel)[:12]}"
+            if self.aspect not in avatar.ASPECTS:
+                v.append({"code": "ASPECT_BOUNDS", "path": sid,
+                          "message": f"avatar 不支持画幅 {self.aspect}（{avatar.ASPECTS}）"})
         if v:
             return {"_violations": v}
         out = self.project / "shots" / f"{sid}.mp4"
-        idem = pre_hook.idempotency_key(self.film, sid, engine_prompt or "",
+        idem = pre_hook.idempotency_key(self.film, sid, (engine_prompt or "") + idem_extra,
                                         tier or provider, s.get("anchor_refs") or [])
         if pre_hook.idempotent_skip(self.project, idem, out):
             return {"skipped": "idempotent", "file": str(out.relative_to(self.project))}
-        est = COST_EST.get(("seedance", tier), COST_EST[("footage", None)])
+        if provider == "avatar":
+            est = COST_EST[("avatar", None)]
+        else:
+            est = COST_EST.get(("seedance", tier), COST_EST[("footage", None)])
         rkey = f"shot:{sid}"
         v = self._reserve(rkey, est)
         if v:
@@ -354,8 +423,19 @@ class ToolFace:
         try:
             if provider in ("seedance", "collage_broll", "image_motion"):
                 dur = max(4, min(15, round(slot + 1)))
+                params = (s.get("source") or {}).get("params") or {}
                 content = None
-                if not self.dry_run and s.get("anchor_refs"):
+                ff, lf = params.get("first_frame"), params.get("last_frame")
+                if not self.dry_run and provider == "collage_broll" and ff and lf:
+                    # assemble-from-empty：首帧空色场 + 尾帧 halftone 纸拼贴静帧
+                    # （collage-broll Gate3；纯 t2v / reference_image 会出照相写实）
+                    content = [
+                        {"type": "image_url", "image_url": {"url": self._cdn_url(ff)},
+                         "role": "first_frame"},
+                        {"type": "image_url", "image_url": {"url": self._cdn_url(lf)},
+                         "role": "last_frame"},
+                    ]
+                elif not self.dry_run and s.get("anchor_refs"):
                     content = [{"type": "image_url",
                                 "image_url": {"url": self._cdn_url(ref)},
                                 "role": "reference_image"}
@@ -368,6 +448,22 @@ class ToolFace:
                     self.project, self.ledger, provider="seedance", target_id=sid,
                     kind="shot", result=res, idem_key=idem, reservation_key=rkey,
                     engine_prompt=engine_prompt or "", dry_run=self.dry_run)
+            if provider == "avatar":
+                params = (s.get("source") or {}).get("params") or {}
+                if self.dry_run:
+                    image_url = audio_url = "dry-run://avatar"
+                else:
+                    image_url = self._cdn_url(params["portrait_anchor"])
+                    audio_url = self._public_url(self.project / params["audio_file"])
+                res = avatar.generate(engine_prompt or s.get("intent") or "", out,
+                                      image_url=image_url, audio_url=audio_url,
+                                      aspect_ratio=self.aspect,
+                                      expect_duration_s=slot, dry_run=self.dry_run)
+                return post_hook.settle_generation(
+                    self.project, self.ledger, provider="avatar", target_id=sid,
+                    kind="shot", result=res, idem_key=idem, reservation_key=rkey,
+                    engine_prompt=engine_prompt or "", model="heygen-avatar4",
+                    dry_run=self.dry_run)
             # footage
             from .adapters.base import GenResult
             from .verify import verify_media
@@ -470,12 +566,24 @@ class ToolFace:
             anchors = gates.read(str(self.project), "anchors")
             frames = [self.project / a["file"] for a in anchors
                       if a["id"].startswith("hero") and a.get("file")]
+            if not frames:
+                # 零帧禁叫评委（pretraining-explainer 实跑教训：评委被喂空证据包，
+                # 烧一次真推理换回整版"证据不足"→fail→靠校准期 veto=false 放行——
+                # 空跑无信息量还污染校准语料。证据不足在门口机械拒，不进评委。）
+                return {"_violations": [{"code": "JUDGE_EVIDENCE_MISSING",
+                                         "message": "hero_frames 评委门：anchors 里没有任何 "
+                                                    "hero* 且带产物文件的锚点帧——先 generate_image "
+                                                    "出 hero 帧再叫评委（零帧空跑禁入）"}]}
             golden = sorted((REPO_ROOT / "golden" / "frames" / self.style_pack).glob("*.png"))[:3]
             report_f = ev_dir / "judge-report-hero_frames.json"
             report = judge.judge_hero_frames(frames, golden, report_f, dry_run=self.dry_run)
             gate_id = "judge.hero_frames"
         elif kind == "final":
             out = self.project / "out" / "final.mp4"
+            if not (self.dry_run or out.is_file()):
+                return {"_violations": [{"code": "JUDGE_EVIDENCE_MISSING",
+                                         "message": "final 评委门：out/final.mp4 不在盘——先 render "
+                                                    "再叫评委（零证据空跑禁入）"}]}
             shots = gates.read(str(self.project), "shots")
             tl = gates.read(str(self.project), "audio.timeline") or {}
             manifest = {
@@ -560,6 +668,22 @@ class ToolFace:
         return {"status": target,
                 "tools_now": sorted(s.name for s in self.specs(target))}
 
+    def _research_min_facts(self) -> int:
+        """research.facts 下限：brief.research_min_facts 显式声明 > 片型默认。
+
+        pretraining-explainer 实跑教训：概念机制片 brief 明说不靠引用数字/论文，门却
+        硬要 ≥5 条——agent 自愈但白耗两轮。下限改数据驱动：新闻聚合片（facts 是骨架）
+        保持 5；概念讲解片（facts 是锚不是骨架）降到 3；brief 可显式覆写。"""
+        try:
+            brief = json.loads((self.project / "brief.json").read_text())
+        except (OSError, ValueError):
+            brief = {}
+        explicit = brief.get("research_min_facts")
+        if isinstance(explicit, int) and explicit >= 0:
+            return explicit
+        return {"faceless_news_recap": 5, "faceless_explainer": 3}.get(
+            brief.get("format"), 5)
+
     def _auto_gates(self, target: str) -> None:
         """机械可判的 producer 门在放行前由 Hook 现算现记（EP 无法伪造）。"""
         if target == "blueprint":
@@ -567,9 +691,10 @@ class ToolFace:
             facts = [ln for ln in (research.read_text().splitlines()
                                    if research.is_file() else [])
                      if ln.strip().startswith("F") and ln.strip()[1:3].isdigit()]
-            self.ledger.gate("research.facts", status="pass" if len(facts) >= 5 else "fail",
+            floor = self._research_min_facts()
+            self.ledger.gate("research.facts", status="pass" if len(facts) >= floor else "fail",
                              tool="producer/toolface", evidence_files=["research.md"],
-                             detail=f"{len(facts)} 条编号事实（下限 5）")
+                             detail=f"{len(facts)} 条编号事实（下限 {floor}）")
         elif target == "script":
             narr = self.project / "script" / "narration.json"
             if narr.is_file():
@@ -672,6 +797,11 @@ _ALL_SPECS: list[ToolSpec] = [
               "options": {"type": "array", "items": {"type": "string"}},
               "default": {"type": "string"}}, "required": ["id", "question"]}}},
           ["questions"]),
+    _spec("fact_search",
+          "实时事实检索（APIhub 文本/新闻）——生产模式事实核验的实时通路。返回 title/url/"
+          "snippet/published_at，出处与获取日期写进 research.md；空手=证据不足，禁编造",
+          {"query": {"type": "string"},
+           "max_results": {"type": "integer", "default": 8}}, ["query"]),
     _spec("generate_image", "生成锚点静帧（Rule Zero：anchors[] 里必须已有该条目，prompt 取其 intent）",
           {"anchor_id": {"type": "string"}}, ["anchor_id"]),
     _spec("tts", "旁白合成（script/narration.json 全文）→ 真实时间线写回 IR + 回转写校验"),
@@ -695,9 +825,11 @@ _STAGE_TOOLS: dict[str, tuple[str, ...]] = {
     "*": ("ir_read", "ir_validate", "read_file", "list_dir", "load_skill",
           "elicitation", "advance_stage"),
     "brief": ("ir_patch", "write_file"),
-    "research": ("write_file",),
+    # fact_search：research 建事实底座的实时通路（research-factsearch-gap 修复）；
+    # script 阶段保留——改稿补事实时就地核验，免整段返工
+    "research": ("write_file", "fact_search"),
     "blueprint": ("write_file",),
-    "script": ("ir_patch", "write_file", "generate_image", "judge"),
+    "script": ("ir_patch", "write_file", "generate_image", "judge", "fact_search"),
     # write_file：音频阶段允许改稿重合成（时长不达承诺时 narration 迭代是本阶段正业）
     "audio": ("ir_patch", "tts", "probe", "write_file"),
     "storyboard": ("ir_patch",),
@@ -744,4 +876,20 @@ def _cdn_url(self, anchor_id: str) -> str:
     return url
 
 
+def _public_url(self, path: Path) -> str:
+    """任意项目内文件 → 公网 URL（oss 上传，avatar audio_url 等用）。
+    与 _cdn_url 的区别：不回写 IR（音频等非锚点资产无 cdn_url 字段）。"""
+    path = Path(path)
+    if not path.is_file():
+        raise GatewayError(f"上传目标不在盘: {path}")
+    r = subprocess.run(["bash", str(REPO_ROOT / "tools" / "oss_upload.sh"), str(path)],
+                       capture_output=True, text=True, cwd=REPO_ROOT)
+    url = next((ln.strip() for ln in r.stdout.splitlines()
+                if ln.strip().startswith("http")), None)
+    if r.returncode != 0 or not url:
+        raise GatewayError(f"oss-upload 失败: {(r.stderr or r.stdout)[-200:]}")
+    return url
+
+
 ToolFace._cdn_url = _cdn_url
+ToolFace._public_url = _public_url

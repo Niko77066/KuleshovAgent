@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -28,6 +29,10 @@ from .runtime import (
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EP_SYSTEM = (REPO_ROOT / "agent" / "prompts" / "en" / "ep.system.md").read_text()
 MAX_EP_TURNS = 24               # 主循环 resume 轮上限（防漂移空转，不是工具轮）
+# 会话上下文熔断：单请求 input_tokens 触顶即轮转新会话（状态活在 IR/账本，铁律 4——
+# 换会话与中断续跑同一恢复路径）。pretraining-explainer 实跑：涨到 1.8M 后单请求
+# 300s 无响应 → fallback K3 又装不下，双 runtime 齐瘫。宁可轮转丢对话缓存，不可陪跑到死。
+SESSION_ROTATE_INPUT_TOKENS = int(os.environ.get("EP_SESSION_ROTATE_INPUT_TOKENS", "400000"))
 FALLBACK_TRIGGER_KINDS = ("auth", "process_exit", "timeout", "stall")
 SOFT_RETRY_KINDS = ("refusal", "empty_output")
 
@@ -190,6 +195,19 @@ advance_stage——门未全绿会被拒并回 violations，修完重交。
                                    usage=result.usage, tool_rounds=result.tool_rounds,
                                    finish_reason=result.finish_reason,
                                    wallclock_s=result.wallclock_s)
+            in_tok = (result.usage or {}).get("input_tokens") or 0
+            if in_tok >= SESSION_ROTATE_INPUT_TOKENS:
+                # 上下文熔断轮转：丢对话缓存换稳定性；下一轮 start() 会用 _task_prompt
+                # 重建任务卡 + _perceive 读回 IR 实况——与中断续跑同一恢复语义
+                self.face.ledger.event("session_rotated", runtime=self.runtime.name,
+                                       input_tokens=in_tok,
+                                       ceiling=SESSION_ROTATE_INPUT_TOKENS,
+                                       reason="上下文触顶熔断（宁轮转不陪跑）")
+                try:
+                    self.runtime.cancel(self.session, reason="context ceiling rotation")
+                except Exception:
+                    pass
+                self.session = None
             if result.finish_reason == "tool_rounds_exhausted":
                 # 触顶续跑；触顶且阶段无进展连续 2 次 = 真空转，停点问人
                 if stage == last_exhausted_stage:

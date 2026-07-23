@@ -89,6 +89,26 @@ def main():
                                   "capture rc=1。首选自带真 gsap.min.js；坚持 shim 则按 "
                                   "references/gsap-fallback-shim.md 补全（如 timeScale(v){return arguments.length?this:1}）。")
 
+    # ⑤ document 声部工艺：voice=document 镜必须走文件精读 chrome（.docbody），不能退化成
+    #    纯文字卡（§5 本包核心/§6 头号反模式；ai-privacy-news 事故）。交叉核验 IR 声部 ×
+    #    compose 工艺——见 producer/hooks/pre.py 门5c。
+    fj = os.path.join(proj, "film.json")
+    if html and os.path.exists(fj):
+        try:
+            _repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if _repo not in sys.path:
+                sys.path.insert(0, _repo)
+            from producer.hooks import pre as _pre
+            film = json.load(open(fj, encoding="utf-8"))
+            pack = (film.get("meta") or {}).get("style_pack")
+            cpath = os.path.join(_repo, "contracts", "styles", f"{pack}.contract.json")
+            contract = json.load(open(cpath, encoding="utf-8")) if os.path.exists(cpath) else {}
+            for v in _pre.document_craft(film.get("shots") or [], html, contract):
+                errors.append(v["message"])
+        except Exception as e:
+            warns.append(f"document 声部工艺门未运行（{type(e).__name__}: {str(e)[:80]}）"
+                         "——人工核 voice=document 镜是否走了 .docbody 文件精读")
+
     print(f"=== kuleshov-lint: {proj} ===")
     for w in warns: print(f"  ⚠️  WARN  {w}")
     for e in errors: print(f"  ❌  ERROR {e}")

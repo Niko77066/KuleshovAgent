@@ -23,6 +23,7 @@ import time
 import uuid
 from pathlib import Path
 
+from . import context_economy as ce
 from .agent_runtime import (
     DispatchFn, EventLog, SessionHandle, TaskCard, ToolCall, ToolSpec,
     TurnBudget, TurnFailed, TurnResult,
@@ -140,14 +141,27 @@ class CodexExecRuntime:
                 log.emit("tool.requested", tool_call_id=c.tool_call_id, name=c.name,
                          args_digest=json.dumps(c.arguments, ensure_ascii=False)[:200])
             results = dispatch(tool_calls)
-            payload = []
+            # 上下文经济两层防线接进 codex 腿（pretraining-explainer 实跑教训：
+            # 工具结果全量回喂 + resume 链单调累积 → input_tokens 涨到 1.8M、单请求
+            # 300s 无响应。此前四层防线只挂在 Kimi runtime——两 runtime 同规）。
+            tool_msgs = []
             for r in results:
                 log.emit("tool.completed", tool_call_id=r.tool_call_id, ok=r.ok,
                          violations=r.violations or None, evidence=r.evidence or None)
-                payload.append({"tool_call_id": r.tool_call_id, "ok": r.ok, **r.content,
-                                **({"violations": r.violations} if r.violations else {})})
+                entry = json.dumps({"tool_call_id": r.tool_call_id, "ok": r.ok, **r.content,
+                                    **({"violations": r.violations} if r.violations else {})},
+                                   ensure_ascii=False)
+                slimmed = ce.slim_tool_content(session.session_dir, r.tool_call_id, entry,
+                                               project_dir=session.session_dir.parent)
+                if len(slimmed) < len(entry):
+                    log.emit("context.tool_result_slimmed", tool_call_id=r.tool_call_id,
+                             chars_before=len(entry), chars_after=len(slimmed))
+                tool_msgs.append({"tool_call_id": r.tool_call_id, "content": slimmed})
+            tool_msgs = ce.cap_round_results(session.session_dir, tool_msgs,
+                                             project_dir=session.session_dir.parent)
             cur_prompt = ("工具执行结果（violations 是 validator 原样输出，修订重来，"
-                          "不写辩护文）：\n" + json.dumps(payload, ensure_ascii=False) +
+                          "不写辩护文）：\n" +
+                          "[" + ",".join(m["content"] for m in tool_msgs) + "]" +
                           "\n继续任务。需要再调工具就输出 tool_calls JSON，"
                           "否则输出任务卡要求的最终 JSON。")
         # 触顶 ≠ 空转（同 KimiChatRuntime）：返回 exhausted 让调用方 resume 续跑

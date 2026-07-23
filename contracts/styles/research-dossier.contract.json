@@ -22,6 +22,14 @@
             2,
             6
           ]
+        },
+        "craft": {
+          "protocol": "assemble_from_empty",
+          "requires_keyframes": [
+            "first_frame",
+            "last_frame"
+          ],
+          "basis": "collage-broll Gate3：空色场首帧 + GPT-Image-2 halftone 纸拼贴静帧尾帧 → Seedance 首尾帧插值组装。纯 t2v / 仅 reference_image 弱条件会退化成照相写实 b-roll（ai-privacy-news 事故 s03/s06/s09：出成写实文件柜、anchors 零拼贴静帧，而 render.min_video_elements 只数 <video> 个数照样全绿——数存在≠数工艺）。Pre-Hook COLLAGE_CRAFT 花钱前拦：shots[].source.params 缺 first_frame/last_frame 即拒。"
         }
       },
       "document": {
@@ -36,6 +44,13 @@
             1,
             4
           ]
+        },
+        "craft": {
+          "form": "document_chrome",
+          "requires_markers": [
+            "docbody"
+          ],
+          "basis": "§5 文件精读（本包核心）：voice=document 镜必须用 .docbody 复现来源（浏览器/公文框 + 逐字真实文本 + source_url + 同步高亮），不能退化成纯文字版式卡（§6 头号反模式「该读文件却在摆字」）。ai-privacy-news 事故：s02/s04/s07/s08 IR 声明 voice=document 带真 source_url，却在 compose 全渲成 .card、零 .docbody（对比母仓 Golden openai-78m-logs 用 docbody/docmeta/docsrc）。compose.lint 门（门5c）交叉核验 IR 声部 × compose 工艺，退出码 1 禁出厂——全自动，不插人工确认。"
         }
       },
       "typography": {
@@ -75,6 +90,8 @@
   },
   "inviolable": [
     "三声部一个都不能删（min_shots 不可低于各自 amend 下限）",
+    "collage_broll 镜必须走 assemble_from_empty 首尾帧协议——纯 t2v 出照相写实即违约（Pre-Hook COLLAGE_CRAFT 花钱前拦）",
+    "document 镜必须走 .docbody 文件精读 chrome——退化成纯文字卡即违约（compose.lint DOCUMENT_CRAFT 门，禁出厂）",
     "SKILL.md 反模式一票否决清单不可由 agent 解释豁免",
     "自报字段（static_class 等）与 evidence/render-metrics.json 实测矛盾时，以实测为准",
     "来源登记在场：每个事实主张回链 research 编号事实（F 编号未解析 = 机械门拒）"

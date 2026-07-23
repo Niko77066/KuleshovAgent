@@ -48,7 +48,7 @@
 | # | 图中要求 | 当前 spec/代码 | 证据 | 问题 | v2 修正 | 定性 |
 |---|---|---|---|---|---|---|
 | 1 | 用户主权：审批引擎切换/合同越界，人工评分出厂唯一门 | 遵循 | `state_machine.py` deliver 门含 `human_score.recorded`；`orchestrator.record_score` | 无 | 保留 | [不变式] |
-| 2 | Brief Interviewer：花钱前访谈 + 风险预检（事实/版权/成本） | 未实现（brief 为手写 JSON；仅风格路由确认） | `run_e2e.py:48-66`、`briefs/*.json` | 风格×选题版权兼容没人拦——哈兰德 #3 直接翻车原因 | brief 阶段 = EP + elicitation（§7.2），风险预检拆两半：可机械判部分进 Pre-Hook（§5.2），判断部分进 brief 环节 skill | 功能 [不变式]，"独立角色"形态可替换 |
+| 2 | Brief Interviewer：花钱前访谈 + 风险预检（事实/版权/成本） | **已实现（2026-07-23）**：`run_e2e.py interview "<一句话>"` → EP（interviewing-brief skill + ask_user/write_brief）访谈成 schema 合法 brief；`--assume-defaults` 支持非交互（系统代答留痕 confirmed=false）。手写 JSON 保留为快速通道 | `runtime/interview.py`、活体冒烟 `briefs/quantum-vs-classical-computers.json` | 机械风险预检在 Pre-Hook（风格×选题/预算/档位），判断部分在 skill 风险预检节 | 功能 [不变式]，"独立角色"形态可替换 |
 | 3 | EP Agent 主循环：感知→规划→行动→观察 | **未遵循**：程序主循环驱动 11 阶段，LLM 每阶段有界提案 | `orchestrator.py:659-674` | v1 spec 声称 agent-led，代码仍是 v0 | v2 落地 `agent/loop.py`；orchestrator 阶段实现拆成工具（§12.2 迁移清单#6） | [不变式]（方向） |
 | 4 | EP 运行时 = **Codex SDK** | 偏离：`codex exec` 子进程 | `director/codex_runner.py` | — | **有意偏离**：SDK 是 CLI 薄封装；网关约束（multi_agent 必关、只认 responses）实测在先；K3 必须自建 loop，SDK 根本装不下 | 可替换实现（§4） |
 | 5 | 三大全局屏障单上下文 | 部分遵循（同 thread resume 串上下文） | `orchestrator._director` resume 逻辑 | — | 保留并写进 EP prompt | [不变式] |
@@ -255,7 +255,7 @@ required_references:
 principles: 时效性高于叙事便利，只展示聚合时间窗口内的新闻；区分事实/来源说法/估算/推断。
 ```
 
-理论上系统主要由环节 skill 组成；场景 skill 只做重要场景的模型能力补丁。母仓 `rednote-mentor`（小红书发布专家）按此规则 vendor 为 `skills/scenes/rednote-publishing/`（发布包/标题封面知识），属可选迁移项。
+理论上系统主要由环节 skill 组成。场景 skill 层已裁撤（2026-07-23 拍板）：唯一的场景 skill `rednote-publishing`（vendor 自母仓 rednote-mentor）是账号运营层异类——其中影响片子本身的思想（搜索词先行/钩子节律/首帧海报化/强监管合规判定框/绝对化用语禁）已按包适配并入三个风格 skill 的「传播（与合规）」节；账号运营咨询（涨粉诊断/发布包/投放）不属本系统职责。skill 树收敛为：环节（stages）× 风格（styles）两层。
 
 ### 8.3 Skill Registry 与 context manifest [不变式]
 

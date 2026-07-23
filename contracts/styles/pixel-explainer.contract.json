@@ -52,7 +52,13 @@
         "declared_as": "shots[].source.params.pixel_narrative = true",
         "fallback": "未声明的 seedance 镜默认计入（声部表：Seedance = 像素叙事主力）；HyperFrames 像素 MG 须显式声明才计入",
         "note": "像素叙事 = 画面主体是像素角色/场景/重演的叙事镜头。纸纹 + 编年史配色 + 褪色 LUT 不算像素叙事——Claude（空调片 DEBT）与 Codex（ac-26c）两家都栽过的同一个坑。把关系和机制变成可见事件，不是给现成段落套像素皮肤（Judge 反模式清单第一条）。",
-        "aspiration": "播册目标 ≥40%（像素叙事主体化）尚未兑现：Golden 英阿实测仅 16%。地板 0.15 按实测立（Codex ac-26c 的 0% 仍然红）；抬到 0.40 须走棘轮：还清像素 DEBT 的片过盲评后由作者拍板。"
+        "aspiration": "播册目标 ≥40%（像素叙事主体化）尚未兑现：Golden 英阿实测仅 16%。地板 0.15 按实测立（Codex ac-26c 的 0% 仍然红）；抬到 0.40 须走棘轮：还清像素 DEBT 的片过盲评后由作者拍板。",
+        "craft": {
+          "protocol": "pixel_anchor_assembly",
+          "requires_anchor_refs": 1,
+          "min_gen_duration_s": 10,
+          "basis": "母仓实测硬规固化（INVENTORY「角色/产品必挂锚点；像素叙事 10s 慢组装（5s 会被打回）」）：①像素叙事 seedance 镜必挂 ≥1 个像素静帧锚（anchor_refs）——无锚点 Seedance 拿不到像素美学参照即照相写实漂移（与 research-dossier collage 纯 t2v 事故同源）；②生成时长 ≥10s 慢组装。trait 份额门管数量，本 craft 管工艺；计入口径与份额同（pixel_narrative=true 或 seedance 未声明默认计入，显式 false 豁免）。Pre-Hook PIXEL_CRAFT 花钱前拦。"
+        }
       },
       "ai_nonpixel_stylization": {
         "share_max": {
@@ -95,6 +101,7 @@
   },
   "inviolable": [
     "像素叙事 trait 下限不可击穿带宽——像素是叙事主体不是表层 LUT，这是本包立身之本",
+    "像素叙事 seedance 镜必挂像素锚点静帧 + ≥10s 慢组装——无锚点即照相写实漂移（Pre-Hook PIXEL_CRAFT 花钱前拦）",
     "realistic_person_shots_max = 0 不可 amend",
     "SKILL.md 反模式一票否决清单不可由 agent 解释豁免",
     "自报字段（static_class 等）与 evidence/render-metrics.json 实测矛盾时，以实测为准"

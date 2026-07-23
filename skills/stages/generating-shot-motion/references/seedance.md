@@ -5,7 +5,15 @@
 ## 接入（已定并冒烟，2026-07-14；契约源自 grain `ark-video-client.ts` / `fal.ts` + 实测）
 
 - 网关：`$ARK_VIDEO_API_BASE_URL`（https://new-api.neodrop.ai），鉴权 `Authorization: Bearer $ARK_VIDEO_API_KEY`，均在仓库根 `.env`；
-- 模型名：**`doubao-seedance-2-0-260128`**（唯一档 quality；`-fast`/`-mini` 网关不通，2026-07-23 已从工具面删除）。**禁用不带日期的别名**（如 `doubao-seedance-2-0-pro`）——default 分组未挂渠道，直接 503 `model_not_found`；
+- 模型名三档（2026-07-23 恢复多档：grain 凭据下三档全可见——此前"fast/mini 不通"是 key 分组问题）。**禁用不带日期的别名**（如 `doubao-seedance-2-0-pro`）——default 分组未挂渠道，直接 503 `model_not_found`；
+
+  | 档位（`shots[].source.params.seedance_tier`） | 模型 | 何时用 |
+  |---|---|---|
+  | `quality` | `doubao-seedance-2-0-260128` | **交卷档**：决定成片上限的镜头（hero/隐喻/高潮） |
+  | `fast` | `doubao-seedance-2-0-fast-260128` | **试方案档**：叙事镜头迭代、方案验证后再上 quality |
+  | `mini` | `doubao-seedance-2-0-mini-260615` | **产线档**：过场/模板化批量（普通过场优先考虑 hyperframes 动效，mini 是"必须真运动"时的低价位） |
+
+  路由纪律：按镜头价值声明档位，**无兜底默认档**（缺声明即拒）；每档先 `verify-tier` 活体登记才可路由（Pre-Hook 白名单）；fast/mini 单价未标定——账本按预留估算入账（`estimated:true`），实价 oneapi_request_id 反查后校准；
 - 计费：响应头 `x-oneapi-request-id` 是成本反查凭据，**每次调用连同 payload 一起留痕进 `ledger.costs`**；参考：满价一条约 $2.7。
 
 ### 请求契约（字段全挂 `metadata` 下，与顶层混用会被忽略或拒绝）

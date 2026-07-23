@@ -61,10 +61,18 @@ def probe(project_dir: Path | None = None) -> dict:
     gw("tts_minimax", "speech-2.8-hd", prefer="mm")
     gw("bgm_minimax", "minimax/music-2.6", prefer="mm")
     # seed-audio 已退役（2026-07-21 用户拍板：TTS 只走 MiniMax）——不再探测
-    # 素材层
+    # 数字人（fal queue 经灵鲸网关——与 neodrop 网关不是同一个，故不走 gw() 模型列表）
+    caps["avatar"] = {
+        "status": "ok" if (env("FAL_PROXY_BASE") and env("FAL_KEY")) else "missing",
+        "env_key": "FAL_KEY",
+        "detail": "FAL_PROXY_BASE+FAL_KEY 在场" if (env("FAL_PROXY_BASE") and env("FAL_KEY"))
+                  else "凭据缺席（见飞书 env 表）——storyboard 禁路由 avatar",
+    }
+    # 素材层 + 事实检索（fact_search 与 footage_apihub 同凭据同端点）
     for prov, key in (("footage_pexels", "PEXELS_API_KEY"),
                       ("footage_pixabay", "PIXABAY_API_KEY"),
-                      ("footage_apihub", "API_HUB_TOKEN")):
+                      ("footage_apihub", "API_HUB_TOKEN"),
+                      ("fact_search", "API_HUB_TOKEN")):
         caps[prov] = {"status": "ok" if env(key) else "missing", "env_key": key,
                       "detail": "凭据在场" if env(key) else "凭据缺席"}
     # 渲染

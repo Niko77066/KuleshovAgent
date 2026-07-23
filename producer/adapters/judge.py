@@ -167,6 +167,50 @@ def _leg_media(leg: dict, evidence: dict, workdir: Path) -> tuple[list[tuple[str
     return [("video", _b64_video(video, workdir))], ""
 
 
+def _extract_json(content: str) -> dict:
+    """从模型输出里稳健地抽出第一个可解析的 JSON 对象。
+
+    旧实现 `re.search(r"\\{.*\\}")` 贪婪：模型若吐'散文+JSON'、多个对象、或
+    带说明性花括号，会把一整段抓成非法串，`json.loads` 直接抛 JSONDecodeError——
+    而 toolface 只接 GatewayError/RuntimeError，ValueError 会穿透炸掉整条主循环
+    （本次 hero_frames 真跑的崩点）。改为：先整体试解析，再按括号配平（跳过字符串
+    内花括号）逐个候选试解析；全失败按可重试网关错误抛 → toolface 收成 tool_failure，
+    评委腿重试/降级照旧，主循环不炸。"""
+    try:
+        obj = json.loads(content.strip())
+        if isinstance(obj, dict):
+            return obj
+    except (ValueError, TypeError):
+        pass
+    for start in (i for i, ch in enumerate(content) if ch == "{"):
+        depth, in_str, esc = 0, False, False
+        for j in range(start, len(content)):
+            ch = content[j]
+            if in_str:
+                if esc:
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == '"':
+                    in_str = False
+                continue
+            if ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    try:
+                        obj = json.loads(content[start:j + 1])
+                    except (ValueError, TypeError):
+                        break                       # 此 { 不成 → 换下一个候选起点
+                    if isinstance(obj, dict):
+                        return obj
+                    break
+    raise GatewayError(f"评委输出无法解析为 JSON: {content[:200]}", retryable=True)
+
+
 def _ask(text: str, evidence: dict, out_report: Path) -> dict:
     """按 JUDGE_CHAIN 逐腿尝试：腿内 key 轮换（401/403 立即换），腿间自动降级并留痕。"""
     from ..util import key_pool
@@ -216,10 +260,7 @@ def _ask(text: str, evidence: dict, out_report: Path) -> dict:
         raise GatewayError("评委链全部失败: " + json.dumps(fallbacks, ensure_ascii=False),
                            retryable=False)
     content = data["choices"][0]["message"]["content"]
-    m = re.search(r"\{.*\}", content, re.S)
-    if not m:
-        raise GatewayError(f"评委输出非 JSON: {content[:200]}", retryable=True)
-    report = json.loads(m.group(0))
+    report = _extract_json(content)
     # 引用纪律：notes 里必须有镜头 ID（s\d+）或时间码
     cite = re.compile(r"(s\d{2,3}|\d{1,2}:\d{2})")
     notes = report.get("notes", {})

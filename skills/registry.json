@@ -37,7 +37,7 @@
    "type": "stage",
    "path": "skills/stages/conducting-research/SKILL.md",
    "version": "1",
-   "sha256": "a33cc7eaff6ec1c31b7608550e89a42a378164c228a755c969fd6f3de2f60c33",
+   "sha256": "0ba8352cd4fe182684075cc528bf74d5b5a6269ea9bec3d17c4d09b0b374581c",
    "required_references": [],
    "references": [
     "skills/stages/conducting-research/references/footage-sourcing.md"
@@ -122,29 +122,15 @@
    "references": []
   },
   {
-   "name": "rednote-mentor",
-   "type": "scene",
-   "path": "skills/scenes/rednote-publishing/SKILL.md",
-   "version": "0",
-   "sha256": "b3e9e49a8645dfadbfbf4dec38ff644d9459901f1f5c0b8967db969d7ca98055",
-   "required_references": [],
-   "references": [
-    "skills/scenes/rednote-publishing/references/compliance.md",
-    "skills/scenes/rednote-publishing/references/note-workshop.md",
-    "skills/scenes/rednote-publishing/references/platform-mechanics.md",
-    "skills/scenes/rednote-publishing/references/topic-system.md"
-   ]
-  },
-  {
    "name": "pixel-explainer",
    "type": "style",
    "path": "skills/styles/pixel-explainer/SKILL.md",
    "version": "1",
-   "sha256": "c8772a3eaa41e6d9c1943fbe8ebcc1c7d58a79135c4337a28d12697dabbf5f25",
+   "sha256": "8a596ba7f596de77d757b9dac45180de458c6341bfe37fcb58bf240713972321",
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/pixel-explainer.contract.json",
-   "contract_sha256": "22cbb97a10fd9edd0d129630c004a3ee45592f60fdb0345b7ebb506f95cab1ba",
+   "contract_sha256": "3244b20499afadab1078cf3b9b4a5d1643e4d557ad842955fbbac3b56adec0f6",
    "usable": true
   },
   {
@@ -152,11 +138,11 @@
    "type": "style",
    "path": "skills/styles/research-dossier/SKILL.md",
    "version": "1",
-   "sha256": "4768d3370ae20a0225aa8390aaf8e70770ea10f1d21d37c0ae87201b3cc0a467",
+   "sha256": "b4a7ee1a6c50b7584ec56fbf21cca46aa8caa88fdd1b1a62df623a6472e14760",
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/research-dossier.contract.json",
-   "contract_sha256": "1d9876a9394f2d9fff14294a8cff809e9377b4a56e88c20c8958120043f4337d",
+   "contract_sha256": "42ed3d180345cb79202d4cace4a0495bdcf5dc2d6f613a511bf40874c1daa53c",
    "usable": true
   },
   {
@@ -164,7 +150,7 @@
    "type": "style",
    "path": "skills/styles/whiteboard-generalist/SKILL.md",
    "version": "1",
-   "sha256": "4e85b6ea215e059beb3fe59d8a57dc68301893309b5a53d62fbf2a23ab979bcf",
+   "sha256": "fedb18eeea25113ed747c15bc4c146177c2baf12fbc93263023b092571e3f3e4",
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/whiteboard-generalist.contract.json",

@@ -12,6 +12,9 @@ Agent 声明仅建议，不设代码兜底默认值——缺参数 = 拒，不�
 | 档位活体白名单 | 哈兰德 #1/#2（fast/mini 网关 404，默认 fast 兜底炸片） |
 | 时长/画幅 | provider 边界本地先拦 |
 | engine_prompt 在场 | 3.5 分片根因（中文意图直喂引擎） |
+| collage 首尾帧纪律 | ai-privacy-news 事故（collage_broll 纯 t2v→照相写实） |
+| document 文件精读 chrome | ai-privacy-news 事故（voice=document 退化成纯文字卡；compose 阶段判） |
+| pixel 锚点+慢组装 | 像素"套皮"两家共栽（空调 DEBT / ac-26c）+ 无锚点照相写实漂移（与 collage 同源） |
 | 风格×选题兼容 | 哈兰德 #3（写实真人×版权墙） |
 | 幂等 | 网关 #9（重跑白烧 $2.7/镜 + 非法状态转移） |
 """
@@ -20,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -30,7 +34,9 @@ PROVIDER_BOUNDS = {
     "seedance": {"duration_s": (4, 15), "duration_int": True,
                  "aspects": ("16:9", "9:16", "1:1", "4:3", "21:9")},
 }
-SEEDANCE_TIERS = ("quality",)   # 仅 quality（2026-07-23 拍板：fast/mini 网关不通，从工具面删除）
+# 三档恢复（2026-07-23 二次拍板：grain 凭据下三档全可见，"网关不通"实为 key 分组问题）。
+# 白名单仍逐档活体验证（tier_whitelisted），无兜底默认档。
+SEEDANCE_TIERS = ("quality", "fast", "mini")
 
 
 def _v(code: str, message: str, path: str | None = None) -> dict:
@@ -146,6 +152,130 @@ def engine_prompt_present(provider: str, engine_prompt: str | None) -> list[dict
                    f"{provider} 镜头缺 engine_prompt（seedance.md 提示词纪律）——"
                    "禁拿中文意图直喂引擎")]
     return []
+
+
+# ------------------------------------------------ 门 5b：collage 首尾帧纪律
+
+def collage_craft(provider: str, params: dict | None,
+                  style_contract: dict | None) -> list[dict]:
+    """collage_broll 声部必须走 assemble-from-empty 首尾帧协议——空色场首帧 +
+    GPT-Image-2 halftone 纸拼贴静帧尾帧，Seedance 首尾帧插值组装（collage-broll Gate3）。
+
+    ai-privacy-news 事故根因：s03/s06/s09 路由 collage_broll，却直喂 seedance t2v
+    （content 只挂弱条件 reference_image），出成照相写实文件柜、anchors 零拼贴静帧；
+    而 render.min_video_elements 只数 <video> 个数照样全绿——**数存在 ≠ 数工艺**。
+    风格包的招牌声部就这样静默退化成通用画面，且烧了真钱才被看见。
+
+    数据驱动：仅当风格合同为该声部声明 craft.protocol=assemble_from_empty 才启用，
+    未声明的包/声部零影响（向后兼容）。花钱前拦——错静帧重生一张图 ≪ 重跑一条 $2.7 视频。
+    """
+    if provider != "collage_broll":
+        return []
+    voices = ((style_contract or {}).get("plan") or {}).get("voices") or {}
+    craft = (voices.get("collage_broll") or {}).get("craft") or {}
+    if craft.get("protocol") != "assemble_from_empty":
+        return []
+    need = craft.get("requires_keyframes") or ["first_frame", "last_frame"]
+    missing = [k for k in need if not (params or {}).get(k)]
+    if missing:
+        return [_v("COLLAGE_CRAFT_MISSING",
+                   f"collage_broll 镜缺关键帧 {missing}——必须走 assemble-from-empty："
+                   "generate_image 出 halftone 纸拼贴静帧作 last_frame + 空色场作 first_frame"
+                   "（写进 shots[].source.params），再首尾帧生成；纯 t2v 出照相写实即风格合同"
+                   "违约（collage-broll Gate3）。或把该镜改路由到能执行的声部 / 停点问人")]
+    return []
+
+
+# ------------------------------------------------ 门 5d：pixel 锚点 + 慢组装
+
+def pixel_craft(provider: str, params: dict | None, anchor_refs: list[str],
+                gen_duration_s: float, style_contract: dict | None) -> list[dict]:
+    """像素叙事镜（Seedance）必挂像素锚点静帧 + 10s 慢组装（花钱前拦）。
+
+    两条都是母仓实测硬规（INVENTORY：「角色/产品必挂锚点；像素叙事 10s 慢组装
+    （5s 会被打回）」），但此前只活在散文里、无机械执法：
+    - 无锚点 = Seedance 拿不到像素美学参照 → 照相写实漂移（与 collage 纯 t2v 同源）；
+    - 「套皮」（纸纹+LUT 顶替像素叙事）是 Claude（空调 DEBT）与 Codex（ac-26c）
+      两家都栽过的坑——trait 份额门管数量，本门管工艺。
+
+    计入规则与 film-ir trait 份额同口径：params.pixel_narrative=true 计入；
+    seedance 镜未声明默认计入（声部表：Seedance=像素叙事主力）；显式 false 豁免。
+    数据驱动：仅当合同声明 plan.traits.pixel_narrative.craft.protocol=
+    pixel_anchor_assembly 才启用（research-dossier/whiteboard 零影响）。
+    """
+    if provider != "seedance":
+        return []
+    traits = ((style_contract or {}).get("plan") or {}).get("traits") or {}
+    craft = (traits.get("pixel_narrative") or {}).get("craft") or {}
+    if craft.get("protocol") != "pixel_anchor_assembly":
+        return []
+    p = params or {}
+    pn = p.get("pixel_narrative")
+    if pn is not True and "pixel_narrative" in p:
+        return []                                   # 显式 false/其它 = 非像素叙事镜，豁免
+    v = []
+    need_refs = int(craft.get("requires_anchor_refs") or 1)
+    if len(anchor_refs or []) < need_refs:
+        v.append(_v("PIXEL_CRAFT_MISSING",
+                    f"像素叙事镜缺锚点参照（anchor_refs {len(anchor_refs or [])} < {need_refs}）"
+                    "——先 generate_image 出像素静帧锚（角色/场景/style_frame，零文字）挂进"
+                    " shots[].anchor_refs，否则 Seedance 照相写实漂移（母仓硬规：角色/产品必挂锚点）"))
+    min_dur = float(craft.get("min_gen_duration_s") or 10)
+    if gen_duration_s < min_dur:
+        v.append(_v("PIXEL_CRAFT_MISSING",
+                    f"像素叙事镜生成时长 {gen_duration_s:g}s < {min_dur:g}s——慢组装是工艺下限"
+                    "（母仓实测 5s 会被打回『太快』）；拉长 storyboard 槽位或改判非像素声部"))
+    return v
+
+
+# ------------------------------------------------ 门 5c：document 文件精读 chrome
+
+def _shot_section(html: str, shot_id: str) -> str | None:
+    """把某镜的 compose 片段切出来。compose section id 用短前缀（s02），IR shot id 用长名
+    （s02_case_doc）——按 s\\d+ 前缀对齐：取 id="<prefix>[">-_] 起点到下一个 id="s\\d 边界。"""
+    m = re.match(r"(s\d+)", shot_id or "")
+    if not m:
+        return None
+    start = re.search(r'id="' + m.group(1) + r'["\-_]', html or "")
+    if not start:
+        return None
+    nxt = re.search(r'id="s\d', html[start.end():])
+    return html[start.start(): start.end() + nxt.start()] if nxt else html[start.start():]
+
+
+def document_craft(shots: list[dict], compose_html: str,
+                   style_contract: dict | None) -> list[dict]:
+    """document 声部镜必须走文件精读 chrome（.docbody 复现来源：浏览器/公文框 + 逐字文本 +
+    source_url），不能退化成纯文字版式卡（§5「本包核心」+ §6 头号反模式「该读文件却在摆字」）。
+
+    ai-privacy-news 事故：s02/s04/s07/s08 IR 声明 voice=document 且带真 source_url，却在
+    compose 里全渲成 .card（0 处 .docbody）——IR 数据对、compose 工艺退化，无门交叉核验。
+    与 collage 同源漏洞（数存在≠数工艺）。声明型无付费生成，故在 compose 阶段判（compose.lint
+    门，退出码 1 禁出厂）——全自动，不插人工确认。
+
+    数据驱动：仅当风格合同为 document 声部声明 craft.form=document_chrome 才启用。
+    """
+    voices = ((style_contract or {}).get("plan") or {}).get("voices") or {}
+    craft = (voices.get("document") or {}).get("craft") or {}
+    if craft.get("form") != "document_chrome":
+        return []
+    markers = craft.get("requires_markers") or ["docbody"]
+    out = []
+    for s in shots or []:
+        params = (s.get("source") or {}).get("params") or {}
+        if params.get("voice") != "document":
+            continue
+        sid = s.get("id", "?")
+        section = _shot_section(compose_html or "", sid)
+        if section is None:
+            out.append(_v("DOCUMENT_CRAFT_MISSING",
+                          f"{sid} 声明 voice=document，compose 里找不到对应 section", sid))
+        elif not any(m in section for m in markers):
+            out.append(_v("DOCUMENT_CRAFT_MISSING",
+                          f"{sid} 是 document 声部却退化成纯文字卡：compose section 无 {markers}"
+                          "（文件精读 chrome）——§5 本包核心/§6 头号反模式「该读文件却在摆字」。"
+                          "用 .docbody 复现来源（浏览器/公文框 + 逐字文本 + source_url），或改 voice 声明", sid))
+    return out
 
 
 # ---------------------------------------------------------------- 门 6：风格×选题兼容

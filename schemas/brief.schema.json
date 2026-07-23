@@ -35,6 +35,10 @@
                                "assumed": {"type": "string"},
                                "confirmed": {"type": "boolean"}}}
     },
+    "research_min_facts": {
+      "type": "integer", "minimum": 0,
+      "description": "research.facts 门的编号事实下限覆写。缺省按片型：faceless_news_recap=5（事实是骨架），faceless_explainer=3（事实是锚不是骨架）。概念片可显式降低，新闻片不建议低于 5"
+    },
     "notes": {"type": "string"},
     "budget_cap_usd": {"type": "number", "minimum": 0, "default": 30}
   }
