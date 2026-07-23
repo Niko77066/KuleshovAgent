@@ -11,6 +11,32 @@
    "references": []
   },
   {
+   "name": "charting-data",
+   "type": "stage",
+   "path": "skills/stages/charting-data/SKILL.md",
+   "version": "1",
+   "sha256": "9c1b72588b9ffdf6be46b6190abc6ccba3d8c3ed9c0a8ab6d4d8b8e555ae46eb",
+   "required_references": [
+    "stages/charting-data/references/charts-codex.md",
+    "stages/charting-data/references/catalog.md",
+    "stages/charting-data/references/mono-tokens.js"
+   ],
+   "references": [
+    "skills/stages/charting-data/references/catalog.md",
+    "skills/stages/charting-data/references/charts-codex.md",
+    "skills/stages/charting-data/references/examples/README.md",
+    "skills/stages/charting-data/references/examples/lenny-2026-survey.html",
+    "skills/stages/charting-data/references/mono-tokens.js",
+    "skills/stages/charting-data/references/scripts/validate.mjs",
+    "skills/stages/charting-data/references/templates/basics-gallery.html",
+    "skills/stages/charting-data/references/templates/big-circular.html",
+    "skills/stages/charting-data/references/templates/big-force.html",
+    "skills/stages/charting-data/references/templates/big-threads.html",
+    "skills/stages/charting-data/references/templates/glance-gallery.html",
+    "skills/stages/charting-data/references/templates/lupi-gallery.html"
+   ]
+  },
+  {
    "name": "choosing-visual-style",
    "type": "stage",
    "path": "skills/stages/choosing-visual-style/SKILL.md",
