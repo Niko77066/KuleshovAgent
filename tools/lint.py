@@ -61,6 +61,34 @@ def main():
                 if ds_bottom + ds_fs * 1.5 > frame_bottom:
                     errors.append(f".docsrc 脚注(bottom {ds_bottom}px + 行高≈{int(ds_fs*1.5)}px)顶过了 .docbody 内框底边({frame_bottom}px)——压边框线。加大 .docbody bottom 或降低 .docsrc。")
 
+    # ④ GSAP 供给纪律：用了 gsap / 注册了 __timelines，就必须自带在盘的真 gsap.min.js
+    #    或内联实现"生命周期全表"的 fallback shim。渲染机 seek 驱动会调 timeScale()/
+    #    invalidate()/eventCallback() 等，手搓 shim 漏一个 → capture 阶段 [PAGEERROR]
+    #    …is not a function → rc=1。见 skills/stages/composing-video/references/gsap-fallback-shim.md。
+    if html and (("gsap.timeline(" in html) or ("window.__timelines" in html)
+                 or re.search(r"\bgsap\.", html)):
+        real_gsap = bool("GreenSock" in html or re.search(r"GSAP\s*3\.", html))  # 真 gsap 被内联
+        for m in re.finditer(r'<script[^>]+src=["\']([^"\']*gsap[^"\']*\.js)["\']', html, re.I):
+            if os.path.exists(os.path.join(proj, "compose", m.group(1).lstrip("/"))):
+                real_gsap = True
+        if not real_gsap:
+            # 依赖内联实现——要么完整 shim，要么 gsap 根本没提供
+            REQUIRED = ["seek", "totalTime", "timeScale", "pause", "paused", "play",
+                        "resume", "restart", "kill", "invalidate", "eventCallback",
+                        "progress", "duration"]
+            if not re.search(r"window\.gsap\s*=", html):
+                errors.append("compose 用了 gsap 但既没自带在盘的 assets/gsap.min.js（渲染机 404/undefined），"
+                              "也没内联 fallback shim。首选自带真 GSAP："
+                              "cp projects/ac-26-live/compose/assets/gsap.min.js <proj>/compose/assets/；"
+                              "或整块抄 skills/stages/composing-video/references/gsap-fallback-shim.md。")
+            else:
+                missing = [k for k in REQUIRED if not re.search(r"\b" + k + r"\b\s*[:=(]", html)]
+                if missing:
+                    errors.append("手搓 window.gsap shim 漏实现渲染机 seek 驱动会调的生命周期方法："
+                                  + " / ".join(missing) + "——缺任一即 [Browser:PAGEERROR] …is not a function → "
+                                  "capture rc=1。首选自带真 gsap.min.js；坚持 shim 则按 "
+                                  "references/gsap-fallback-shim.md 补全（如 timeScale(v){return arguments.length?this:1}）。")
+
     print(f"=== kuleshov-lint: {proj} ===")
     for w in warns: print(f"  ⚠️  WARN  {w}")
     for e in errors: print(f"  ❌  ERROR {e}")

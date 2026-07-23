@@ -24,9 +24,10 @@
    "type": "stage",
    "path": "skills/stages/composing-video/SKILL.md",
    "version": "1",
-   "sha256": "71d7baabc655c26cb71a549d7ac9022d9d1a5680251b6a1f585f317c70dfbd89",
+   "sha256": "e1b2cf67e6da7ce4abdf44245c53bfd9bdb1bb5bbabe5ab72b828f4d3706d235",
    "required_references": [],
    "references": [
+    "skills/stages/composing-video/references/gsap-fallback-shim.md",
     "skills/stages/composing-video/references/hyperframes.md",
     "skills/stages/composing-video/references/server-render.md"
    ]

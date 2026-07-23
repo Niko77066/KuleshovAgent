@@ -11,6 +11,9 @@ description: 组装环节——HyperFrames composition 契约与 golden 样例�
 ## 硬约束
 
 - **先读框架契约** `references/hyperframes.md`（组成结构、data-* 时序属性、确定性渲染）；
+- **GSAP 只用自带真 `assets/gsap.min.js`**，禁手搓 `window.gsap` shim（渲染机 seek 驱动
+  会调 `timeScale()` 等生命周期方法，手搓漏一个即 capture rc=1）；万不得已自包含时整块抄
+  `references/gsap-fallback-shim.md`——见该文件；
 - 一切挂载时间从 audio.timeline 派生，禁手写魔法秒数；
 - @font-face 只用 assets/fonts 的 woff2，禁 local() 系统字体承担正文/标题
   （渲染机字宽漂移）；素材一律相对路径（渲染机 tar 只带 compose 目录）；
@@ -25,4 +28,5 @@ description: 组装环节——HyperFrames composition 契约与 golden 样例�
 ## references
 
 - `references/hyperframes.md` — 框架契约；
+- `references/gsap-fallback-shim.md` — GSAP 供给纪律（自带真 GSAP 首选）+ 完整 fallback shim（seek 驱动生命周期全表）；
 - `references/server-render.md` — 渲染机约束（字体自带/相对路径/tar 边界）。
