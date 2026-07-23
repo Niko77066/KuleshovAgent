@@ -151,19 +151,106 @@ def _dense_frames(video: Path, workdir: Path) -> tuple[list[Path], float]:
     return frames, 1.0 / fps
 
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+GOLDEN_SAMPLES = REPO_ROOT / "golden" / "samples"
+GOLDEN_BASELINE_FRAMES = 8   # 基准样片抽多少帧当评分锚（稀疏即可，只为定标尺）
+
+
+def _sparse_frames(video: Path, workdir: Path, n: int, tag: str) -> list[Path]:
+    """均匀抽 n 帧（不按 fps，按总时长均分）——给基准样片当评分锚用。"""
+    from ..util import ffprobe
+    dur = float(ffprobe(video).get("duration_s") or 0) or 1.0
+    fps = max(n / dur, 0.01)
+    fdir = Path(workdir) / f"baseline_{tag}"
+    fdir.mkdir(parents=True, exist_ok=True)
+    for old in fdir.glob("*.jpg"):
+        old.unlink()
+    subprocess.run(["ffmpeg", "-hide_banner", "-y", "-i", str(video),
+                    "-vf", f"fps={fps:.5f},scale={FRAME_WIDTH}:-2", "-q:v", "6",
+                    str(fdir / "b_%03d.jpg")], capture_output=True, text=True,
+                   errors="replace")
+    return sorted(fdir.glob("b_*.jpg"))[:n]
+
+
+def _resolve_golden_body(fname: str) -> Path | None:
+    """样片 mp4 本体解析（gitignored，环境特定）：仓内 → 环境变量目录 → manifest source 目录。"""
+    from ..util import env
+    cands = [GOLDEN_SAMPLES / fname]
+    d = env("GOLDEN_SAMPLES_DIR")
+    if d:
+        cands.append(Path(d) / fname)
+    # manifest.source 里若含绝对路径目录（如 ~/Downloads/Golden）作最后兜底
+    try:
+        src = json.loads((GOLDEN_SAMPLES / "manifest.json").read_text()).get("source", "")
+        m = re.search(r"(/[^\s（(]+Golden)", src)
+        if m:
+            cands.append(Path(m.group(1)) / fname)
+    except Exception:
+        pass
+    for p in cands:
+        if p.is_file():
+            return p
+    return None
+
+
+def golden_baseline(aspect: str, workdir: Path) -> dict | None:
+    """按画幅从 golden/samples 选人工评分样片，抽稀疏基准帧当评分锚。
+    本体缺席（gitignored、本机未拉）→ 返回 None（诚实降级，不阻断评审）。"""
+    mani_f = GOLDEN_SAMPLES / "manifest.json"
+    if not mani_f.is_file():
+        return None
+    try:
+        samples = json.loads(mani_f.read_text()).get("samples", [])
+    except Exception:
+        return None
+    want_portrait = aspect == "9:16"
+    for s in samples:
+        w, h = s.get("width", 0), s.get("height", 0)
+        if (h > w) != want_portrait:
+            continue
+        body = _resolve_golden_body(s.get("file", ""))
+        if not body:
+            return {"skipped": f"样片 {s.get('file')} 本体缺席（gitignored/本机未拉）"}
+        # sha256 校验：确保用的是被评分的那一版（防同名不同档）
+        import hashlib
+        h256 = hashlib.sha256(body.read_bytes()).hexdigest()
+        if s.get("sha256") and h256 != s["sha256"]:
+            return {"skipped": f"样片 {s.get('file')} sha256 不符（本体被换过？）"}
+        frames = _sparse_frames(body, workdir, GOLDEN_BASELINE_FRAMES, s.get("file", "g"))
+        if not frames:
+            return {"skipped": f"样片 {s.get('file')} 抽帧失败"}
+        return {"frames": frames, "human_score": s.get("human_score"),
+                "chain": s.get("chain"), "file": s.get("file")}
+    return None
+
+
 def _leg_media(leg: dict, evidence: dict, workdir: Path) -> tuple[list[tuple[str, str]], str]:
     """按腿准备证据载荷。evidence = {"video": Path} 或 {"images": [Path…]}。
     返回 (media parts, 附加说明文本)。"""
     if "images" in evidence:
         return [("image", _b64_image(p)) for p in evidence["images"]], ""
     video = evidence["video"]
+    baseline = evidence.get("baseline")   # golden 回归锚：{"frames","human_score","chain"}
     if leg.get("input") == "frames":
         frames, step = _dense_frames(video, workdir)
-        legend = (f"\n【证据形态】密集抽帧序列共 {len(frames)} 帧，等间隔 {step:.2f}s："
+        media = [("image", _b64_image(p)) for p in frames]
+        legend = (f"\n【证据形态】待评成片密集抽帧共 {len(frames)} 帧，等间隔 {step:.2f}s："
                   f"第 k 帧时间 ≈ (k-1)×{step:.2f}s（首帧 00:00）。引用时把帧号换算成时间码。"
                   "抽帧序列无音轨——音频相关维度只可依据镜头事实清单里的文本事实，"
                   "否则按「证据不足」处理。运动工艺请对比相邻帧位移/形变来判断。")
-        return [("image", _b64_image(p)) for p in frames], legend
+        if baseline and baseline.get("frames"):
+            media += [("image", _b64_image(p)) for p in baseline["frames"]]
+            legend += (f"\n【评分锚·golden 回归】其后 {len(baseline['frames'])} 帧来自同画幅"
+                       f"人工评分 {baseline.get('human_score')} 的基准样片（{baseline.get('chain')}），"
+                       "是这个格式下的合格线参照。请把成片相对它定标：成片各维明显不如基准"
+                       "就往下压分，达到或超过才给高分——避免脱离基准的分数漂移。")
+        return media, legend
+    if baseline and baseline.get("frames"):
+        # video 腿：基准帧作为图片附在原生视频之后
+        return ([("video", _b64_video(video, workdir))]
+                + [("image", _b64_image(p)) for p in baseline["frames"]],
+                f"\n【评分锚·golden 回归】附带 {len(baseline['frames'])} 帧同画幅人工评分 "
+                f"{baseline.get('human_score')} 的基准样片，请相对它定标打分。")
     return [("video", _b64_video(video, workdir))], ""
 
 
@@ -236,8 +323,9 @@ def _ask(text: str, evidence: dict, out_report: Path) -> dict:
 
 
 def judge_final(video: Path, manifest: dict, out_report: Path, *,
-                dry_run: bool = False) -> dict:
-    """成片门。manifest 只含镜头事实（id/t/intent/provider），零创作理由。"""
+                aspect: str = "9:16", dry_run: bool = False) -> dict:
+    """成片门。manifest 只含镜头事实（id/t/intent/provider），零创作理由。
+    golden 回归：按 aspect 拉同画幅人工评分样片当评分锚（本体缺席则诚实降级、不阻断）。"""
     if dry_run:
         report = {"verdict": "pass", "dry_run": True, "citations_valid": True,
                   "overall": None,
@@ -247,12 +335,21 @@ def judge_final(video: Path, manifest: dict, out_report: Path, *,
         return report
     text = "成片门（final）。镜头事实清单：\n" + json.dumps(manifest, ensure_ascii=False)
     evidence = {"video": Path(video)}
+    base = golden_baseline(aspect, out_report.parent)
+    baseline_note = None
+    if base and base.get("frames"):
+        evidence["baseline"] = base
+        baseline_note = {"file": base.get("file"), "human_score": base.get("human_score"),
+                         "chain": base.get("chain")}
+    elif base and base.get("skipped"):
+        baseline_note = {"skipped": base["skipped"]}
     report = _ask(text, evidence, out_report)
     if not report.get("citations_valid"):
         # 引用纪律不过：整报重评一次
         report = _ask(text, evidence, out_report)
         report.setdefault("re_evaluated", True)
-        out_report.write_text(json.dumps(report, ensure_ascii=False, indent=2))
+    report["golden_baseline"] = baseline_note or {"skipped": "无同画幅样片"}
+    out_report.write_text(json.dumps(report, ensure_ascii=False, indent=2))
     return report
 
 
