@@ -79,7 +79,7 @@ def main():
             if not re.search(r"window\.gsap\s*=", html):
                 errors.append("compose 用了 gsap 但既没自带在盘的 assets/gsap.min.js（渲染机 404/undefined），"
                               "也没内联 fallback shim。首选自带真 GSAP："
-                              "cp projects/ac-26-live/compose/assets/gsap.min.js <proj>/compose/assets/；"
+                              "cp assets/gsap.min.js <proj>/compose/assets/；"
                               "或整块抄 skills/stages/composing-video/references/gsap-fallback-shim.md。")
             else:
                 missing = [k for k in REQUIRED if not re.search(r"\b" + k + r"\b\s*[:=(]", html)]

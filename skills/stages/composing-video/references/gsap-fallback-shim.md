@@ -31,10 +31,10 @@
 <script src="assets/gsap.min.js"></script>
 ```
 
-把真 gsap.min.js 拷进 compose 资产目录（仓内已有一份 GSAP 3.14.2，72KB，可直接复用）：
+把真 gsap.min.js 拷进 compose 资产目录（仓内规范来源 `assets/gsap.min.js`，GSAP 3.14.2，72KB）：
 
 ```bash
-cp projects/ac-26-live/compose/assets/gsap.min.js <你的project>/compose/assets/gsap.min.js
+cp assets/gsap.min.js <你的project>/compose/assets/gsap.min.js
 ```
 
 渲染机 tar 只带 compose 目录 → 用**相对路径** `assets/gsap.min.js`，禁 CDN。
