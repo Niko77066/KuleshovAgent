@@ -26,7 +26,7 @@
 grain                                   KuleshovAgent（本仓）
 ─────                                   ─────────────────────
 spawn(argv, cwd=仓根)  ───────────────▶  runtime/run_e2e.py produce <brief> --json [--dry-run]
-                                         ├─ 抢作业锁 projects/<film>/job.lock（flock，抢不到即退）
+                                         ├─ 抢项目锁 projects/<film>/.produce.lock（flock，抢不到即退）
                                          ├─ 写 session/job.json {pid, argv, started_at}
 读 job.json 拿 pid ◀────────────────────┤
 轮询进度：                                ├─ EP 主循环跑（分钟～小时级）
@@ -47,7 +47,8 @@ spawn(argv, cwd=仓根)  ───────────────▶  runti
   从文件恢复，不靠记忆）；已完成的生成有幂等键（键命中且产物在盘即跳过，零重付），
   重跑只做未完成的活。**超时/失联的默认动作是 resume，不是删项目重启**——重启 =
   重复花钱。
-- **作业级互斥**：同一 project 的并发重入被 `job.lock`（fcntl flock）硬拒，
+- **作业级互斥**：同一 project 的并发重入被 `.produce.lock`（fcntl flock，裸 produce 与
+  `--json` 两条入口共用同一把锁）硬拒，
   第二个进程立即以 `failed / PROJECT_BUSY` 退出，不排队不等待。盲重试因此安全：
   最坏情况是撞锁退出，不会出现双 EPLoop 打架。
 
@@ -166,7 +167,7 @@ stdout 副本——这是上面②存在的原因。
 | # | 风险 | 对策 |
 |---|---|---|
 | 1 | **两层时钟对不齐**：内部闸是 turn 级（1800s/turn + stall 300s + 40 工具轮/turn + 24 turn），整片 wallclock 分钟～小时级无上限承诺。client 短超时会误杀健康作业 | grain **不得**对 produce 设请求级超时。活性判据 = `agent-events.ndjsonl` mtime：静默 > 45min（内部双闸 1800s+300s 的包络）才视为可疑；届时先 SIGTERM 优雅取消再 resume，不 SIGKILL。【TODO 待母仓确认】grain 侧调度器的超时/监控机制 |
-| 2 | **超时盲重试 → 双花钱 + 双 EPLoop 打架** | 三层防：①`job.lock` flock 互斥，第二进程立即 `PROJECT_BUSY` 退出；②默认动作 resume 而非重启，幂等键保证已完成生成零重付；③预算预留台账落盘（budget-reservations.json），中断恢复后预留不蒸发，硬顶咬得住 |
+| 2 | **超时盲重试 → 双花钱 + 双 EPLoop 打架** | 三层防：①`.produce.lock` flock 互斥，第二进程立即 `PROJECT_BUSY` 退出；②默认动作 resume 而非重启，幂等键保证已完成生成零重付；③预算预留台账落盘（budget-reservations.json），中断恢复后预留不蒸发，硬顶咬得住 |
 | 3 | **跨作业并发打爆网关/key 池** | `GEN_CONCURRENCY=3` 只是**单作业内**的镜头生成闸；网关并发闸与 NEW_API key 池是**跨作业共享**的。并发多个 produce 的上限必须由 **grain 侧记账控制**，本仓不做全局闸。v1 建议全局并发 = 1，实测网关余量后再放。【TODO 待母仓确认】grain 侧作业队列/记账形态 |
 | 4 | **needs_input 被误判成卡死** | needs_input **永不悬挂**：`--json` 下全部 tty 交互被掐（`_route_style` 的 input() 不进入；elicitation 无答案即抛停点），进程以退出码 2 + result.json 收束。只要进程还活着就不是在等人 |
 | 5 | **强杀留孤儿远程作业 + 计费** | SIGTERM/SIGINT = 优雅取消：主线程抛 JobCancelled，**当前批次（在途 + 已排队）镜头在 worker 线程跑完并逐镜落账**（settle 在 worker 内完成，executor 退出等待保证不丢账），然后杀 codex 子进程、写 `CANCELLED` envelope 退出。**已活体验证**（2026-07-23，4 镜批次 SIGTERM 中断实测）：落账 4/4、resume 幂等跳过 4/4、成本条目零增长——**零重付成立**；代价是**取消延迟 ≈ 当前批次剩余生成时长**（实测 17.9s/4 镜 stub；生产 seedance 批次为分钟级），且排队未启动的镜头也会照跑照计费（这些产物 resume 时本来就要用，钱不白花，但"取消"不是急停）。**只发一次 SIGTERM 然后等退出**——重复 SIGTERM 可能打断落账等待，等同 SIGKILL。**SIGKILL 已知风险**：①在途网关生成照常计费但产物/账目不落盘 → 幂等键不命中，resume 该镜重付；②render_http 是同步 curl（client `--max-time 600`），**无 job id、无取消 API**——杀 curl 后渲染机继续渲到完为止（服务端自弃结果）。【TODO 待母仓确认】渲染服务是否可加 job id + cancel 端点；在此之前"渲染中强杀=服务端孤儿渲染"记为已知风险 |
