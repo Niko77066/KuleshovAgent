@@ -82,6 +82,23 @@ def probe(project_dir: Path | None = None) -> dict:
         "detail": "端点与 token 在场（真渲染前另跑认证探针+出口 IP 自查）",
     }
     # 本地 docker 渲染已退役（2026-07-21 用户拍板：只走渲染机，不可用=停点问人）
+    # 字幕强制对齐器（caption_align 最高优先级门的能力底座；跨机级联）
+    def _has(mod):
+        import importlib.util
+        return importlib.util.find_spec(mod) is not None
+    from shutil import which as _which2
+    import os as _os
+    _cpp_ok = bool(_which2("whisper-cli") and _os.environ.get("KULESHOV_WHISPER_CPP_MODEL")
+                   and Path(_os.environ.get("KULESHOV_WHISPER_CPP_MODEL", "")).is_file())
+    _aligners = [n for n, ok in (("mlx_whisper", _has("mlx_whisper")),
+                                 ("faster_whisper", _has("faster_whisper")),
+                                 ("whisper-cli", _cpp_ok)) if ok]
+    caps["caption_aligner"] = {
+        "status": "ok" if _aligners else "missing",
+        "detail": (f"可用对齐器：{_aligners}" if _aligners else
+                   "无对齐器——bootstrap 装 faster-whisper（跨平台）或设 KULESHOV_WHISPER_CPP_MODEL；"
+                   "缺席则 caption_align 门 fail、非 dry-run 卡在 storyboard"),
+    }
     # 门禁内核
     caps["film_ir_cli"] = {
         "status": "ok" if FILM_IR_CLI.is_file() else "missing",

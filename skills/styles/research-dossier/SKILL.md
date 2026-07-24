@@ -10,6 +10,16 @@ description: 案卷调查风泛化包——新闻聚合/来龙去脉/公司产�
 > `contracts/styles/research-dossier.contract.json`（护栏面持有，本文不复述阈值）；
 > 本文管创作方法，审美要求交 Judge。
 
+## 链路配方（硬，2026-07-24 三链路架构）
+
+**新闻视频链路** = **拼贴风生成镜（collage，全片单一）+ 实拍视频 + HTML 简单排版**。
+- 生成镜（seedance/collage_broll）统一 **collage** 风：空色场首帧 + halftone 纸拼贴静帧尾帧，
+  图先行（先出静帧再插值组装）。engine_prompt 禁 `pixel-art / cinematic / photoreal`——
+  `plan.style_lock`（default=collage）逐镜执法，串味即 `STYLE_LOCK` 拦。
+- **实拍视频是一等素材**（不是可选氛围）：来龙去脉/证据/人物现场优先真实空镜与档案影像，
+  经 footage 通道检索；生成镜只承担无实拍可用的重演/图解。
+- HTML 只做**简单排版**（标题/出处角标/字幕）——版式经 `compose.layout` 门查溢出/重叠。
+
 ## 适用与禁用
 
 - **适用**：新闻聚合、热点来龙去脉、公司/产品/产业/政策研究、争议梳理、事实核查、

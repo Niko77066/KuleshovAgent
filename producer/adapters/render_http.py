@@ -1,8 +1,9 @@
 """渲染 adapter：默认远程渲染机 HTTP（母仓 2026-07-20 双跑验收切默认）。
 
 真渲染直接调母仓 tools/render-remote.sh（出口 IP 自查/认证/退避全在脚本里，
-运维契约不复制）；本地 docker 是兜底通路——切换执行环境 = 复现性降级，
-必须带 contract_violation 标记（禁"同版本所以不算降级"的语义缩窄）。
+运维契约不复制）；本地 hyperframes CLI 是兜底通路（2026-07-24 用户拍板恢复，
+KULESHOV_LOCAL_RENDER=1 显式开启）——切换执行环境 = 复现性降级，调用点必须
+留痕（账本 render_leg=local 事件），禁"同产物所以不算降级"的语义缩窄。
 
 dry-run 渲染 = ffmpeg 把 shots 按 timeline 拼接 + 旁白混轨出 out/final.mp4：
 产出真文件（review 门全部可跑），marked dry_run。
@@ -25,6 +26,14 @@ from .base import GenResult
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 RENDER_REMOTE_SH = _REPO_ROOT / "tools" / "render_remote.sh"
+
+# 本地渲染兜底（默认关闭）：渲染机唯一通路仍是硬规，本地渲染 = 复现性降级。
+# 背景：渲染机 AWS 安全组只放行东京 VPN 出口 IP（13.158.136.168），出口 IP 不匹配即
+# 000 超时（非机器宕机、非代码 bug）。仅当 KULESHOV_LOCAL_RENDER=1 显式开启（用户对
+# 本次 run 授权）时，toolface 直切本地 npx hyperframes（不先空耗一轮远程 curl 超时），
+# 并在账本写 render_leg=local 事件留痕——绝不静默兜底（spec §3 铁律：改道要留痕）。
+# 版本钉死不飘 latest（复现性）；与 tools/layout_check.py 共用同一 env 覆写。
+LOCAL_RENDER_HF_VERSION = os.environ.get("KULESHOV_LOCAL_RENDER_HF_VERSION", "0.7.68")
 
 
 def _summarize_render_failure(output: str) -> str:
@@ -78,33 +87,38 @@ def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
     return GenResult(ok=True, file=str(out_mp4), probe=ev, detail="render_http remote")
 
 
-# 本地 docker 渲染通路曾于 2026-07-21 退役（渲染机唯一通路）。2026-07-24 用户拍板恢复
-# 本地渲染兜底：渲染机走 AWS 安全组只放行东京 VPN 出口 IP（13.158.136.168），出口 IP
-# 不匹配即 000 超时（非机器宕机、非代码 bug）。本地通路 = hyperframes CLI + 无头 Chromium
-# 直接渲 compose 目录（媒体走目录内相对路径，与远程 tar 同一份资产），仅在
-# KULESHOV_LOCAL_RENDER=1 显式开启时启用；执行环境切换 = 复现性降级，调用点须留痕
-# （render_leg=local），不搞"同产物所以不算降级"的语义缩窄。
-HF_VERSION = os.environ.get("KULESHOV_HF_VERSION", "latest")
-
-
 def render_local(compose_dir: Path, out_mp4: Path, *, quality: str = "high") -> GenResult:
-    """本地渲染：npx hyperframes render <compose 目录> → MP4（无头 Chromium 抓帧 + ffmpeg 编码）。
+    """本地渲染兜底：npx hyperframes render <compose 目录> → MP4（无头 Chromium + ffmpeg）。
 
     与 render_remote 同工艺纪律：字体 woff2 硬断言不放松。媒体用 compose 目录内相对路径
     （assets/media/*、voiceover.mp3），与远程 tar 打进去的是同一份，故 index.html 无需改写。
+    best-effort（默认）：sub_timeline_readiness_timeout 等仅是 correctness 警告，成片照出
+    （dvorak 实测本地渲染产出完整 1543 帧真片）；--no-best-effort 会把警告升级为硬失败，
+    正是接管首轮"Re…"截断错误的根因，故不用。
     """
     assert_no_local_fonts(compose_dir)
     Path(out_mp4).parent.mkdir(parents=True, exist_ok=True)   # CLI 不建输出父目录
-    cmd = ["npx", "--yes", f"hyperframes@{HF_VERSION}", "render", str(compose_dir),
-           "--quality", quality, "--output", str(out_mp4), "--format", "mp4", "--quiet"]
-    r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace",
-                       cwd=_REPO_ROOT)
+    cmd = ["npx", "--yes", f"hyperframes@{LOCAL_RENDER_HF_VERSION}", "render",
+           str(compose_dir), "-o", str(out_mp4), "--quality", quality]
+    try:
+        # timeout：无头 Chromium 挂死不能无限阻塞 toolface（远程腿 curl --max-time 600 同理）
+        r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace",
+                           cwd=_REPO_ROOT, timeout=1800)
+    except subprocess.TimeoutExpired as e:
+        # 超时路径 e.stdout/e.stderr 可能是未解码 bytes（CPython communicate 超时内部形状）
+        partial = e.stderr or e.stdout or b""
+        if isinstance(partial, bytes):
+            partial = partial.decode("utf-8", "replace")
+        raise GatewayError("本地渲染超时（>1800s，无头 Chromium 疑似挂死）: "
+                           + _summarize_render_failure(partial), retryable=False) from e
     if r.returncode != 0 or not Path(out_mp4).is_file():
         raise GatewayError(f"本地渲染失败 rc={r.returncode}: "
-                           f"{(r.stderr or r.stdout)[-400:]}", retryable=False)
+                           f"{_summarize_render_failure(r.stderr or r.stdout)}",
+                           retryable=False)
     ev = verify_media(out_mp4, expect_kind="video", min_duration_s=1.0)
     return GenResult(ok=True, file=str(out_mp4), probe=ev,
-                     detail="render_http local（hyperframes CLI + 无头 Chromium）")
+                     detail=f"render_http local（hyperframes@{LOCAL_RENDER_HF_VERSION} CLI"
+                            f" + 无头 Chromium，复现性降级已由 render_leg 留痕）")
 
 
 def render_stub(project_dir: Path, out_mp4: Path, *, shots: list[dict],

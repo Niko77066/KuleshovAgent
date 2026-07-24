@@ -17,6 +17,24 @@
       ],
       "basis": "机械项：全片统一的色彩/字体/节奏或重复视觉手柄的**声明在场**（meta.style_notes.visual_handle 非空）。声明是否成立交 Judge——合同只查在场性。"
     },
+    "style_lock": {
+      "profiles": [
+        "pixel",
+        "collage"
+      ],
+      "basis": "空白包：拼贴/像素任选其一，同片单一——须写 meta.style_notes.generated_style 选定；实拍/HTML/图片/数字人自由组合"
+    },
+    "traits": {
+      "pixel_narrative": {
+        "craft": {
+          "protocol": "image_first_assembly",
+          "image_first": true,
+          "requires_anchor_refs": 1,
+          "min_gen_duration_s": 10,
+          "basis": "空白包生成镜同走图先行（2026-07-24 拍板：生成方式固定先生图后生视频，不可豁免）：seedance 镜必挂 ≥1 静帧锚（选定风格的锚点），生成时长 ≥10s 慢组装。与 style_lock 配套——SKILL 承诺的『选 pixel 走图先行像素锚点组装』由本 craft 机械执法。"
+        }
+      }
+    },
     "provider_share": {
       "hyperframes": {
         "max": {

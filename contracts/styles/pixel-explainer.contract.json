@@ -57,7 +57,8 @@
           "protocol": "pixel_anchor_assembly",
           "requires_anchor_refs": 1,
           "min_gen_duration_s": 10,
-          "basis": "母仓实测硬规固化（INVENTORY「角色/产品必挂锚点；像素叙事 10s 慢组装（5s 会被打回）」）：①像素叙事 seedance 镜必挂 ≥1 个像素静帧锚（anchor_refs）——无锚点 Seedance 拿不到像素美学参照即照相写实漂移（与 research-dossier collage 纯 t2v 事故同源）；②生成时长 ≥10s 慢组装。trait 份额门管数量，本 craft 管工艺；计入口径与份额同（pixel_narrative=true 或 seedance 未声明默认计入，显式 false 豁免）。Pre-Hook PIXEL_CRAFT 花钱前拦。"
+          "basis": "母仓实测硬规固化（INVENTORY「角色/产品必挂锚点；像素叙事 10s 慢组装（5s 会被打回）」）：①像素叙事 seedance 镜必挂 ≥1 个像素静帧锚（anchor_refs）——无锚点 Seedance 拿不到像素美学参照即照相写实漂移（与 research-dossier collage 纯 t2v 事故同源）；②生成时长 ≥10s 慢组装。trait 份额门管数量，本 craft 管工艺；计入口径与份额同（pixel_narrative=true 或 seedance 未声明默认计入，显式 false 豁免）。Pre-Hook PIXEL_CRAFT 花钱前拦。",
+          "image_first": true
         }
       },
       "ai_nonpixel_stylization": {
@@ -79,6 +80,13 @@
         34
       ],
       "basis": "声明型图形（hyperframes/image_motion）连续时长上限。对标《佛得角》最长 MG 段 S1 = 22s；Codex ac-26c s14–s18 五连 MG ≈36s 是反例。MG 段与实拍段交替本身就是节奏。"
+    },
+    "style_lock": {
+      "profiles": [
+        "pixel"
+      ],
+      "default": "pixel",
+      "basis": "知识讲解链路=像素风；生成镜统一 pixel，实拍/HTML 不受锁。词表见 pre.STYLE_PROFILES"
     }
   },
   "render": {

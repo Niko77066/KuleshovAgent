@@ -20,7 +20,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Protocol
 
-DEFAULT_TURN_TIMEOUT_S = 1800     # 单 turn 总时长（实测值沿用）
+import os as _os
+# 降级韧性（操作员补丁，本次 VPN/网关不稳跑）：turn 总时长可经 KULESHOV_TURN_TIMEOUT_S
+# 覆写；本次调至 900s——网关偶发拖满 40 轮空转，超时即轮转同 runtime 新 session（见
+# loop._maybe_fallback）比死等 1800s 再切 kimi 更快收敛。默认值不变。
+DEFAULT_TURN_TIMEOUT_S = int(_os.environ.get("KULESHOV_TURN_TIMEOUT_S", "1800"))
 DEFAULT_STALL_TIMEOUT_S = 300     # 无新事件即判 stall
 DEFAULT_MAX_TOOL_ROUNDS = 40      # 单 turn 工具往返上限，触顶判 needs_input
 

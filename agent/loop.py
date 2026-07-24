@@ -195,6 +195,7 @@ review 期发现动效/合同/媒体缺口（如 style.contract.render 静态持
                                     code=f"RUNTIME_{e.kind.upper()}")
                 continue
             out = _safe_json(result.final_text)
+            self._gpt_rotations = 0     # turn 成功即清零——轮转闸门是"连续"超时，不是累计
             self.face.ledger.event("ep_turn", turn=turn, runtime=self.runtime.name,
                                    usage=result.usage, tool_rounds=result.tool_rounds,
                                    finish_reason=result.finish_reason,
@@ -271,6 +272,22 @@ review 期发现动效/合同/媒体缺口（如 style.contract.render 静态持
             return False
         if e.kind not in FALLBACK_TRIGGER_KINDS + SOFT_RETRY_KINDS:
             return False
+        # 降级韧性（操作员补丁，本次 VPN/网关不稳跑）：codex turn 超时/停摆先轮转同 runtime
+        # 新 session——实测 fresh session 常能续上 IR 状态并快速推进（15:58→16:12 四阶段），
+        # 直切 kimi 本次同样挂。仅 gpt56sol 连续 6 次超时后才走既有 kimi fallback。
+        if e.kind in ("timeout", "stall") and self.runtime_name == "gpt56sol":
+            self._gpt_rotations = getattr(self, "_gpt_rotations", 0) + 1
+            if self._gpt_rotations <= 6:
+                self.face.ledger.event("session_rotated", runtime=self.runtime_name,
+                                       reason=f"{e.kind} 轮转同 runtime 新 session"
+                                              f"（降级韧性补丁 #{self._gpt_rotations}）")
+                if self.session is not None:
+                    try:    # 与上下文熔断轮转同口径：session 日志留 session.ended 记录
+                        self.runtime.cancel(self.session, reason=f"{e.kind} rotation")
+                    except Exception:
+                        pass
+                self.session = None
+                return True
         self.face.ledger.event("runtime_fallback",
                                from_runtime=self.runtime_name,
                                to_runtime=self.fallback_name,

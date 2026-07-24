@@ -9,6 +9,20 @@ description: 公测兜底包——其他/混合/低置信度/未知输入的默�
 > 新建（spec v2 §9.3）。机械硬门在 `contracts/styles/whiteboard-generalist.contract.json`；
 > 路由低置信一律落本包——保证下限的默认收口。
 
+## 链路配方（硬，2026-07-24 三链路架构）
+
+**空白链路** = **生成风格二选一（拼贴 collage / 像素 pixel，同片单一）+ 实拍视频 + HTML +
+图片 + 数字人**，元素可自由组合，唯一铁律是**生成镜风格一片一种、不得混**。
+- 开工/分镜阶段先在 `meta.style_notes.generated_style` 写死 `pixel` 或 `collage`——不写则
+  `STYLE_LOCK` 拦住任何生成镜（`plan.style_lock` 无 default）。选定后逐镜按该风词表执法
+  （选 pixel 就禁 collage 词、反之亦然），保证同片单一风。
+- 选 pixel 走图先行像素锚点组装；选 collage 走空色场首尾帧拼贴组装——工艺随所选风。
+  注意：**选 pixel 即禁用 `collage_broll` 声部**（其工艺就是拼贴，STYLE_LOCK 直接拦），
+  生成镜走 seedance / image_motion；两种风格下 seedance 镜均图先行（合同 traits craft：
+  ≥1 静帧锚 + ≥10s 慢组装，`pixel_narrative:false` 不能豁免）。
+- 实拍视频（footage）、静态图片（gpt_image）、数字人（avatar，须挂 portrait_anchor + 音频先行）
+  都可用；HTML 做简单排版。版式经 `compose.layout` 门。
+
 ## 定位（先读这段，防包名误导）
 
 - **本包不是"白板画风"**——"白板"指的是**给你一块空白画布的质量下限模板**：

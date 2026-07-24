@@ -28,12 +28,12 @@ TRANSITION_GATES: dict[str, list[str]] = {
     "blueprint": ["research.facts"],                     # 事实底座（带出处编号）在场
     "script": ["narration.selfcheck"],                   # 旁白人话自查过（linter+五维分）
     "audio": ["judge.hero_frames"],                      # 品味门 fail = 禁止铺开生产
-    "storyboard": ["timeline.commitment", "audio.transcript_check"],
+    "storyboard": ["timeline.commitment", "audio.transcript_check", "caption_align"],
     "anchors": ["refs", "timeline.coverage", "groups.arithmetic", "slides.risk",
                 "style.contract.plan", "capability.preflight", "style.visual_handle"],
     "motion": ["anchors.selected"],
     "compose": ["baked.evidence"],
-    "review": ["edit.transitions", "compose.lint"],
+    "review": ["edit.transitions", "compose.lint", "compose.layout"],
     # 2026-07-23 用户拍板：人工评分从出厂门降级为异步校准语料登记——成片直接发出，
     # 修改意见走返工回路；contract_violation 候审逻辑不变（仍禁 deliver）
     "deliver": ["render.metrics", "style.contract.render", "judge.final",

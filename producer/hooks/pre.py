@@ -189,42 +189,116 @@ def collage_craft(provider: str, params: dict | None,
 # ------------------------------------------------ 门 5d：pixel 锚点 + 慢组装
 
 def pixel_craft(provider: str, params: dict | None, anchor_refs: list[str],
-                gen_duration_s: float, style_contract: dict | None) -> list[dict]:
-    """像素叙事镜（Seedance）必挂像素锚点静帧 + 10s 慢组装（花钱前拦）。
+                gen_duration_s: float, style_contract: dict | None,
+                engine_prompt: str | None = None) -> list[dict]:
+    """Seedance 镜工艺门：图先行（image→video）+ 全片单一风格 + 慢组装（花钱前拦）。
 
-    两条都是母仓实测硬规（INVENTORY：「角色/产品必挂锚点；像素叙事 10s 慢组装
-    （5s 会被打回）」），但此前只活在散文里、无机械执法：
-    - 无锚点 = Seedance 拿不到像素美学参照 → 照相写实漂移（与 collage 纯 t2v 同源）；
-    - 「套皮」（纸纹+LUT 顶替像素叙事）是 Claude（空调 DEBT）与 Codex（ac-26c）
-      两家都栽过的坑——trait 份额门管数量，本门管工艺。
+    2026-07-24 用户拍板收紧（dvorak 片实测三症）：
+    1. **图先行不可豁免**：生成方式固定"先 image2 生图（gpt_image 锚点）→ 再 seedance2
+       生视频"。此前 `pixel_narrative:false` 可豁免锚点门，EP 借此翻标记绕过（dvorak
+       s02/s04/s06 翻 false、s07/s10 挂 True 却零锚也放行）。现改为：合同声明
+       image_first=true 时，**任何** seedance 镜都必须挂锚点，与 pixel_narrative 标记无关。
+    2. **全片单一风格**：合同 style_lock.require/forbid 逐镜执法——engine_prompt 必须含
+       require 词、禁含 forbid 词（cinematic/photoreal/paper-cut/collage 混用是 dvorak
+       "拼贴风+像素风+写实手混搭"的根因；评委反模式"AI光泽不缝合"）。
+    3. **慢组装**：min_gen_duration_s 下限不变。
 
-    计入规则与 film-ir trait 份额同口径：params.pixel_narrative=true 计入；
-    seedance 镜未声明默认计入（声部表：Seedance=像素叙事主力）；显式 false 豁免。
-    数据驱动：仅当合同声明 plan.traits.pixel_narrative.craft.protocol=
-    pixel_anchor_assembly 才启用（research-dossier/whiteboard 零影响）。
+    数据驱动：合同声明 plan.traits.pixel_narrative.craft.protocol=pixel_anchor_assembly
+    **或** craft.image_first=true 即启用（评审补洞：research-dossier/whiteboard 的
+    assemble_from_empty / image_first_assembly 块此前无门消费=死配置，声明了却不执法）。
     """
     if provider != "seedance":
         return []
     traits = ((style_contract or {}).get("plan") or {}).get("traits") or {}
     craft = (traits.get("pixel_narrative") or {}).get("craft") or {}
-    if craft.get("protocol") != "pixel_anchor_assembly":
+    image_first = bool(craft.get("image_first"))
+    if craft.get("protocol") != "pixel_anchor_assembly" and not image_first:
         return []
     p = params or {}
     pn = p.get("pixel_narrative")
-    if pn is not True and "pixel_narrative" in p:
-        return []                                   # 显式 false/其它 = 非像素叙事镜，豁免
+    # 图先行开启时：豁免通道关闭（翻 false 也拦）；未开启时沿用旧口径（显式 false 豁免）
+    if not image_first and pn is not True and "pixel_narrative" in p:
+        return []
     v = []
     need_refs = int(craft.get("requires_anchor_refs") or 1)
     if len(anchor_refs or []) < need_refs:
         v.append(_v("PIXEL_CRAFT_MISSING",
-                    f"像素叙事镜缺锚点参照（anchor_refs {len(anchor_refs or [])} < {need_refs}）"
-                    "——先 generate_image 出像素静帧锚（角色/场景/style_frame，零文字）挂进"
-                    " shots[].anchor_refs，否则 Seedance 照相写实漂移（母仓硬规：角色/产品必挂锚点）"))
+                    f"seedance 镜缺锚点参照（anchor_refs {len(anchor_refs or [])} < {need_refs}）"
+                    "——生成方式固定图先行：先 generate_image 出像素静帧锚（零文字）挂进"
+                    " shots[].anchor_refs，再 seedance 生视频；无锚点=照相写实漂移（用户 0724 拍板不可豁免）"))
     min_dur = float(craft.get("min_gen_duration_s") or 10)
     if gen_duration_s < min_dur:
         v.append(_v("PIXEL_CRAFT_MISSING",
-                    f"像素叙事镜生成时长 {gen_duration_s:g}s < {min_dur:g}s——慢组装是工艺下限"
+                    f"seedance 镜生成时长 {gen_duration_s:g}s < {min_dur:g}s——慢组装是工艺下限"
                     "（母仓实测 5s 会被打回『太快』）；拉长 storyboard 槽位或改判非像素声部"))
+    return v
+
+
+# 生成镜可选风格档（三链路架构，2026-07-24 用户拍板）：新闻=collage / 知识讲解=pixel /
+# 空白包二选一。词表内建，合同 plan.style_lock 只需声明 profiles 名单 + default（可省=须选）。
+STYLE_PROFILES: dict[str, dict] = {
+    "pixel": {
+        "require": ["pixel"],
+        "forbid": ["cinematic", "photoreal", "photo-real", "photorealistic", "collage",
+                   "cut-out", "cutout", "halftone", "paper-cut", "papercut",
+                   "3d render", "octane", "realistic", "live-action", "live action"],
+    },
+    "collage": {
+        "require": ["collage"],
+        "forbid": ["pixel-art", "pixel art", "voxel", "8-bit", "8 bit",
+                   "cinematic", "photoreal", "photo-real", "photorealistic",
+                   "3d render", "octane", "realistic", "live-action", "live action"],
+    },
+}
+
+
+def style_consistency(provider: str, params: dict | None, style_contract: dict | None,
+                      style_notes: dict | None, engine_prompt: str | None = None) -> list[dict]:
+    """全片生成镜**单一风格**锁（seedance/collage_broll/image_motion 通用；花钱前拦）。
+
+    三链路（2026-07-24 用户拍板）：
+    - 新闻片 research-dossier：default=collage（固定）；
+    - 知识讲解 pixel-explainer：default=pixel（固定）；
+    - 空白 whiteboard-generalist：profiles=[pixel,collage] 无 default——**同片单一**，须先写
+      meta.style_notes.generated_style 选定，再生成。
+    实拍视频/HTML 不受此锁（真素材 + 排版本就不是生成风格）；本锁只管**生成画面**别串味
+    （dvorak 片 cinematic+paper-cut+collage+pixel 混搭 = 评委『AI光泽不缝合』根因）。
+    """
+    if provider not in ("seedance", "collage_broll", "image_motion"):
+        return []
+    lock = ((style_contract or {}).get("plan") or {}).get("style_lock") or {}
+    allowed = lock.get("profiles") or []
+    if not allowed:
+        return []                                   # 该包未声明生成风格锁（向后兼容）
+    chosen = (style_notes or {}).get("generated_style") or lock.get("default")
+    if not chosen:
+        return [_v("STYLE_LOCK",
+                   f"本片未选定生成风格（可选 {list(allowed)}，同片单一）——先写"
+                   " meta.style_notes.generated_style 再生成（空白包必须显式选一种）")]
+    if chosen not in allowed or chosen not in STYLE_PROFILES:
+        return [_v("STYLE_LOCK",
+                   f"generated_style={chosen!r} 不在本包可选 {list(allowed)}")]
+    if chosen == "pixel" and provider == "collage_broll":
+        # 结构性矛盾（评审补洞）：collage_broll 的工艺就是拼贴首尾帧插值，其 prompt
+        # 必含 collage 词——pixel 风格下按词表逐词纠缠只会让 EP 空转。直接给确定性指路。
+        return [_v("STYLE_LOCK",
+                   "pixel 风格下禁用 collage_broll 声部（其工艺即拼贴）——"
+                   "该镜改走 seedance（像素锚点组装）或 image_motion，"
+                   "或全片改选 collage 风格（meta.style_notes.generated_style）")]
+    prof = STYLE_PROFILES[chosen]
+    ep = (engine_prompt or (params or {}).get("engine_prompt") or "").lower()
+    if not ep:
+        return []
+    v = []
+    miss = [w for w in prof["require"] if w.lower() not in ep]
+    if miss:
+        v.append(_v("STYLE_LOCK",
+                    f"engine_prompt 缺 {chosen} 风格必含词 {miss}——全片生成镜须统一 {chosen} 风"))
+    hit = [w for w in prof["forbid"] if w.lower() in ep]
+    if hit:
+        v.append(_v("STYLE_LOCK",
+                    f"engine_prompt 含 {chosen} 风格禁用词 {hit}——与全片 {chosen} 风串味"
+                    "（混风=评委『AI光泽不缝合』根因）"))
     return v
 
 
