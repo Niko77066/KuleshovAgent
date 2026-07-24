@@ -16,6 +16,18 @@
         1
       ],
       "basis": "机械项：全片统一的色彩/字体/节奏或重复视觉手柄的**声明在场**（meta.style_notes.visual_handle 非空）。声明是否成立交 Judge——合同只查在场性。"
+    },
+    "provider_share": {
+      "hyperframes": {
+        "max": {
+          "value": 0.4,
+          "amend": [
+            0.25,
+            0.4
+          ]
+        },
+        "basis": "素材配比硬门（2026-07-24 用户拍板）：纯 HTML/MG 动画（provider=hyperframes）按时长份额 ≤40%，剩余 ≥60% 必须由真素材声部承担——AI 图片动效(image_motion)/真实图片·视频(footage)/数字人(avatar)/seedance2 视频(seedance/collage_broll)。前移到 storyboard 门（style.contract.plan）在花钱/出片前就挡住『全 MG 幻灯片』，不再等 render 期 min_video_elements 兜底。hyperframes 是唯一纯 HTML provider，压它的份额即等价于抬其余真素材份额。amend 只能收紧不能松过 40%。"
+      }
     }
   },
   "render": {

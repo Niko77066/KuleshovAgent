@@ -51,7 +51,9 @@ cp .env.example .env   # 填密钥
 runtime/bootstrap.sh   # venv + film-ir + registry + 活体预检，一条命令
 runtime/.venv/bin/python -m pytest ir/tests/ tests/       # 61 + 46 项测试
 bash tools/ci_guards.sh                                   # 静态护栏（PR CI 同款：冲突/母仓/死引用/崩点）
-runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<brief>.json --dry-run
+runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<brief>.json            # 真出片（付费媒体真生成）
+# 只想验 harness、不花钱出画质时才加 --dry-run（付费媒体走 ffmpeg 占位）：
+# runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<brief>.json --dry-run
 ```
 
 > PR 门（`.github/workflows/ci.yml`，push/PR to main 自动跑）：`ci_guards.sh` 静态护栏

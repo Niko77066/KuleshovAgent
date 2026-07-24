@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -561,7 +562,14 @@ class ToolFace:
             if lint.returncode != 0:
                 return {"_violations": [{"code": "COMPOSE_LINT",
                                          "message": "compose lint 有 error（禁渲染）——见 evidence/lint.txt"}]}
-            res = render_http.render_remote(self.project / "compose", out)
+            if os.environ.get("KULESHOV_LOCAL_RENDER") == "1":
+                # 本地渲染兜底（2026-07-24 用户拍板）：渲染机 AWS 安全组只放行东京 VPN
+                # 出口 IP，不匹配即 000 超时。执行环境切换 = 复现性降级，留痕 render_leg。
+                self.ledger.event("render_leg", leg="local", reason="KULESHOV_LOCAL_RENDER=1"
+                                  "（渲染机出口 IP 白名单不可达，本地 hyperframes CLI 兜底）")
+                res = render_http.render_local(self.project / "compose", out)
+            else:
+                res = render_http.render_remote(self.project / "compose", out)
             _loudnorm_inplace(out)
         self.ledger.event("render", detail=res.detail, probe=res.probe)
         return {"file": str(out.relative_to(self.project)), "probe": res.probe}

@@ -44,12 +44,25 @@ TRANSITION_GATES: dict[str, list[str]] = {
 # 但 review→deliver 被 contract_violation 阻断（用户裁决后清标）。
 CONTRACT_VIOLATION_HALT_AT = "review"
 
+# 返工回退入口（2026-07-24 用户拍板补缺口）：review/deliver 期发现动效/合同/媒体缺口时，
+# 允许回退到这些生产阶段重做——账本里 review→compose 返工本就是设计预期（见 fixtures），
+# 此前 can_advance 只许 +1 前进把这条路堵死了。回退不设前置门（返工是"重做"，前向门在
+# 再次推进时照常复检）；只放行受控入口，不许乱跳。
+REWORK_TARGETS = frozenset({"storyboard", "motion", "compose"})
+
 
 def can_advance(current: str, target: str, green_gates: set[str]) -> tuple[bool, list[str]]:
-    """纯函数：目标阶段的前置门是否全绿。Producer 唯一的状态推进入口。"""
+    """纯函数：状态推进/返工回退的唯一入口。前进=目标阶段前置门全绿；回退=受控返工。"""
     if current not in STAGES or target not in STAGES:
         return False, [f"未知阶段 {current!r} → {target!r}"]
-    if STAGES.index(target) != STAGES.index(current) + 1:
-        return False, [f"非法跳转 {current} → {target}（只许逐阶段推进）"]
+    ci, ti = STAGES.index(current), STAGES.index(target)
+    if ti < ci:
+        # 返工回退：只放行受控生产阶段（防乱跳/thrash）；回退无前置门
+        if target in REWORK_TARGETS:
+            return True, []
+        return False, [f"非法回退 {current} → {target}"
+                       f"（返工只回 {sorted(REWORK_TARGETS)}）"]
+    if ti != ci + 1:
+        return False, [f"非法跳转 {current} → {target}（只许逐阶段推进或受控返工）"]
     missing = [g for g in TRANSITION_GATES.get(target, []) if g not in green_gates]
     return not missing, missing

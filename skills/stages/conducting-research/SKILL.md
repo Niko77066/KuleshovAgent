@@ -18,6 +18,11 @@ research 阶段工具面带 `fact_search(query, max_results)`——APIhub 文本
 - **brief 锚点是种子不是终点**：锚点给的数字同样要检索复核，核不实就砍（宁缺）；
 - **检索失败/空手 = 证据不足**：降级处理该主张（删掉或改弱），禁用记忆填数、禁编造出处；
   dry-run 可 `[DEBT-unverified]` 标注既有知识；
+- **APIhub 上游离线（fact_search 抛 GatewayError / 连续 000）不等于 research 死路**：改用
+  你自己的联网检索能力（operator / codex 原生 web 搜索）核验事实，按同一格式写 `research.md`
+  （每条 F0N + 真实 url + 获取日期），research.md 头注明"APIhub 离线，研究腿改 agent 侧真实
+  检索，走同一证据通道"——这是既定兜底（见 dvorak-office 实跑）。生产模式仍禁凭记忆编造出处：
+  兜底通道也必须是**真检索到的真 url**，不是记忆填数；
 - query 用关键词短语（中英皆可），一事一查；交叉验证换不同关键词再查一轮。
 
 ## 原则
