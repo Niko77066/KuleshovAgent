@@ -55,7 +55,9 @@ def _summarize_render_failure(output: str) -> str:
     if last_idx == -1:
         return output[-700:]        # 未知形状：退回宽松 flat 尾部切片（500-800 区间）
     start = max(0, last_idx - 80)    # 标记前留一点上文，不从 0 硬切一大段无关 JSON
-    return output[start:]
+    # 硬上限：标记若落在一条巨型 JSON 行开头（如 Failure summary 后无人话尾巴），
+    # 不设界会把整段 JSON 原样塞进账本/EP 上下文——正好是本函数要修的问题的反面
+    return output[start:start + 2000]
 
 
 def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",

@@ -24,7 +24,7 @@ def discover_composition_files(proj):
         if rp in seen or not os.path.exists(path):
             continue
         seen.add(rp)
-        text = open(path, encoding="utf-8").read()
+        text = open(path, encoding="utf-8", errors="replace").read()
         out.append((path, text))
         base = os.path.dirname(path)
         for m in _SUB_COMP_SRC_RE.finditer(text):
