@@ -3,7 +3,8 @@
 皮只是"外面套一层"：EPLoop / 护栏 Hook / toolface 的语义一行不动。
 - stdout 在 fd 层并入 stderr（codex/ffmpeg 子进程也污染不了真实 stdout）；
   真实 stdout 只在退出前写一份 envelope 副本——权威落点是 session/result.json（原子写）；
-- 作业级 flock 互斥：同一 project 并发重入立即 PROJECT_BUSY 退出（防双 EPLoop 打架）；
+- 项目级 flock 互斥：与裸 produce（run_e2e）共用同一把 .produce.lock（producer.gates），
+  同一 project 并发重入——不论来自哪条入口——立即 PROJECT_BUSY 退出（防双 EPLoop 打架）；
 - SIGTERM/SIGINT = 优雅取消：主线程抛 JobCancelled，当前批次（在途 + 已排队）镜头
   在 worker 线程内跑完并逐镜落账后收束 CANCELLED（settle 在 worker 内，活体验证
   零重付成立；取消延迟 ≈ 剩余整批生成时长）——强杀（SIGKILL）才会留网关孤儿+重付，
@@ -14,7 +15,6 @@
 
 from __future__ import annotations
 
-import fcntl
 import json
 import os
 import shutil
@@ -47,7 +47,7 @@ def run_json(args) -> int:
         + (["--accept-style"] if args.accept_style else []) \
         + (["--runtime", args.runtime] if args.runtime != "gpt56sol" else [])
 
-    cfg, project, lock_fd = None, None, None
+    cfg, project, lock = None, None, None
     envelope: dict = {"envelope": ENVELOPE_V, "status": "failed", "film": None,
                       "project": None, "dry_run": bool(args.dry_run), "resumed": False,
                       "gates": {"green": []},
@@ -72,10 +72,15 @@ def run_json(args) -> int:
         # 未落盘的极早期中断会误报 false——语义是"续跑既有 IR"，可接受）
         envelope["resumed"] = (project / "film.json").exists()
 
-        lock_fd = _acquire_job_lock(project)
-        if lock_fd is None:
+        from producer import gates
+        try:
+            # 与裸 produce（run_e2e）共用同一把 .produce.lock——跨入口并发即互斥，
+            # 不再各锁各的文件互相看不见。lock 句柄持有到进程退出（fd 一直开着 =
+            # flock 一直握着），期间保护到 _finish 写 result.json 为止。
+            lock = gates.acquire_project_lock(project)
+        except gates.ProjectLocked as e:
             envelope["error"] = {"code": "PROJECT_BUSY",
-                                 "message": f"项目 {cfg['film']} 已有作业持锁（job.lock）",
+                                 "message": str(e),
                                  "hint": "等既有作业退出后 resume；不要并发重入"}
             # 不持锁不碰 session/（result.json 归持锁作业所有）——envelope 只走 stdout 副本
             return _finish(envelope, None, real_stdout, t0)
@@ -168,19 +173,7 @@ def _style_or_stop(cfg: dict, brief_path: Path, accept: bool,
     return True
 
 
-# ---------------------------------------------------------------- 作业锁与元数据
-
-def _acquire_job_lock(project: Path):
-    """flock 排他非阻塞。抢不到返回 None。fd 持有到进程退出（不显式释放）。"""
-    project.mkdir(parents=True, exist_ok=True)
-    fd = os.open(project / "job.lock", os.O_CREAT | os.O_RDWR)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        os.close(fd)
-        return None
-    return fd
-
+# ---------------------------------------------------------------- 作业元数据
 
 def _write_job_meta(project: Path, args) -> None:
     sd = project / "session"

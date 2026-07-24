@@ -20,6 +20,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
+from producer import gates  # noqa: E402
 from producer.orchestrator import Brief, Orchestrator, record_score  # noqa: E402
 from producer.toolface import NeedsUser  # noqa: E402
 
@@ -127,6 +128,13 @@ def main() -> int:
         args.brief.write_text(json.dumps(cfg, ensure_ascii=False, indent=2))
         print(f"已选定 {cfg['style_pack']}（回写 brief 留痕）\n")
 
+    project_dir = REPO_ROOT / "projects" / cfg["film"]
+    try:
+        lock = gates.acquire_project_lock(project_dir)
+    except gates.ProjectLocked as e:
+        print(f"\n⏸ {e}")
+        return 2
+
     try:
         if args.legacy:
             known = {f.name for f in Brief.__dataclass_fields__.values()}
@@ -149,6 +157,8 @@ def main() -> int:
             print(f"\n⏸ 停点问人：{e}")
             return 2
         raise
+    finally:
+        lock.release()
     return 0
 
 
