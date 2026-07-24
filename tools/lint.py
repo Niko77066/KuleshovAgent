@@ -6,6 +6,63 @@
 背景见 docs/postmortem-hf-breach.md。"""
 import sys, os, re, json
 
+_ROOT_TAG_RE = re.compile(
+    r'<[a-zA-Z][\w-]*\b[^>]*\bdata-composition-id\s*=\s*["\']([^"\']+)["\'][^>]*>')
+_SUB_COMP_SRC_RE = re.compile(r'data-composition-src\s*=\s*["\']([^"\']+)["\']')
+_TIMELINE_ASSIGN_RE = re.compile(r'window\.__timelines\[[^\]]*\]\s*=')
+
+
+def discover_composition_files(proj):
+    """发现该 project 下所有要过⑥号时间轴门的 compose HTML：
+    compose/index.html 本身 + 它（递归）经 data-composition-src 引用的子合成文件。
+    返回 [(abs_path, html_text), ...]；缺文件静默跳过（沿用本文件一贯的宽容风格）。"""
+    top = os.path.join(proj, "compose", "index.html")
+    out, seen, queue = [], set(), [top]
+    while queue:
+        path = queue.pop(0)
+        rp = os.path.realpath(path)
+        if rp in seen or not os.path.exists(path):
+            continue
+        seen.add(rp)
+        text = open(path, encoding="utf-8").read()
+        out.append((path, text))
+        base = os.path.dirname(path)
+        for m in _SUB_COMP_SRC_RE.finditer(text):
+            queue.append(os.path.normpath(os.path.join(base, m.group(1))))
+    return out
+
+
+def timeline_registration_errors(html, file_label):
+    """⑥ 时间轴注册门：合成根既没声明 data-no-timeline（主动放弃时间轴），也没有真
+    window.__timelines[id] 注册 → HyperFrames 渲染机会原地轮询时间轴就绪最多 45s，
+    再判定 sub_timeline_readiness_timeout 硬失败（strict 模式）。独立于④号 gsap 供给
+    纪律门——那道门只在 html 已经提到 gsap/timeline 时才触发，管不到"压根没提时间轴"
+    的合成（dvorak-office 实测复现：零 <script>，1543/1543 帧抓完后才在 strict 模式
+    硬退，早前输出已打印 missing_timeline_registry / missing_data_no_timeline 两条
+    可静态预判的提示）。见 skills/hyperframes-core →
+    references/minimal-composition.md + references/sub-compositions.md。"""
+    if not html:
+        return []
+    root_tag = comp_id = None
+    for m in _ROOT_TAG_RE.finditer(html):
+        tag_text = m.group(0)
+        if "data-composition-src" in tag_text:
+            continue          # 宿主里指向子合成的 host slot，不是该文件自己的根
+        root_tag, comp_id = tag_text, m.group(1)
+        break
+    if root_tag is None:
+        return []             # 找不到可判定的合成根，不在本门管辖（如纯局部片段）
+    if "data-no-timeline" in root_tag or _TIMELINE_ASSIGN_RE.search(html):
+        return []
+    return [f"compose [{comp_id}]（{file_label}）missing_data_no_timeline：既没有 "
+            f"window.__timelines[\"{comp_id}\"] 注册，也没有 data-no-timeline 声明——"
+            f"HyperFrames 会为它轮询时间轴就绪最多 45s 才判定 sub_timeline_readiness_timeout "
+            f"硬失败（渲染机原话：missing_timeline_registry / missing_data_no_timeline）。"
+            f"Fix：在该合成根注册 window.__timelines[\"{comp_id}\"] = "
+            "gsap.timeline({ paused: true })（或对应 runtime 的等效登记）；"
+            "若该合成本就没有时间轴，给根元素加 data-no-timeline。"]
+
+
 def main():
     proj = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else "."
     html_path = os.path.join(proj, "compose", "index.html")
@@ -108,6 +165,13 @@ def main():
         except Exception as e:
             warns.append(f"document 声部工艺门未运行（{type(e).__name__}: {str(e)[:80]}）"
                          "——人工核 voice=document 镜是否走了 .docbody 文件精读")
+
+    # ⑥ 时间轴注册门：见 timeline_registration_errors 文档字符串。独立于④号 gsap 门
+    #    （那道门只在 html 提到 gsap/timeline 时才触发），覆盖 compose/index.html 本身 +
+    #    它（递归）经 data-composition-src 引用的全部子合成文件。
+    for _comp_path, _comp_html in discover_composition_files(proj):
+        errors.extend(timeline_registration_errors(
+            _comp_html, os.path.relpath(_comp_path, proj)))
 
     print(f"=== kuleshov-lint: {proj} ===")
     for w in warns: print(f"  ⚠️  WARN  {w}")

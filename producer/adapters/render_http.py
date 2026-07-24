@@ -26,6 +26,38 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 RENDER_REMOTE_SH = _REPO_ROOT / "tools" / "render_remote.sh"
 
 
+def _summarize_render_failure(output: str) -> str:
+    """从渲染子进程合并 stderr/stdout 里稳健摘出人话失败原因
+    （render_remote / 任何本地渲染接管通路共用）。
+
+    真机形状实测（dvorak-office 深夜临交付调试复现）：hyperframes CLI 失败时先打一条
+    长度不定的单行 JSON `[INFO] [Render] Failure summary {...帧/抽取统计...}`，紧跟着
+    才是真正有用的人话：
+        ✗  Render failed
+
+           Render blocked by 1 correctness warning: sub_timeline_readiness_timeout
+           Try --docker for containerized rendering
+    旧写法是 flat 尾部字符切片（(stderr or stdout)[-400:] / [-500:]），JSON 长度一变，
+    切片位置就可能砍在 JSON 中间——实测切出的证据结尾停在 "...Re"，真正原因
+    "Render blocked by..." 还没来得及出现就被切掉，账本证据看不出真实败因，
+    直接导致 EP 盲重跑 3 轮（烧掉一大截诊断 turn 预算）。
+
+    策略：定位最后一处强标记（✗ / Render failed / Failure summary）里最靠后的一个，
+    从标记前留一点上文开始，一路带到输出末尾——不管标记前的 JSON 有多长，标记后的
+    人话原因不会再被固定长度砍一刀。一个标记都没找到（换了一种没见过的失败形状，
+    比如网关还没起来的网络错误、渲染脚本自己的另一种输出格式）→ 退回原来的 flat
+    尾部切片，不回归没见过的失败形状。
+    """
+    if not output:
+        return output
+    markers = ("✗", "Render failed", "Failure summary")
+    last_idx = max((output.rfind(mk) for mk in markers), default=-1)
+    if last_idx == -1:
+        return output[-700:]        # 未知形状：退回宽松 flat 尾部切片（500-800 区间）
+    start = max(0, last_idx - 80)    # 标记前留一点上文，不从 0 硬切一大段无关 JSON
+    return output[start:]
+
+
 def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
                   quality: str = "high") -> GenResult:
     assert_no_local_fonts(compose_dir)
@@ -37,7 +69,8 @@ def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
                        encoding="utf-8", errors="replace", cwd=_REPO_ROOT)
     if r.returncode != 0:
         raise GatewayError(f"远程渲染失败 rc={r.returncode}: "
-                           f"{(r.stderr or r.stdout)[-400:]}", retryable="503" in r.stdout)
+                           f"{_summarize_render_failure(r.stderr or r.stdout)}",
+                           retryable="503" in r.stdout)
     ev = verify_media(out_mp4, expect_kind="video", min_duration_s=1.0)
     return GenResult(ok=True, file=str(out_mp4), probe=ev, detail="render_http remote")
 
