@@ -64,7 +64,7 @@
    "type": "stage",
    "path": "skills/stages/conducting-research/SKILL.md",
    "version": "1",
-   "sha256": "0ba8352cd4fe182684075cc528bf74d5b5a6269ea9bec3d17c4d09b0b374581c",
+   "sha256": "0cb3bdecaf1d76a158ce5152520feb6b93dc6523f4b3389952e98bfaea551597",
    "required_references": [],
    "references": [
     "skills/stages/conducting-research/references/footage-sourcing.md"
@@ -75,7 +75,7 @@
    "type": "stage",
    "path": "skills/stages/designing-storyboard/SKILL.md",
    "version": "1",
-   "sha256": "d1bb8cc68de17343f6fe85123d6da54c8ffe0fb5f1bc98fe4a6d57b353155446",
+   "sha256": "a8e78d613d60ffab40328be86443e948c485e858e8c1be1bd75924419920e39e",
    "required_references": [],
    "references": [
     "skills/stages/designing-storyboard/references/visual-selfcheck.md"
@@ -157,7 +157,7 @@
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/pixel-explainer.contract.json",
-   "contract_sha256": "0b9f60dd5b4eb9e27f46130d5daea8ac92be7102af455fd2ac0844de33e8c0d3",
+   "contract_sha256": "d5a97f96801eca30700e73c3b74290a045c15fc7b659016f3bc3db0c6c8898f3",
    "usable": true
   },
   {
@@ -169,7 +169,7 @@
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/research-dossier.contract.json",
-   "contract_sha256": "a9cd3207b612888d87cf6491aaf483c2d8c432f93de3f4983c3a4c5c750a8a0d",
+   "contract_sha256": "3f52af2aca0e498704a1fde482af1c261adfc6d87d8216e65ed9ba567c6f4a52",
    "usable": true
   },
   {
@@ -177,11 +177,11 @@
    "type": "style",
    "path": "skills/styles/whiteboard-generalist/SKILL.md",
    "version": "1",
-   "sha256": "cb2b1a19543e8e178a2b0468be7b63c2902a31a3c9f9502167551cefb4ee4de0",
+   "sha256": "ed599c8c3c4c248e56f0737659ceb96b6213b90ecf0c15aaa7aef2b3a0a648fb",
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/whiteboard-generalist.contract.json",
-   "contract_sha256": "3c73ff7d2a803c4befd0a23753a15cb8762e90bbfc1d03fa8c5ccb837325e9eb",
+   "contract_sha256": "02c3fd7f3d89f871e0d8a175391bcb1bbcc9b7c2ee0210f0732f12325fa6897f",
    "usable": true
   }
  ]

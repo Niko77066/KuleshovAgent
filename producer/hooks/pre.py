@@ -203,17 +203,18 @@ def pixel_craft(provider: str, params: dict | None, anchor_refs: list[str],
        "拼贴风+像素风+写实手混搭"的根因；评委反模式"AI光泽不缝合"）。
     3. **慢组装**：min_gen_duration_s 下限不变。
 
-    数据驱动：仅当合同声明 plan.traits.pixel_narrative.craft.protocol=
-    pixel_anchor_assembly 才启用（research-dossier/whiteboard 零影响）。
+    数据驱动：合同声明 plan.traits.pixel_narrative.craft.protocol=pixel_anchor_assembly
+    **或** craft.image_first=true 即启用（评审补洞：research-dossier/whiteboard 的
+    assemble_from_empty / image_first_assembly 块此前无门消费=死配置，声明了却不执法）。
     """
     if provider != "seedance":
         return []
     traits = ((style_contract or {}).get("plan") or {}).get("traits") or {}
     craft = (traits.get("pixel_narrative") or {}).get("craft") or {}
-    if craft.get("protocol") != "pixel_anchor_assembly":
+    image_first = bool(craft.get("image_first"))
+    if craft.get("protocol") != "pixel_anchor_assembly" and not image_first:
         return []
     p = params or {}
-    image_first = bool(craft.get("image_first"))
     pn = p.get("pixel_narrative")
     # 图先行开启时：豁免通道关闭（翻 false 也拦）；未开启时沿用旧口径（显式 false 豁免）
     if not image_first and pn is not True and "pixel_narrative" in p:
@@ -277,6 +278,13 @@ def style_consistency(provider: str, params: dict | None, style_contract: dict |
     if chosen not in allowed or chosen not in STYLE_PROFILES:
         return [_v("STYLE_LOCK",
                    f"generated_style={chosen!r} 不在本包可选 {list(allowed)}")]
+    if chosen == "pixel" and provider == "collage_broll":
+        # 结构性矛盾（评审补洞）：collage_broll 的工艺就是拼贴首尾帧插值，其 prompt
+        # 必含 collage 词——pixel 风格下按词表逐词纠缠只会让 EP 空转。直接给确定性指路。
+        return [_v("STYLE_LOCK",
+                   "pixel 风格下禁用 collage_broll 声部（其工艺即拼贴）——"
+                   "该镜改走 seedance（像素锚点组装）或 image_motion，"
+                   "或全片改选 collage 风格（meta.style_notes.generated_style）")]
     prof = STYLE_PROFILES[chosen]
     ep = (engine_prompt or (params or {}).get("engine_prompt") or "").lower()
     if not ep:

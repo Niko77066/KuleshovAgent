@@ -154,7 +154,10 @@ advance_stage——门未全绿会被拒并回 violations，修完重交。
 {"当前 dry-run：付费媒体走占位产物，事实允许 [DEBT-unverified] 标注既有知识，门禁照跑。" if self.dry_run else "生产模式：事实必须真实检索核验，禁编造出处。"}
 到 review 阶段：依次 measure_render、review_checks、judge(final)，全绿后输出
 最终 JSON {{"done": true, "status": "review", "summary": "<两三句>"}} 收束。
-遇到 3 轮修不过的门/预算耗尽/宪法冲突：输出 {{"done": false, "needs_user": "<问题>"}}。"""
+review 期发现动效/合同/媒体缺口（如 style.contract.render 静态持有超标、min_video_elements
+不足、判静镜过多）时——**走返工回路**：advance_stage 回退到 compose（改动效/补真素材声部）
+或 storyboard（改素材配比/provider 路由），修完再逐阶段推回 review→deliver；别在 review 干等。
+遇到 3 轮返工仍修不过的门/预算耗尽/宪法冲突：输出 {{"done": false, "needs_user": "<问题>"}}。"""
 
     # ------------------------------------------------------------ 主循环
 
@@ -192,6 +195,7 @@ advance_stage——门未全绿会被拒并回 violations，修完重交。
                                     code=f"RUNTIME_{e.kind.upper()}")
                 continue
             out = _safe_json(result.final_text)
+            self._gpt_rotations = 0     # turn 成功即清零——轮转闸门是"连续"超时，不是累计
             self.face.ledger.event("ep_turn", turn=turn, runtime=self.runtime.name,
                                    usage=result.usage, tool_rounds=result.tool_rounds,
                                    finish_reason=result.finish_reason,
@@ -277,6 +281,11 @@ advance_stage——门未全绿会被拒并回 violations，修完重交。
                 self.face.ledger.event("session_rotated", runtime=self.runtime_name,
                                        reason=f"{e.kind} 轮转同 runtime 新 session"
                                               f"（降级韧性补丁 #{self._gpt_rotations}）")
+                if self.session is not None:
+                    try:    # 与上下文熔断轮转同口径：session 日志留 session.ended 记录
+                        self.runtime.cancel(self.session, reason=f"{e.kind} rotation")
+                    except Exception:
+                        pass
                 self.session = None
                 return True
         self.face.ledger.event("runtime_fallback",

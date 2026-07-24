@@ -83,7 +83,7 @@
           "image_first": true,
           "requires_anchor_refs": 1,
           "min_gen_duration_s": 10,
-          "basis": "拼贴同样图先行：空色场首帧+halftone 纸拼贴静帧尾帧，seedance 首尾帧插值组装（collage_craft 门3）"
+          "basis": "拼贴同样图先行：空色场首帧+halftone 纸拼贴静帧尾帧，seedance 首尾帧插值组装。执法两层：collage_broll 声部首尾帧在场由 collage_craft（plan.voices 路径）管；普通 seedance 镜的锚点/时长下限由 PIXEL_CRAFT 门管（image_first=true 激活，评审补洞前此块无门消费=死配置）"
         }
       }
     }

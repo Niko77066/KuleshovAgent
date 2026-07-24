@@ -38,8 +38,11 @@ command -v curl >/dev/null || { echo "✗ curl 缺席"; exit 1; }
 [ -f runtime/codex-home/config.toml ] || { echo "✗ runtime/codex-home/config.toml 缺席（应随仓提交）"; exit 1; }
 
 # 3. 母仓运行依赖清零自检（独立性验收前置检查，§12.3）
+# 排除自检脚本自身（bootstrap.sh / ci_guards.sh 成段带这些哨兵字符串是合法的，
+# 与 tools/ci_guards.sh 门2同口径），否则清洁机器首跑即被自己的哨兵误伤。
 if grep -rn --include='*.py' --include='*.sh' -e '~/kuleshov' -e 'KULESHOV_MOTHER' -e 'Path.home() / "kuleshov"' \
-     agent producer director tools runtime/*.sh runtime/*.py 2>/dev/null | grep -v bootstrap.sh; then
+     agent producer director tools runtime/*.sh runtime/*.py 2>/dev/null \
+     | grep -v bootstrap.sh | grep -v 'tools/ci_guards.sh'; then
   echo "✗ 仍有母仓运行时路径（上方命中行）——独立性违约"; exit 1
 fi
 echo "✓ 母仓运行依赖零命中"

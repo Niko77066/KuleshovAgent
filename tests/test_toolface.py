@@ -33,7 +33,8 @@ def project(tmp_path):
             "id": "s01_ok", "t": [0, 10], "intent": "测试镜A", "status": "planned",
             "source": {"provider": "seedance",
                        "params": {"seedance_tier": "quality",
-                                  "engine_prompt": "slow dolly in on abstract pixel-art shapes"}}}},
+                                  "engine_prompt": "slow dolly in on abstract pixel-art shapes",
+                                  "anchor_refs": ["anchors/s01_style_frame.png"]}}}},
         {"op": "append", "path": "shots", "value": {
             "id": "s02_bad", "t": [10, 20], "intent": "测试镜B（缺 engine_prompt）",
             "status": "planned",
@@ -63,7 +64,8 @@ def test_batch_partial_failure_and_idempotent_redo(project):
     assert out["failed"] == ["s02_bad"]
     assert out["shots"]["s01_ok"].get("file")
     assert (project / "shots" / "s01_ok.mp4").is_file()
-    assert {v["code"] for v in out["shots"]["s02_bad"]["_violations"]} == {"ENGINE_PROMPT_MISSING"}
+    # 缺 engine_prompt 必在；whiteboard 图先行 craft（0724 拍板）下缺锚点也正当追加
+    assert "ENGINE_PROMPT_MISSING" in {v["code"] for v in out["shots"]["s02_bad"]["_violations"]}
     # 账本：成功镜恰一条成本
     assert len([c for c in _cost_events(project) if c.get("target") == "s01_ok"]) == 1
     # qc_pass 只能由 Post-Hook 产生——实测已写回
@@ -76,7 +78,9 @@ def test_batch_partial_failure_and_idempotent_redo(project):
     # 定点重做：补上 engine_prompt 后重跑，s01 幂等跳过（零重复扣费）
     gates.guarded_patch(project, [
         {"op": "set", "path": "shots[s02_bad].source.params.engine_prompt",
-         "value": "slow pan across pixel-art paper texture"}])
+         "value": "slow pan across pixel-art paper texture"},
+        {"op": "set", "path": "shots[s02_bad].source.params.anchor_refs",
+         "value": ["anchors/s02_style_frame.png"]}])
     out2 = face(project).tool_generate_shots(shot_ids=["s01_ok", "s02_bad"])
     assert out2["shots"]["s01_ok"].get("skipped") == "idempotent"
     assert out2["failed"] == []
