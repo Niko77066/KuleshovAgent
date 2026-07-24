@@ -30,7 +30,7 @@ from .adapters import avatar, fact_search, gpt_image, judge, render_http, seedan
 from .hooks import post as post_hook
 from .hooks import pre as pre_hook
 from .ledger import Ledger
-from .state_machine import STAGES, can_advance
+from .state_machine import STAGES, can_advance, stale_gates_after
 from .util import GatewayError, ffprobe
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -703,12 +703,22 @@ class ToolFace:
         self._auto_gates(target)
         green = self.ledger.green_gates()
         fir_green, fir_errors = gates.green_film_ir_gates(self.project, target)
-        ok, missing = can_advance(self._status(), target, green | fir_green)
+        current = self._status()
+        ok, missing = can_advance(current, target, green | fir_green)
         if not ok:
             return {"_violations": [
                 {"code": "GATES_NOT_GREEN",
                  "message": f"进入 {target} 的门未全绿：{missing}",
                  "film_ir_errors": fir_errors[:6]}]}
+        if target in STAGES and current in STAGES \
+                and STAGES.index(target) < STAGES.index(current):
+            # 返工回退 = 下游账本门实测证据全部作废（铁律 3：pass 挂的是对当时产物的
+            # 实测；重做产物后旧 pass 不成立）。写 stale 记录顶掉旧 pass，前向再推进时
+            # 必须由重做的实测重新产生 pass；film-ir 门每次推进现算，无需作废。
+            for g in sorted(stale_gates_after(target) & green):
+                self.ledger.gate(g, status="stale", tool="rework_rollback",
+                                 evidence_files=[],
+                                 detail=f"返工回退 {current}→{target}：此前实测对重做产物失效")
         gates.guarded_patch(self.project, [
             {"op": "set", "path": "meta.status", "value": target}])
         self.ledger.event("stage_advanced", to=target)

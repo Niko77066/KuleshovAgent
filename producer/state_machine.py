@@ -51,6 +51,19 @@ CONTRACT_VIOLATION_HALT_AT = "review"
 REWORK_TARGETS = frozenset({"storyboard", "motion", "compose"})
 
 
+def stale_gates_after(target: str) -> set[str]:
+    """返工回退到 target 后必须重新实测的下游门（target 之后所有阶段的前置门并集）。
+
+    铁律 3：pass 挂的是对**当时产物**的实测证据——返工重做产物后，旧 pass 对新产物
+    不成立。film-ir 门每次推进都由 validate 现算（无陈旧问题）；本集合供调用方作废
+    账本门（写 stale 记录），确保前向再推进时由重做的实测重新产生 pass。"""
+    idx = STAGES.index(target)
+    out: set[str] = set()
+    for s in STAGES[idx + 1:]:
+        out.update(TRANSITION_GATES.get(s, []))
+    return out
+
+
 def can_advance(current: str, target: str, green_gates: set[str]) -> tuple[bool, list[str]]:
     """纯函数：状态推进/返工回退的唯一入口。前进=目标阶段前置门全绿；回退=受控返工。"""
     if current not in STAGES or target not in STAGES:
