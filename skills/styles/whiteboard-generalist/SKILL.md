@@ -37,9 +37,20 @@ description: 公测兜底包——其他/混合/低置信度/未知输入的默�
 
 **不继承**：固定 15s、SFX-only、无旁白——由本片合同与 Provider 能力决定。
 
+## 素材配比（硬门 · 2026-07-24 用户拍板 · storyboard 门前移拦截）
+
+**纯 HTML/MG 动画（`provider=hyperframes`）按时长份额 ≤ 40%**；剩余 **≥60% 必须由真素材声部承担**，从下列自由混排：
+
+- **AI 图片动效**（`image_motion`）：GPT-Image 生成图 + 运镜/视差，做示意图、场景、情绪空镜；
+- **真实图片 / 真实视频**（`footage`）：Pexels/档案实拍空镜、真实照片；
+- **数字人**（`avatar`）：口播人设、旁白具象化；
+- **seedance2 视频**（`seedance` / `collage_broll`）：决定成片上限的高价值镜头、拼贴 b-roll。
+
+这条在 **storyboard 阶段**由 `style.contract.plan` 门按声明的 `shots[].source.provider` 时长份额判定——**花钱和出片前**就挡住"全 MG 幻灯片"（合同 `plan.provider_share.hyperframes.max`）。所以**分镜时就要把镜头价值想清楚、主动把 6 成以上时长分给真素材**，而不是默认全塞 hyperframes 等 render 期被打回。hyperframes 该承担的是：动态字幕/字卡、数据卡、UI 演示、过场衔接——不是整片的主视觉。
+
 ## 动效升级（"做得更炫酷/更有动效"落这里，不靠堆特效）
 
-兜底包对选题最大限度开放，MG 动画/字幕包装/UI 演示/数据卡等**由 HyperFrames 承担的表达**尤其常见。
+兜底包对选题最大限度开放，但 **HyperFrames 承担的纯 MG 表达（字幕包装/UI 演示/数据卡）总时长受 ≤40% 硬门约束**（见上「素材配比」）——它是节奏调剂与信息版式，不是主视觉；主视觉靠真素材声部。
 用户提"更炫酷/更有动效/像发布片"这类模糊诉求时，**不要随机叠效果**——走 compose 知识包的
 `skills/stages/composing-video/references/hyperframes-recipes.md`（F01–F16 few-shot）：
 

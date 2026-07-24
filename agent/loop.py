@@ -154,7 +154,10 @@ advance_stage——门未全绿会被拒并回 violations，修完重交。
 {"当前 dry-run：付费媒体走占位产物，事实允许 [DEBT-unverified] 标注既有知识，门禁照跑。" if self.dry_run else "生产模式：事实必须真实检索核验，禁编造出处。"}
 到 review 阶段：依次 measure_render、review_checks、judge(final)，全绿后输出
 最终 JSON {{"done": true, "status": "review", "summary": "<两三句>"}} 收束。
-遇到 3 轮修不过的门/预算耗尽/宪法冲突：输出 {{"done": false, "needs_user": "<问题>"}}。"""
+review 期发现动效/合同/媒体缺口（如 style.contract.render 静态持有超标、min_video_elements
+不足、判静镜过多）时——**走返工回路**：advance_stage 回退到 compose（改动效/补真素材声部）
+或 storyboard（改素材配比/provider 路由），修完再逐阶段推回 review→deliver；别在 review 干等。
+遇到 3 轮返工仍修不过的门/预算耗尽/宪法冲突：输出 {{"done": false, "needs_user": "<问题>"}}。"""
 
     # ------------------------------------------------------------ 主循环
 

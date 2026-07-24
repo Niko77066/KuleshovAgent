@@ -13,6 +13,7 @@ compose 一律自带 woff2、禁 local() 系统字体（SSIM 0.981 换行漂移�
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import tempfile
@@ -77,8 +78,33 @@ def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
     return GenResult(ok=True, file=str(out_mp4), probe=ev, detail="render_http remote")
 
 
-# 本地 docker 渲染通路已退役（2026-07-21 用户拍板）：渲染机是唯一渲染通路，
-# 不可用时停点问人，不做静默兜底。
+# 本地 docker 渲染通路曾于 2026-07-21 退役（渲染机唯一通路）。2026-07-24 用户拍板恢复
+# 本地渲染兜底：渲染机走 AWS 安全组只放行东京 VPN 出口 IP（13.158.136.168），出口 IP
+# 不匹配即 000 超时（非机器宕机、非代码 bug）。本地通路 = hyperframes CLI + 无头 Chromium
+# 直接渲 compose 目录（媒体走目录内相对路径，与远程 tar 同一份资产），仅在
+# KULESHOV_LOCAL_RENDER=1 显式开启时启用；执行环境切换 = 复现性降级，调用点须留痕
+# （render_leg=local），不搞"同产物所以不算降级"的语义缩窄。
+HF_VERSION = os.environ.get("KULESHOV_HF_VERSION", "latest")
+
+
+def render_local(compose_dir: Path, out_mp4: Path, *, quality: str = "high") -> GenResult:
+    """本地渲染：npx hyperframes render <compose 目录> → MP4（无头 Chromium 抓帧 + ffmpeg 编码）。
+
+    与 render_remote 同工艺纪律：字体 woff2 硬断言不放松。媒体用 compose 目录内相对路径
+    （assets/media/*、voiceover.mp3），与远程 tar 打进去的是同一份，故 index.html 无需改写。
+    """
+    assert_no_local_fonts(compose_dir)
+    Path(out_mp4).parent.mkdir(parents=True, exist_ok=True)   # CLI 不建输出父目录
+    cmd = ["npx", "--yes", f"hyperframes@{HF_VERSION}", "render", str(compose_dir),
+           "--quality", quality, "--output", str(out_mp4), "--format", "mp4", "--quiet"]
+    r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace",
+                       cwd=_REPO_ROOT)
+    if r.returncode != 0 or not Path(out_mp4).is_file():
+        raise GatewayError(f"本地渲染失败 rc={r.returncode}: "
+                           f"{(r.stderr or r.stdout)[-400:]}", retryable=False)
+    ev = verify_media(out_mp4, expect_kind="video", min_duration_s=1.0)
+    return GenResult(ok=True, file=str(out_mp4), probe=ev,
+                     detail="render_http local（hyperframes CLI + 无头 Chromium）")
 
 
 def render_stub(project_dir: Path, out_mp4: Path, *, shots: list[dict],

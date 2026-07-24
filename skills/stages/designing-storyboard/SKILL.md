@@ -15,7 +15,13 @@ description: 分镜环节——全局屏障第三处，逐镜来源路由；视�
 - seedance 镜头三档按镜头价值路由（2026-07-23 恢复三档）：`quality` 交卷档（决定成片
   上限的镜头）/ `fast` 试方案档 / `mini` 产线档；每档须先 verify-tier 活体登记，未登记
   即 Pre-Hook 门3 拒（TIER_NOT_LIVE），不设兜底默认档；**镜头价值判断前移**——只有真正
-  决定成片上限的镜头才走 seedance 高档，普通过场交 hyperframes 动效/图片动效承担；
+  决定成片上限的镜头才走 seedance 高档；普通镜头优先图片动效（image_motion）/实拍
+  （footage）/数字人（avatar）等**真素材**承担，hyperframes 只做字卡/UI/过场衔接；
+- **素材配比硬门（storyboard 前移拦截）**：若风格包合同声明了
+  `plan.provider_share.<provider>.{min,max}`，分镜的 provider 时长份额必须落在带内——
+  例如 whiteboard-generalist 立了 `hyperframes.max=0.40`（纯 HTML/MG ≤40%，其余 ≥60%
+  分给真素材声部）。**别把普通过场一股脑塞 hyperframes**，那会在 storyboard 门
+  （style.contract.plan）就被打回，白跑一轮；分镜时按份额主动把 6 成以上时长分给真素材；
 - seedance/collage 镜头必须写 traits.engine_prompt（英文引擎指令）——intent/motion
   是给人读的中文意图，两者都要有、职责不同（提示词纪律见 generating-shot-motion）；
 - seedance 镜头必须归组（≤15s、≤5 镜/组）并声明 seam_out

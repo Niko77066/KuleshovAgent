@@ -64,7 +64,8 @@ runtime/bootstrap.sh                                        # 环境引导（幂
 runtime/.venv/bin/python -m pytest ir/tests/ tests/         # film-ir 61 项 + 护栏套件
 runtime/.venv/bin/python tools/build_skill_registry.py      # 改 skill 后重建 registry
 runtime/.venv/bin/python runtime/run_e2e.py interview "<一句话诉求>"             # 访谈成 brief（正门）
-runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<b>.json --dry-run   # EP 主循环
+runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<b>.json             # EP 主循环（真出片：付费媒体真生成）
+runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<b>.json --dry-run   # 只测 harness：付费媒体走 ffmpeg 占位，不出画质
 runtime/.venv/bin/python runtime/run_e2e.py produce briefs/<b>.json --legacy    # v0 对照
 runtime/.venv/bin/python runtime/run_e2e.py verify-tier seedance quality        # 档位活体登记
 ```

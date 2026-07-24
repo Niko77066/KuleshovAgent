@@ -64,7 +64,7 @@
    "type": "stage",
    "path": "skills/stages/conducting-research/SKILL.md",
    "version": "1",
-   "sha256": "0ba8352cd4fe182684075cc528bf74d5b5a6269ea9bec3d17c4d09b0b374581c",
+   "sha256": "0cb3bdecaf1d76a158ce5152520feb6b93dc6523f4b3389952e98bfaea551597",
    "required_references": [],
    "references": [
     "skills/stages/conducting-research/references/footage-sourcing.md"
@@ -75,7 +75,7 @@
    "type": "stage",
    "path": "skills/stages/designing-storyboard/SKILL.md",
    "version": "1",
-   "sha256": "d1bb8cc68de17343f6fe85123d6da54c8ffe0fb5f1bc98fe4a6d57b353155446",
+   "sha256": "a8e78d613d60ffab40328be86443e948c485e858e8c1be1bd75924419920e39e",
    "required_references": [],
    "references": [
     "skills/stages/designing-storyboard/references/visual-selfcheck.md"
@@ -177,11 +177,11 @@
    "type": "style",
    "path": "skills/styles/whiteboard-generalist/SKILL.md",
    "version": "1",
-   "sha256": "92f8df6e92d863a98408d9dfa9b8af08f14db4c02289b17fca0b713f988b01cc",
+   "sha256": "decfa958fa73c64518de06011d8213f781d6ad6e23dbc5bba2fab2ab42baee00",
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/whiteboard-generalist.contract.json",
-   "contract_sha256": "9a9cbc4605a4943bcd281f81e610cf269718e76b2da8423e5fa34081ca11f10f",
+   "contract_sha256": "0ae2e0feae60fc5d24e9e288b7d81bf55a7134efb9288eeb9860a07b833fdedc",
    "usable": true
   }
  ]
