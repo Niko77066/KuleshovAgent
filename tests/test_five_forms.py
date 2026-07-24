@@ -26,14 +26,16 @@ def project(tmp_path):
     gates.guarded_patch(proj, [
         {"op": "set", "path": "meta.budget", "value": {"cap_usd": 30, "spent_usd": 0}},
         {"op": "set", "path": "meta.status", "value": "motion"},
-    ], revision="测试夹具：五形式")
+        # 空白包须选定单一生成风格（本夹具选 pixel）——否则 style_consistency 拦生成镜
+        {"op": "set", "path": "meta.style_notes", "value": {"generated_style": "pixel"}},
+    ], revision="测试夹具：五形式 + 选定生成风格 pixel")
     shots = [
         {"id": "s01_mg", "t": [0, 8], "intent": "MG 版式开场", "status": "planned",
          "source": {"provider": "hyperframes", "params": {"voice": "typography"}}},
         {"id": "s02_ai", "t": [8, 16], "intent": "AI 生成叙事镜", "status": "planned",
          "source": {"provider": "seedance",
                     "params": {"seedance_tier": "quality",
-                               "engine_prompt": "slow assembly of abstract paper shapes"}}},
+                               "engine_prompt": "slow assembly of abstract pixel-art paper shapes"}}},
         {"id": "s03_avatar", "t": [16, 24], "intent": "数字人主持段", "status": "planned",
          "source": {"provider": "avatar",
                     "params": {"portrait_anchor": "host01",
@@ -41,7 +43,7 @@ def project(tmp_path):
                                "engine_prompt": "calm studio ambience"}}},
         {"id": "s04_img", "t": [24, 32], "intent": "图片动效（静帧驱动）", "status": "planned",
          "source": {"provider": "image_motion",
-                    "params": {"engine_prompt": "gentle parallax over archival photo"}}},
+                    "params": {"engine_prompt": "gentle parallax over pixel-art archival still"}}},
         {"id": "s05_footage", "t": [32, 40], "intent": "实拍空镜收尾", "status": "planned",
          "source": {"provider": "footage", "params": {"query": "city night rain"}}},
     ]

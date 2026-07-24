@@ -13,6 +13,7 @@ compose 一律自带 woff2、禁 local() 系统字体（SSIM 0.981 换行漂移�
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import tempfile
@@ -25,6 +26,12 @@ from .base import GenResult
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 RENDER_REMOTE_SH = _REPO_ROOT / "tools" / "render_remote.sh"
 
+# 本地渲染接管（默认关闭）：渲染机唯一通路仍是硬规，本地渲染 = 复现性降级。
+# 仅当 KULESHOV_LOCAL_RENDER=1 显式开启（用户对本次 run 授权基础设施故障接管）时，
+# 远程不可达才落本地 npx hyperframes——返回 detail 带 contract_violation 语义，账本留痕，
+# 绝不静默兜底（spec §3 铁律：改道要留痕）。
+LOCAL_RENDER_HF_VERSION = os.environ.get("KULESHOV_LOCAL_RENDER_HF_VERSION", "0.7.68")
+
 
 def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
                   quality: str = "high") -> GenResult:
@@ -36,10 +43,41 @@ def render_remote(compose_dir: Path, out_mp4: Path, *, version: str = "0.7.3",
                         version, quality], capture_output=True,
                        encoding="utf-8", errors="replace", cwd=_REPO_ROOT)
     if r.returncode != 0:
+        if os.environ.get("KULESHOV_LOCAL_RENDER") == "1":
+            return render_local(compose_dir, out_mp4, quality=quality,
+                                remote_err=(r.stderr or r.stdout)[-400:])
         raise GatewayError(f"远程渲染失败 rc={r.returncode}: "
                            f"{(r.stderr or r.stdout)[-400:]}", retryable="503" in r.stdout)
     ev = verify_media(out_mp4, expect_kind="video", min_duration_s=1.0)
     return GenResult(ok=True, file=str(out_mp4), probe=ev, detail="render_http remote")
+
+
+def render_local(compose_dir: Path, out_mp4: Path, *, quality: str = "high",
+                 remote_err: str = "") -> GenResult:
+    """本地 HyperFrames 渲染接管（渲染机 VPN 离线时用户授权的降级通路）。
+
+    与远程同契约：真 headless Chromium 渲染 compose/ 的 index.html（≠ dry-run stub 拼接），
+    本地相对资产可直读（远程要 CDN URL，本地无此限制）。detail 显式带 contract_violation。
+    """
+    assert_no_local_fonts(compose_dir)
+    Path(out_mp4).parent.mkdir(parents=True, exist_ok=True)
+    # best-effort（默认）：sub_timeline_readiness_timeout 等仅是 correctness 警告，
+    # 成片照出（实测本地渲染仍产出完整 1543 帧真片）；--no-best-effort 会把警告升级为
+    # 硬失败，正是接管首轮"Re…"截断错误的根因，故不用。
+    r = subprocess.run(
+        ["npx", "--yes", f"hyperframes@{LOCAL_RENDER_HF_VERSION}", "render",
+         str(compose_dir), "-o", str(out_mp4), "--quality", quality],
+        capture_output=True, encoding="utf-8", errors="replace", cwd=_REPO_ROOT)
+    if r.returncode != 0 or not Path(out_mp4).is_file():
+        # 本地渲染失败：不静默，抛给 EP（带远程+本地双错因）
+        raise GatewayError(
+            f"本地渲染接管失败 rc={r.returncode}: {(r.stderr or r.stdout)[-500:]}",
+            retryable=False)
+    ev = verify_media(out_mp4, expect_kind="video", min_duration_s=1.0)
+    return GenResult(ok=True, file=str(out_mp4), probe=ev,
+                     detail=f"render_http LOCAL 接管（contract_violation：渲染机 VPN 离线，"
+                            f"用户授权本地 npx hyperframes@{LOCAL_RENDER_HF_VERSION} 渲染；"
+                            f"复现性降级已留痕。远程错因：{remote_err[:120]}）")
 
 
 # 本地 docker 渲染通路已退役（2026-07-21 用户拍板）：渲染机是唯一渲染通路，

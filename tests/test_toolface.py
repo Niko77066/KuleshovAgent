@@ -25,13 +25,15 @@ def project(tmp_path):
     gates.guarded_patch(proj, [
         {"op": "set", "path": "meta.budget", "value": {"cap_usd": 30, "spent_usd": 0}},
         {"op": "set", "path": "meta.status", "value": "motion"},
-    ], revision="测试夹具：预算与阶段直设")
+        # 空白包三链路架构：生成镜须先选定单一风格（本夹具选 pixel），否则 style_consistency 拦
+        {"op": "set", "path": "meta.style_notes", "value": {"generated_style": "pixel"}},
+    ], revision="测试夹具：预算与阶段直设 + 选定生成风格 pixel")
     gates.guarded_patch(proj, [
         {"op": "append", "path": "shots", "value": {
             "id": "s01_ok", "t": [0, 10], "intent": "测试镜A", "status": "planned",
             "source": {"provider": "seedance",
                        "params": {"seedance_tier": "quality",
-                                  "engine_prompt": "slow dolly in on abstract shapes"}}}},
+                                  "engine_prompt": "slow dolly in on abstract pixel-art shapes"}}}},
         {"op": "append", "path": "shots", "value": {
             "id": "s02_bad", "t": [10, 20], "intent": "测试镜B（缺 engine_prompt）",
             "status": "planned",
@@ -74,7 +76,7 @@ def test_batch_partial_failure_and_idempotent_redo(project):
     # 定点重做：补上 engine_prompt 后重跑，s01 幂等跳过（零重复扣费）
     gates.guarded_patch(project, [
         {"op": "set", "path": "shots[s02_bad].source.params.engine_prompt",
-         "value": "slow pan across paper texture"}])
+         "value": "slow pan across pixel-art paper texture"}])
     out2 = face(project).tool_generate_shots(shot_ids=["s01_ok", "s02_bad"])
     assert out2["shots"]["s01_ok"].get("skipped") == "idempotent"
     assert out2["failed"] == []

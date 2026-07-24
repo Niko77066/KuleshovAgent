@@ -68,7 +68,25 @@
         }
       }
     },
-    "voice_declaration": "声部声明写 shots[].source.params.voice ∈ {document, collage_broll, typography}（m1-v2 起 storyboard 必填）。providers 独占的声部（collage_broll）按 provider 计数，legacy 片无声明也可校验；共享 provider 的声部（document/typography 同为 hyperframes）无声明时降 warn。"
+    "voice_declaration": "声部声明写 shots[].source.params.voice ∈ {document, collage_broll, typography}（m1-v2 起 storyboard 必填）。providers 独占的声部（collage_broll）按 provider 计数，legacy 片无声明也可校验；共享 provider 的声部（document/typography 同为 hyperframes）无声明时降 warn。",
+    "style_lock": {
+      "profiles": [
+        "collage"
+      ],
+      "default": "collage",
+      "basis": "新闻链路=拼贴风；生成镜统一 collage（collage_broll 走 assemble_from_empty），实拍/HTML 不受锁"
+    },
+    "traits": {
+      "pixel_narrative": {
+        "craft": {
+          "protocol": "assemble_from_empty",
+          "image_first": true,
+          "requires_anchor_refs": 1,
+          "min_gen_duration_s": 10,
+          "basis": "拼贴同样图先行：空色场首帧+halftone 纸拼贴静帧尾帧，seedance 首尾帧插值组装（collage_craft 门3）"
+        }
+      }
+    }
   },
   "render": {
     "static_hold_ratio_max": {

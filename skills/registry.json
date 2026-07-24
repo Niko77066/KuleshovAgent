@@ -86,7 +86,7 @@
    "type": "stage",
    "path": "skills/stages/generating-shot-motion/SKILL.md",
    "version": "1",
-   "sha256": "bdc25be7fb81b0be6cf40e9c9a8eadebd7e2c38d24e028261cebcbd64bfe7d51",
+   "sha256": "8bcb929f626877ca08be2673dafadce84755772c7ed1fd9eed7a8b3e412dbbe9",
    "required_references": [],
    "references": [
     "skills/stages/generating-shot-motion/references/avatar.md",
@@ -153,11 +153,11 @@
    "type": "style",
    "path": "skills/styles/pixel-explainer/SKILL.md",
    "version": "1",
-   "sha256": "8a596ba7f596de77d757b9dac45180de458c6341bfe37fcb58bf240713972321",
+   "sha256": "15cddc16603248dcab858de772679ba1c047e150268c0a8a920c9a62ad6a4e38",
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/pixel-explainer.contract.json",
-   "contract_sha256": "3244b20499afadab1078cf3b9b4a5d1643e4d557ad842955fbbac3b56adec0f6",
+   "contract_sha256": "0b9f60dd5b4eb9e27f46130d5daea8ac92be7102af455fd2ac0844de33e8c0d3",
    "usable": true
   },
   {
@@ -165,11 +165,11 @@
    "type": "style",
    "path": "skills/styles/research-dossier/SKILL.md",
    "version": "1",
-   "sha256": "b4a7ee1a6c50b7584ec56fbf21cca46aa8caa88fdd1b1a62df623a6472e14760",
+   "sha256": "66eb16ea77d4e714500c6ec61a880cc70226270221100757c61ac30375379599",
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/research-dossier.contract.json",
-   "contract_sha256": "42ed3d180345cb79202d4cace4a0495bdcf5dc2d6f613a511bf40874c1daa53c",
+   "contract_sha256": "a9cd3207b612888d87cf6491aaf483c2d8c432f93de3f4983c3a4c5c750a8a0d",
    "usable": true
   },
   {
@@ -177,11 +177,11 @@
    "type": "style",
    "path": "skills/styles/whiteboard-generalist/SKILL.md",
    "version": "1",
-   "sha256": "92f8df6e92d863a98408d9dfa9b8af08f14db4c02289b17fca0b713f988b01cc",
+   "sha256": "cb2b1a19543e8e178a2b0468be7b63c2902a31a3c9f9502167551cefb4ee4de0",
    "required_references": [],
    "references": [],
    "contract": "contracts/styles/whiteboard-generalist.contract.json",
-   "contract_sha256": "9a9cbc4605a4943bcd281f81e610cf269718e76b2da8423e5fa34081ca11f10f",
+   "contract_sha256": "3c73ff7d2a803c4befd0a23753a15cb8762e90bbfc1d03fa8c5ccb837325e9eb",
    "usable": true
   }
  ]

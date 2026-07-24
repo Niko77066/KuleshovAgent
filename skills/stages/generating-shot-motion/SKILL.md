@@ -6,6 +6,17 @@ description: 镜头生成环节——seedance 提示词纪律/时间戳编排/�
 
 # 环节 · 生成镜头运动
 
+## 硬规（Hook 执法，2026-07-24 用户拍板；违反 = 花钱前拦）
+
+- **图先行不可豁免**：生成方式固定"先 image2 生图（gpt_image 出像素静帧锚）→ 再
+  seedance2 生视频"。**每个** seedance 镜都必须挂 `anchor_refs`（≥1），与 pixel_narrative
+  标记无关——禁翻 `pixel_narrative:false` 绕过锚点门（dvorak 实测被 EP 钻过）。
+- **全片单一风格**：一个视频里所有 seedance 镜共用**同一种**手工像素风。engine_prompt
+  必须含 `pixel-art`，**禁**出现 `cinematic / photoreal / paper-cut / collage / 3d render /
+  realistic` 等串味词（合同 `style_lock` 逐镜执法）。锚点的 gpt_image 提示词同样锁死同一
+  像素风，别让锚点写实、视频拼贴——两头对齐才不"AI光泽不缝合"。
+- **风格包↔skill 不串**：本环节风格词只从当前 style_pack 的合同/skill 取，不混别的包。
+
 ## 提示词纪律（seedance.md 精要，全文见 references）
 
 - 英文、摄影术语（dolly/tracking/rack focus…）；每镜**一个主动作 + 一个运镜**；

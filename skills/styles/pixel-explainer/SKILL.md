@@ -9,6 +9,17 @@ description: 像素知识讲解泛化包——抽象概念/科学技术原理/�
 > 泛化自母仓 pixel-chronicle（对标《佛得角》4′04″ 全片精拆 + 英阿片 v1→v6 六版工艺沉淀）。
 > 机械硬门在 `contracts/styles/pixel-explainer.contract.json`；本文管创作方法。
 
+## 链路配方（硬，2026-07-24 三链路架构）
+
+**知识讲解视频链路** = **像素风生成镜（pixel，全片单一）+ 实拍视频 + HTML 简单排版**。
+- 生成镜（seedance）统一 **pixel** 风：图先行（先 gpt_image 出像素静帧锚 → 再 seedance 生视频，
+  `anchor_refs` 不可豁免），10s 慢组装。engine_prompt 必含 `pixel`、禁 `cinematic / photoreal /
+  collage / paper-cut`（**别用 "Cinematic 16:9" 开头**，会把 seedance 拉向照相写实）——
+  `plan.style_lock`（default=pixel）逐镜执法。锚点的 gpt_image 提示词同样锁像素风，两头对齐。
+- **实拍视频是一等素材**：真实机械/器物/场景优先真拍空镜（footage 通道），生成镜承担抽象机制
+  重演与反事实（无实拍可用的部分）。反事实/不存在的场景才纯生成。
+- HTML 只做**简单排版**（金句/角标/字幕）——版式经 `compose.layout` 门查溢出/重叠。
+
 ## 适用与禁用
 
 - **适用**：抽象概念、科学技术原理、历史机制、方法论、流程、系统结构、课程型讲解。

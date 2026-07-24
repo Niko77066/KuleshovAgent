@@ -16,6 +16,13 @@
         1
       ],
       "basis": "机械项：全片统一的色彩/字体/节奏或重复视觉手柄的**声明在场**（meta.style_notes.visual_handle 非空）。声明是否成立交 Judge——合同只查在场性。"
+    },
+    "style_lock": {
+      "profiles": [
+        "pixel",
+        "collage"
+      ],
+      "basis": "空白包：拼贴/像素任选其一，同片单一——须写 meta.style_notes.generated_style 选定；实拍/HTML/图片/数字人自由组合"
     }
   },
   "render": {

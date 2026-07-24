@@ -268,6 +268,17 @@ advance_stage——门未全绿会被拒并回 violations，修完重交。
             return False
         if e.kind not in FALLBACK_TRIGGER_KINDS + SOFT_RETRY_KINDS:
             return False
+        # 降级韧性（操作员补丁，本次 VPN/网关不稳跑）：codex turn 超时/停摆先轮转同 runtime
+        # 新 session——实测 fresh session 常能续上 IR 状态并快速推进（15:58→16:12 四阶段），
+        # 直切 kimi 本次同样挂。仅 gpt56sol 连续 6 次超时后才走既有 kimi fallback。
+        if e.kind in ("timeout", "stall") and self.runtime_name == "gpt56sol":
+            self._gpt_rotations = getattr(self, "_gpt_rotations", 0) + 1
+            if self._gpt_rotations <= 6:
+                self.face.ledger.event("session_rotated", runtime=self.runtime_name,
+                                       reason=f"{e.kind} 轮转同 runtime 新 session"
+                                              f"（降级韧性补丁 #{self._gpt_rotations}）")
+                self.session = None
+                return True
         self.face.ledger.event("runtime_fallback",
                                from_runtime=self.runtime_name,
                                to_runtime=self.fallback_name,

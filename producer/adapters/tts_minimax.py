@@ -84,10 +84,11 @@ def _cn(text: str) -> str:
 
 
 def section_timeline(sections: list[dict], total_s: float) -> dict:
-    """节级 DEBT timeline：按各节字数瓜分实测总时长。
+    """节级 DEBT timeline：按各节字数瓜分实测总时长（**估算**，仅作对齐器缺席时的降级兜底）。
 
-    sections: [{id, text}]；输出 film.json audio.timeline 形态（sections 区间 + DEBT 标记）。
-    换真对齐（wav2vec2 forced_align）后本函数产物必须整体替换。
+    2026-07-24 用户拍板：字幕对齐口播是**最高优先级门禁**。本函数是纯比例估算——忽略停顿/
+    重音/语速起伏，节内必漂（dvorak 片实测）。生产路径必须走 forced_align()；本函数产物
+    alignment='section-estimate' 会被 caption_align 硬门判 fail（禁出厂）。
     """
     weights = [max(1, len(_cn(s["text"]))) for s in sections]
     total_w = sum(weights)
@@ -98,7 +99,99 @@ def section_timeline(sections: list[dict], total_s: float) -> dict:
                     "text": s["text"]})
         t += dur
     return {"duration_s": round(total_s, 3), "sections": out,
-            "alignment": "section-estimate", "debt": "词级强制对齐未跑（wav2vec2）——分镜绑节级精度，出厂前补齐"}
+            "alignment": "section-estimate",
+            "debt": "词级强制对齐未跑——节级估算精度，caption_align 门判 fail（禁出厂）"}
+
+
+# ---------------------------------------------------------------- 字幕强制对齐（最高优先级门）
+
+def _whisper_words(audio: Path) -> tuple[list[dict], str] | tuple[None, str]:
+    """出词级时间戳 [{start,end,word}]，跨机级联。返回 (words, aligner名) 或 (None, 原因)。
+
+    级联（快→慢、专用→通用）：mlx_whisper（Apple Silicon）→ faster-whisper（pip 跨平台
+    基线，bootstrap 装，首次自动下模型）→ whisper-cli（whisper.cpp，需 -m 模型）。
+    模型档可经 KULESHOV_WHISPER_MODEL 覆写（默认 base，中英够用且下载轻）。
+    """
+    import os
+    model_name = os.environ.get("KULESHOV_WHISPER_MODEL", "base")
+    lang = os.environ.get("KULESHOV_WHISPER_LANG", "zh")
+    # 1) mlx_whisper（Apple Silicon 原生，最快）
+    try:
+        import mlx_whisper  # type: ignore
+        repo = f"mlx-community/whisper-{model_name}-mlx"
+        res = mlx_whisper.transcribe(str(audio), path_or_hf_repo=repo, word_timestamps=True)
+        words = [{"start": w["start"], "end": w["end"], "word": w["word"]}
+                 for seg in res.get("segments", []) for w in seg.get("words", [])]
+        if words:
+            return words, f"mlx_whisper:{model_name}"
+    except Exception:
+        pass
+    # 2) faster-whisper（跨平台基线；CTranslate2，CPU int8）
+    try:
+        from faster_whisper import WhisperModel  # type: ignore
+        m = WhisperModel(model_name, device="cpu", compute_type="int8")
+        segs, _ = m.transcribe(str(audio), word_timestamps=True, language=lang)
+        words = [{"start": w.start, "end": w.end, "word": w.word}
+                 for s in segs for w in (s.words or [])]
+        if words:
+            return words, f"faster_whisper:{model_name}"
+    except Exception:
+        pass
+    # 3) whisper-cli（whisper.cpp）——需在盘模型
+    cli = _which("whisper-cli")
+    model_bin = os.environ.get("KULESHOV_WHISPER_CPP_MODEL")
+    if cli and model_bin and Path(model_bin).is_file():
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as td:
+            r = subprocess.run([cli, "-m", model_bin, "-l", lang, "-oj", "-sow",
+                                "-of", str(Path(td) / "out"), str(audio)],
+                               capture_output=True, text=True)
+            jf = Path(td) / "out.json"
+            if jf.is_file():
+                data = json.loads(jf.read_text())
+                words = [{"start": float(t["offsets"]["from"]) / 1000,
+                          "end": float(t["offsets"]["to"]) / 1000, "word": t.get("text", "")}
+                         for t in data.get("transcription", []) if t.get("offsets")]
+                if words:
+                    return words, f"whisper-cli:{Path(model_bin).stem}"
+    return None, ("无可用对齐器（缺 mlx_whisper / faster-whisper / whisper-cli+模型）——"
+                  "bootstrap 装 faster-whisper 或设 KULESHOV_WHISPER_CPP_MODEL")
+
+
+def forced_align(audio: Path, sections: list[dict], total_s: float) -> dict | None:
+    """真词级强制对齐 → 节边界按内容字符位落到**真实说话时刻**（含停顿/语速起伏）。
+
+    返回 alignment='forced' 的 timeline；无对齐器/失败返回 None（caption_align 门据此判 fail）。
+    映射法：whisper 词时间戳 → 逐内容字符的结束时刻序列；已知各节字数按占比映射到该序列
+    → 读真实时刻。比纯节级估算多吃进停顿与语速（估算把这些抹平，正是字幕漂移根因）。
+    """
+    words, aligner = _whisper_words(Path(audio))
+    if not words:
+        return None
+    char_t: list[float] = []
+    for w in words:
+        cs = _cn(w.get("word", ""))
+        n = len(cs)
+        if n == 0:
+            continue
+        s0, s1 = float(w["start"]), float(w["end"])
+        step = (s1 - s0) / n if s1 > s0 else 0.0
+        char_t.extend(s0 + step * (i + 1) for i in range(n))
+    if not char_t:
+        return None
+    spoken = len(char_t)
+    sec_len = [max(1, len(_cn(s["text"]))) for s in sections]
+    known = sum(sec_len)
+    out, cum, prev_t = [], 0, 0.0
+    for s, L in zip(sections, sec_len):
+        cum += L
+        idx = min(spoken - 1, max(0, round(cum / known * spoken) - 1))
+        t_end = max(prev_t, char_t[idx])            # 单调不倒退
+        out.append({"id": s["id"], "t": [round(prev_t, 3), round(t_end, 3)], "text": s["text"]})
+        prev_t = t_end
+    out[-1]["t"][1] = round(total_s, 3)              # 末节收到实测总时长
+    return {"duration_s": round(total_s, 3), "sections": out,
+            "alignment": "forced", "aligner": aligner}
 
 
 def transcript_check(audio: Path, script_text: str, out_json: Path, *,

@@ -21,6 +21,11 @@ if [ ! -x runtime/.venv/bin/python ]; then
   "$PY" -m venv runtime/.venv && echo "✓ venv 新建"
 fi
 runtime/.venv/bin/pip -q install jsonschema numpy pytest && echo "✓ 依赖就位（jsonschema/numpy/pytest）"
+# 字幕强制对齐（caption_align 最高优先级门）跨平台底座：faster-whisper（CTranslate2，CPU 可跑，
+# 首次转写自动下模型）。Apple Silicon 上 mlx_whisper 更快、whisper.cpp+模型亦可，均为可选加速。
+runtime/.venv/bin/pip -q install faster-whisper >/dev/null 2>&1 \
+  && echo "✓ 字幕对齐器就位（faster-whisper 跨平台基线）" \
+  || echo "⚠ faster-whisper 安装失败（网络？）——caption_align 门将 fail 直到装上或设 whisper.cpp 模型"
 runtime/.venv/bin/pip -q install -e ir/ && echo "✓ film-ir（vendored）已安装：$(runtime/.venv/bin/kuleshov-ir --help 2>&1 | head -1 | cut -c1-40)..."
 
 mkdir -p projects

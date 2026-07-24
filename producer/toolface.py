@@ -295,9 +295,35 @@ class ToolFace:
                          **({"estimated": True} if estimated else {}))
         self.reservations.settle("tts")
         post_hook._sync_spent(self.project, self.ledger)
-        timeline = tts_minimax.section_timeline(sections, res.probe["duration_s"])
+        # 字幕对齐口播 = 最高优先级门（2026-07-24 用户拍板）：先走真词级强制对齐；
+        # 对齐器缺席才降级节级估算，且 caption_align 硬门会据 alignment 判 fail。
+        timeline = None
+        if not self.dry_run:
+            try:
+                timeline = tts_minimax.forced_align(vo, sections, res.probe["duration_s"])
+            except Exception as e:
+                self.ledger.event("caption_align_error", error=str(e)[:200])
+        if timeline is None:
+            timeline = tts_minimax.section_timeline(sections, res.probe["duration_s"])
         timeline["file"] = str(vo.relative_to(self.project))
-        timeline["source"] = "tts_minimax + section-estimate（DEBT：词级对齐出厂前补）"
+        _aligned = timeline.get("alignment") == "forced"
+        timeline["source"] = (f"tts_minimax + forced_align（{timeline.get('aligner')}）"
+                              if _aligned else
+                              "tts_minimax + section-estimate（对齐器缺席，caption_align 判 fail）")
+        # caption_align 硬门：只有真词级对齐才 pass；dry-run 跳过（占位音频无对齐意义）
+        cap_ev = self.project / "evidence" / "caption-align.json"
+        (self.project / "evidence").mkdir(exist_ok=True)
+        cap_ev.write_text(json.dumps({"alignment": timeline.get("alignment"),
+                                      "aligner": timeline.get("aligner"),
+                                      "sections": timeline.get("sections")},
+                                     ensure_ascii=False, indent=2))
+        self.ledger.gate("caption_align",
+                         status="pass" if (_aligned or self.dry_run) else "fail",
+                         tool=f"tts_minimax.forced_align/{timeline.get('aligner') or 'none'}",
+                         evidence_files=["evidence/caption-align.json"],
+                         detail=("dry-run 跳过（占位音频）" if self.dry_run else
+                                 (f"词级对齐 {timeline.get('aligner')}" if _aligned else
+                                  "对齐器缺席→节级估算：字幕必漂，禁出厂（装 faster-whisper 或设 whisper-cpp 模型）")))
         # 整对象 set（不落子路径）：kuleshov-ir 补丁不自动创建父节点，而 audio.voiceover
         # 在 new 出的 film.json 里可能不存在——solo-dinner 实跑 40+ 轮确定性复现的坑
         gates.guarded_patch(self.project, [
@@ -407,8 +433,17 @@ class ToolFace:
                 v += pre_hook.tier_whitelisted("seedance", eff_tier, dry_run=self.dry_run)
             dur = max(4, min(15, round(slot + 1)))
             v += pre_hook.provider_bounds("seedance", duration_s=dur, aspect=self.aspect)
-            v += pre_hook.pixel_craft(provider, params, s.get("anchor_refs") or [],
-                                      dur, self._style_contract())
+            v += pre_hook.pixel_craft(provider, params,
+                                      s.get("anchor_refs") or params.get("anchor_refs") or [],
+                                      dur, self._style_contract(), engine_prompt=engine_prompt)
+        # 全片生成镜单一风格锁（三链路架构）：seedance/collage_broll/image_motion 通用
+        if provider in ("seedance", "collage_broll", "image_motion"):
+            try:
+                style_notes = gates.read(str(self.project), "meta.style_notes") or {}
+            except RuntimeError:
+                style_notes = {}
+            v += pre_hook.style_consistency(provider, params, self._style_contract(),
+                                            style_notes, engine_prompt=engine_prompt)
         idem_extra = ""
         if provider == "avatar":
             # 数字人契约（avatar.md）：口型 100% 由 audio_url 决定、人设=形象锚点固定配对
@@ -539,6 +574,10 @@ class ToolFace:
             self.ledger.gate("compose.lint", status="pass", tool="dry-run-stub",
                              evidence_files=[str(out.relative_to(self.project))],
                              detail="dry-run stub 渲染，未走 HyperFrames")
+            # dry-run 无真渲染，版式门无从测——比照 compose.lint 记 pass（DEBT：生产模式实测）
+            self.ledger.gate("compose.layout", status="pass", tool="dry-run-stub",
+                             evidence_files=[str(out.relative_to(self.project))],
+                             detail="dry-run 跳过版式实测门（生产模式 headless 真查）")
         else:
             media_dir = self.project / "compose" / "assets" / "media"
             media_dir.mkdir(parents=True, exist_ok=True)
@@ -561,6 +600,20 @@ class ToolFace:
             if lint.returncode != 0:
                 return {"_violations": [{"code": "COMPOSE_LINT",
                                          "message": "compose lint 有 error（禁渲染）——见 evidence/lint.txt"}]}
+            # 版式硬门（2026-07-24）：headless 真渲染抽帧查文字溢出/重叠（lint.py 静态正则看不到）
+            from .adapters import layout as _layout_gate  # 见下：tools/layout_check 的薄封装
+            lay = _layout_gate.check(self.project / "compose")
+            (self.project / "evidence" / "layout-check.json").write_text(
+                json.dumps(lay, ensure_ascii=False, indent=2))
+            self.ledger.gate("compose.layout", status="pass" if lay["ok"] else "fail",
+                             tool="tools/layout_check.py",
+                             evidence_files=["evidence/layout-check.json"],
+                             detail=(f"{len(lay['errors'])} 版式硬伤 / {len(lay['warns'])} 对比度警告"))
+            if not lay["ok"]:
+                return {"_violations": [{"code": "COMPOSE_LAYOUT", "path": e.get("selector"),
+                    "message": f"版式硬伤 {e['code']} t={e.get('t')} “{e.get('text','')}”："
+                               f"{e.get('message','')} {e.get('fixHint') or ''}"}
+                    for e in lay["errors"]]}
             res = render_http.render_remote(self.project / "compose", out)
             _loudnorm_inplace(out)
         self.ledger.event("render", detail=res.detail, probe=res.probe)
